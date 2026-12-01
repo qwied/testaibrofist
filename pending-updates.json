@@ -160,6 +160,10 @@
     {
       "title": "Cleaner look across the site",
       "text": "Maps Browser filters line up in one row and the map cards are more compact. The room buttons on mode pages no longer spill onto extra lines. The Hall of Fame, the lobby chat, profile reputation, the Servers page, Messages and the accessories shop on phones look tidier. The race score box in the game is cleaner."
+    },
+    {
+      "title": "Stability improvements",
+      "text": "Fixed internal release checks so the automated test suite runs green again. Nothing changed for players."
     }
   ]
 }
