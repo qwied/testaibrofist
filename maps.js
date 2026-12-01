@@ -57,6 +57,7 @@ const TOOL_MODES = {
   enemy:['adventure'], crystal:['adventure'],   // «Приключение» из Map Editor (см. fromObjects в adventure.js)
   checkpoint:['race'],
   grass:null, bush:null, rock:null, fern:null, vine:null, thorn:null,   // декорации природы — рисуются, физику не трогают
+  hill:null, ring:null, arc:null,   // крупная природа: холм, травяное кольцо, травяная арка
   // устаревшие типы — принимаем, но в палитре их больше нет
   poison:null, spike:null, bounce:null, platform:null, rotator:null,
   door:null, seeker:null, liquid:null, box:null, superGate:null

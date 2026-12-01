@@ -168,6 +168,10 @@
     {
       "title": "Nature decorations in the map editor",
       "text": "Maps can now include nature decorations: grass, bush, rock, fern, vine and thorns. They do not block movement, can be stretched to any size and can be sent behind the action — grass becomes a lawn border, vines become hanging garlands."
+    },
+    {
+      "title": "Big nature decorations and clan badges",
+      "text": "Three new large nature decorations in the editor: hill, grass ring and grass arch - they stretch to any size and never block movement. Profiles now show a purple clan badge with the clan tag next to other badges."
     }
   ]
 }

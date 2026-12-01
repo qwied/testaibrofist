@@ -1349,6 +1349,92 @@ var PAINT = {
       ctx.closePath(); ctx.fill();
     }
   },
+  /* Холм — большой травяной курган (со скринов «Nature Sprite Pack»: полукруглые
+     кучи и крупные холмы). Слои от тёмного силуэта к светлому гребню, кочки на
+     склоне и травинки на гребне. Всё детерминировано: фазы берутся от o.x. */
+  hill: function(o){
+    var band = function(k, col){
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, o.h);
+      ctx.quadraticCurveTo(o.w*0.5, o.h*(1-2*k), o.w, o.h);
+      ctx.closePath(); ctx.fill();
+    };
+    band(0.95, "#3f6212");                          // тёмный силуэт холма
+    band(0.78, "#4d7c0f");                          // средний слой
+    band(0.55, "#65a30d");                          // светлый гребень
+    ctx.fillStyle = "#4d7c0f";                       // кочки на светлом склоне
+    for(var j=0;j<3;j++){
+      var tq = 0.22 + 0.28*j, xq = o.w*tq, yq = o.h - 4*0.55*tq*(1-tq)*o.h;
+      ctx.beginPath(); ctx.ellipse(xq, yq, o.w*0.07, o.h*0.08, 0, 0, 6.2832); ctx.fill();
+    }
+    ctx.strokeStyle = "#84cc16"; ctx.lineCap = "round";   // травинки на гребне
+    var n = Math.max(4, Math.min(18, Math.round(o.w/12)));
+    ctx.lineWidth = Math.max(1.2, o.h*0.035);
+    for(var i=0;i<n;i++){
+      var t = (i+0.5)/n, x = o.w*t,
+          y = o.h - 4*0.55*t*(1-t)*o.h;
+      ctx.beginPath(); ctx.moveTo(x, y + o.h*0.05);
+      ctx.lineTo(x + Math.sin(i*3.1 + o.x*0.013)*o.w*0.015, y - o.h*(0.12 + 0.1*Math.abs(Math.sin(i*2.3))));
+      ctx.stroke();
+    }
+    ctx.lineCap = "butt";
+  },
+  /* Травяное кольцо (овальный венок из травы со скринов): тёмная основа-лента
+     и пучки травинок по всему периметру, торчат наружу по радиусу. */
+  ring: function(o){
+    var cx = o.w*0.5, cy = o.h*0.5,
+        base = Math.max(5, Math.min(o.w*0.16, o.h*0.22)),
+        rx = Math.max(base, o.w*0.5 - base*0.5), ry = Math.max(base, o.h*0.5 - base*0.5);
+    ctx.strokeStyle = "#3f6212";
+    ctx.lineWidth = base;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = "#4d7c0f";                     // светлый кант внутри ленты
+    ctx.lineWidth = base*0.45;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx - base*0.28, ry - base*0.28, 0, 0, 6.2832); ctx.stroke();
+    var n = Math.max(8, Math.min(40, Math.round((o.w + o.h)/16))), s;
+    for(var i=0;i<n;i++){
+      var a = (i/n)*6.2832 + 0.26*Math.sin(o.x*0.017 + i*1.7),
+          px = cx + Math.cos(a)*rx, py = cy + Math.sin(a)*ry;
+      s = Math.min(o.w, o.h)*0.18*(0.75 + 0.25*Math.abs(Math.sin(i*2.9)));
+      ctx.strokeStyle = ["#4d7c0f","#65a30d","#3f6212"][i%3];
+      ctx.lineWidth = Math.max(1.4, s*0.3); ctx.lineCap = "round";
+      for(var j=-1;j<=1;j++){                        // пучок из трёх травинок
+        var aa = a + j*0.12, mid = s*(j===0?0.45:0.3), tip = s*(j===0?1:0.7);
+        ctx.beginPath(); ctx.moveTo(px, py);
+        ctx.quadraticCurveTo(cx + Math.cos(aa)*(rx + mid), cy + Math.sin(aa)*(ry + mid),
+                             cx + Math.cos(aa)*(rx + tip), cy + Math.sin(aa)*(ry + tip));
+        ctx.stroke();
+      }
+    }
+    ctx.lineCap = "butt";
+  },
+  /* Травяная арка — широкая дуга-лента через всю рамку (крупная изогнутая
+     полоса травы со скринов). Лента рисуется обводкой средней линии, поэтому
+     одинакова по толщине на всём протяжении. */
+  arc: function(o){
+    var k = 0.5, T = Math.max(8, o.h*0.36);
+    var cl = function(dy){                             // средняя линия ленты, dy — сдвиг вверх
+      ctx.beginPath();
+      ctx.moveTo(0, o.h - T*0.5 + dy);
+      ctx.quadraticCurveTo(o.w*0.5, o.h*(1-2*k) + T*1.5 + dy, o.w, o.h - T*0.5 + dy);
+    };
+    ctx.lineCap = "butt";
+    cl(0); ctx.strokeStyle = "#3f6212"; ctx.lineWidth = T; ctx.stroke();            // тёмная лента
+    cl(-T*0.19); ctx.strokeStyle = "#4d7c0f"; ctx.lineWidth = T*0.62; ctx.stroke(); // светлее к верху
+    cl(-T*0.28); ctx.strokeStyle = "#65a30d"; ctx.lineWidth = Math.max(1.5, T*0.2); ctx.stroke(); // кант
+    var n = Math.max(6, Math.min(26, Math.round(o.w/16)));
+    for(var i=0;i<n;i++){
+      var t = (i+0.5)/n, x = o.w*t,
+          cy = (1-t)*(1-t)*(o.h - T*0.5) + 2*(1-t)*t*(o.h*(1-2*k) + T*1.5) + t*t*(o.h - T*0.5),
+          s = Math.min(o.h*0.16, T*0.55)*(0.7 + 0.3*Math.abs(Math.sin(i*2.7 + o.x*0.011)));
+      ctx.strokeStyle = ["#65a30d","#84cc16"][i%2];
+      ctx.lineWidth = Math.max(1.4, s*0.28);
+      ctx.beginPath(); ctx.moveTo(x, cy - T*0.42);
+      ctx.quadraticCurveTo(x + Math.sin(i*3.3)*o.w*0.02, cy - T*0.42 - s*0.6, x + Math.sin(i*3.3)*o.w*0.04, cy - T*0.42 - s);
+      ctx.stroke();
+    }
+  },
 };
 
 /* ══════════════════════════════════════════════════
@@ -1383,6 +1469,11 @@ var TOOLS = [
   {t:"fern",       n:"Папоротник",   k:"toolFern",       m:ALL},
   {t:"vine",       n:"Лоза",         k:"toolVine",       m:ALL},
   {t:"thorn",      n:"Терновник",    k:"toolThorn",      m:ALL},
+  /* Холм, кольцо и арка — крупная природа со скринов игрока: полукруглые
+     холмы, овальный венок и широкая дуга-лента. */
+  {t:"hill",       n:"Холм",         k:"toolHill",       m:ALL},
+  {t:"ring",       n:"Травяное кольцо", k:"toolRing",    m:ALL},
+  {t:"arc",        n:"Травяная арка", k:"toolArc",       m:ALL},
   {t:"text",       n:"Текст",       k:"toolText",       m:ALL},
   {t:"spawn",      n:"Точка старта",k:"toolSpawn",      m:ALL},
   {t:"button",     n:"Кнопка",      k:"toolButton",     m:ALL},
@@ -1477,7 +1568,8 @@ var COLORS = {
   cannon:"",                       // дерево и чугун — рисуется собой
   camera:"", spyFlag:"", enemy:"", crystal:"",           // рисуются собой
   checkpoint:"", finishline:"", spawn:INK, teleport:"", star:"", key:"", gravzone:"", trigger:"", zipline:"", heli:"",
-  grass:"", bush:"", rock:"", fern:"", vine:"", thorn:""    // природа рисуется собой
+  grass:"", bush:"", rock:"", fern:"", vine:"", thorn:"",    // природа рисуется собой
+  hill:"", ring:"", arc:""
 };
 /* Базовая фигура — клетка 20x20: из неё удобно складывать всё остальное.
    Игрок 30x100 (круг-голова радиуса 15 над телом 30x65, см. FIG_GAP
@@ -1496,7 +1588,8 @@ var SIZES = {
   cannon:[72,44],                   // у всех пушек одна дальность — и размер один
   camera:[36,26], spyFlag:[34,64], enemy:[40,64], crystal:[90,120],
   /* Декорации природы: стартовые размеры — дальше каждый растягивает как хочет */
-  grass:[90,26], bush:[70,54], rock:[80,52], fern:[56,40], vine:[60,90], thorn:[90,34]
+  grass:[90,26], bush:[70,54], rock:[80,52], fern:[56,40], vine:[60,90], thorn:[90,34],
+  hill:[120,60], ring:[120,80], arc:[140,70]
 };
 var SOLID  = ["rect","circle","triangle"];
 /* Раньше яд, шипы и ротатор убивали просто потому, что так называются.

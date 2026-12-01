@@ -22,6 +22,11 @@ function badgesOf(u, acc, mapsCount) {
   const out = [];
   const years = Math.floor((Date.now() - (Number(u.joined) || Date.now())) / (365.25 * 864e5));
   if (acc.isOwner(u)) out.push({ id: 'creator', t: 'Game creator' });
+  // клановый бейдж (идея «maps crew badge» — фиолетовый значок со знаком клана):
+  // знак — замок (это же нарисованный в игре клановый замок), рядом тег клана
+  let clan = null;
+  try { clan = require('./clans.js').clanOf(u.name); } catch (e) {}
+  if (clan) out.push({ id: 'clan', t: '\uD83C\uDFF0 ' + (clan.tag || clan.name) });
   if (years >= 1) out.push({ id: 'veteran', t: 'Veteran · ' + years + (years === 1 ? ' year' : ' years') });
   if (mapsCount >= 10) out.push({ id: 'builder2', t: 'Master builder' });
   else if (mapsCount >= 1) out.push({ id: 'builder', t: 'Map creator' });
