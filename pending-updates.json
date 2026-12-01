@@ -172,6 +172,10 @@
     {
       "title": "Big nature decorations and clan badges",
       "text": "Three new large nature decorations in the editor: hill, grass ring and grass arch - they stretch to any size and never block movement. Profiles now show a purple clan badge with the clan tag next to other badges."
+    },
+    {
+      "title": "Crusher, rope bridge and cut anywhere",
+      "text": "The map editor has a crusher: a heavy stone slab that hangs in the air, shakes and falls on whoever walks under it — on its own or via a linked lever — then climbs back up. Rope bridges hold you and sag under your weight. The cut tool now cuts a block anywhere you drag the line, not only in half. The site logo is a new red pixel 'i'."
     }
   ]
 }

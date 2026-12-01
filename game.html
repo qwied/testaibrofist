@@ -1037,6 +1037,78 @@ var PAINT = {
     ctx.beginPath(); ctx.moveTo(a[0], a[1] - 1); ctx.lineTo(a[2], a[3] - 1); ctx.stroke();
     ctx.lineCap = "butt";
   },
+  crusher: function(o){
+    /* Пресс: каменная глыба с шипами снизу. Спит (закрытые глаза), пока висит; дрожит с «!»
+       перед падением; летит с полосами скорости; стоит на земле нахмурившись, пока не
+       поднимется. Смещение _cof рисуем здесь же: сама карта хранит исходное место (см. step()). */
+    if(o._cof) ctx.translate(0, o._cof);
+    var w = o.w, h = o.h, st = o._cst || "idle";
+    ctx.fillStyle = grad(0, 0, 0, h, "#8a857d", "#57534e");
+    ctx.beginPath();
+    ctx.moveTo(2, 2); ctx.lineTo(w-2, 2); ctx.lineTo(w-2, h-10); ctx.lineTo(w-8, h-2); ctx.lineTo(8, h-2); ctx.lineTo(2, h-10); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(23,23,23,.5)"; ctx.lineWidth = 1.5; ctx.stroke();
+    // шипы по нижней кромке
+    ctx.fillStyle = "#3f3f46";
+    var spN = Math.max(3, Math.round(w/16)), spW = (w-6)/spN;
+    for(var si = 0; si < spN; si++){
+      var sx0 = 3 + si*spW;
+      ctx.beginPath(); ctx.moveTo(sx0, h-4); ctx.lineTo(sx0 + spW/2, h + Math.min(8, h*0.14)); ctx.lineTo(sx0 + spW, h-4); ctx.closePath(); ctx.fill();
+    }
+    // трещины — глыба тяжёлая и старая
+    ctx.strokeStyle = "rgba(41,37,36,.55)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(w*0.22, h*0.2); ctx.lineTo(w*0.30, h*0.42); ctx.lineTo(w*0.24, h*0.62); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w*0.74, h*0.16); ctx.lineTo(w*0.68, h*0.4); ctx.stroke();
+    // лицо: спит — закрытые глаза; проснулся — злые жёлтые глаза и нахмуренные брови
+    var cx = w*0.34, cy = h*0.32, er = Math.max(3, w*0.10);
+    if(st === "idle"){
+      ctx.strokeStyle = "#3f3f46"; ctx.lineWidth = Math.max(2, w*0.05);
+      ctx.beginPath(); ctx.moveTo(cx-er, cy); ctx.lineTo(cx+er, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w-cx-er, cy); ctx.lineTo(w-cx+er, cy); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath(); ctx.arc(cx, cy, er, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(w-cx, cy, er, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#27272a";
+      ctx.beginPath(); ctx.arc(cx, cy+er*0.3, er*0.45, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(w-cx, cy+er*0.3, er*0.45, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = Math.max(2, w*0.04);
+      ctx.beginPath(); ctx.moveTo(w*0.28, h*0.6); ctx.lineTo(w*0.42, h*0.56); ctx.lineTo(w*0.54, h*0.61); ctx.lineTo(w*0.66, h*0.56); ctx.stroke();
+    }
+    if(st === "warn"){
+      ctx.fillStyle = "#fbbf24"; ctx.font = "700 " + Math.max(10, h*0.3) + "px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("!", w/2, -h*0.2);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    }
+    if(st === "fall"){
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
+      for(var fi = 0; fi < 3; fi++){ var fy = -10 - fi*9; ctx.beginPath(); ctx.moveTo(w*0.25 + fi*w*0.2, fy); ctx.lineTo(w*0.25 + fi*w*0.2, fy+6); ctx.stroke(); }
+    }
+  },
+  bridge: function(o){
+    /* Верёвочный мост: две верёвки по кривой провиса (той же, что и в физике —
+       см. bridgeSag и секции в step()), деревянные плашки поперёк и столбики-якоря. */
+    var w = o.w, sag = (o._sag || 0) * bridgeSag(o);
+    ctx.fillStyle = "#6b4423";
+    ctx.fillRect(-3, -o.h*0.55, 6, o.h*1.6);
+    ctx.fillRect(w-3, -o.h*0.55, 6, o.h*1.6);
+    ctx.strokeStyle = "#78716c"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for(var r = 0; r < 2; r++){
+      ctx.beginPath();
+      for(var i = 0; i <= 20; i++){
+        var t = i/20, y = r*o.h*0.4 + sag*4*t*(1-t);
+        if(i) ctx.lineTo(w*t, y); else ctx.moveTo(0, y);
+      }
+      ctx.stroke();
+    }
+    var n = Math.max(3, Math.round(w/26));
+    for(var p2 = 0; p2 < n; p2++){
+      var t2 = (p2 + 0.5)/n, px = w*t2, py = sag*4*t2*(1-t2);
+      ctx.fillStyle = p2 % 2 ? "#a5713a" : "#96632f";
+      ctx.fillRect(px - (w/n)*0.42, py - 1, (w/n)*0.84, Math.max(4, o.h*0.4));
+    }
+    ctx.lineCap = "butt";
+  },
   trigger: function(o){
     if(playing) return;                         // в игре зона не видна
     ctx.fillStyle = "rgba(236,72,153,.10)"; ctx.fillRect(0,0,o.w,o.h);
@@ -1465,6 +1537,13 @@ var TOOLS = [
   /* Зиплайн (идея «зиплайны и скольжение»): канат от одного угла рамки к другому; в прыжке
      игрок цепляется руками и скатывается вниз по нему, прыжок — отцепиться. */
   {t:"zipline",    n:"Зиплайн",     k:"toolZip",        m:ALL},
+  /* Пресс (кадр-референс: глыба падает на фигуру): висит в воздухе и падает на того, кто
+     под ним пройдёт — сам или по рычагу/кнопке, если привязать (см. step()). Давит,
+     постояв на земле, медленно поднимается обратно. Пока висит — сверху можно стоять. */
+  {t:"crusher",    n:"Пресс",       k:"toolCrusher",    m:ALL},
+  /* Верёвочный мост (идея «физические канаты»): держит только сверху, как платформа
+     «сквозь снизу», и провисает под стоящим игроком (см. bridgeSag и секции в step()). */
+  {t:"bridge",     n:"Мост",        k:"toolBridge",     m:ALL},
   /* Вертолёт спасения (идея «infection: добежать до вертолёта»): в зомби-раунде прячущийся,
      добежавший до него, спасён — его уже не поймать. Только прятки. */
   {t:"heli",       n:"Вертолёт",    k:"toolHeli",       m:"hideAndSeek"},
@@ -1530,7 +1609,8 @@ var COLORS = {
   camera:"", spyFlag:"", enemy:"", crystal:"",           // рисуются собой
   checkpoint:"", finishline:"", spawn:INK, teleport:"", star:"", key:"", gravzone:"", trigger:"", zipline:"", heli:"",
   grass:"", bush:"", rock:"", fern:"", vine:"", thorn:"",    // природа рисуется собой
-  hill:"", ring:"", arc:""
+  hill:"", ring:"", arc:"",
+  crusher:"", bridge:""                     // пресс и мост рисуются собой
 };
 /* Базовая фигура — клетка 20x20: из неё удобно складывать всё остальное.
    Игрок 30x100 (круг-голова радиуса 15 над телом 30x65, см. FIG_GAP
@@ -1549,7 +1629,9 @@ var SIZES = {
   camera:[36,26], spyFlag:[34,64], enemy:[40,64], crystal:[90,120],
   /* Декорации природы: стартовые размеры — дальше каждый растягивает как хочет */
   grass:[90,26], bush:[70,54], rock:[80,52], fern:[56,40], vine:[60,90], thorn:[90,34],
-  hill:[120,60], ring:[120,80], arc:[140,70]
+  hill:[120,60], ring:[120,80], arc:[140,70],
+  crusher:[64,64],                  // пресс — тяжёлая глыба, размер один у всех
+  bridge:[160,26]                   // верёвочный мост: длина растягивается, глубина провиса — от высоты
 };
 var SOLID  = ["rect","circle","triangle"];
 /* Раньше яд, шипы и ротатор убивали просто потому, что так называются.
@@ -1996,6 +2078,8 @@ function restartRun(){
   timeMs = 0; deaths = 0;
   objects.forEach(function(o){
     o._reached = false; o._got = false;
+    if(o.type === "crusher"){ o._cst = "idle"; o._cof = 0; o._ct = 0; o._cvy = 0; }
+    if(o.type === "bridge") o._sag = 0;
     if(o.chase && o._hx !== undefined){ o.x = o._hx; o.y = o._hy; o._dx = 0; o._dy = 0; }
     if(o._fill0 !== undefined){ o.fill = o._fill0; delete o._fill0; } o._ms = 1;
     o._act = !!o.startsOpen; o._latch = false; o._off = false; o._gone = false; o._cr = 0; o._offAt = 0; o._in = false; o._done = false;
@@ -2469,6 +2553,8 @@ function pushSpeed(mass){
      Потолок в maxVX() гарантирует, что она всегда остаётся впритык. */
   return Math.max(0.15, Math.min(maxVX(), PUSH_BASE / m));
 }
+/* Насколько глубоко может провиснуть верёвочный мост (см. PAINT.bridge и секции в step()). */
+function bridgeSag(o){ return Math.max(6, Math.min(30, o.h * 1.1)); }
 function stepPushables(){
   for(var bi=0; bi<objects.length; bi++){
     var o = objects[bi];
@@ -2689,6 +2775,63 @@ function step(){
     if(playing){
       // мигающий блок: blink секунд есть, столько же нет (сдвиг фазы — blinkPh, 0..1)
       if(o.blink) o._off = Math.floor(timeMs/1000/o.blink + (+o.blinkPh || 0)*2) % 2 === 1;
+      /* Пресс (кадр-референс с падающей глыбой): висит и ждёт; увидел игрока под собой (или
+         дёрнулся привязанный рычаг/кнопка) — дрожит и падает, давит всех, кого накроет,
+         постоит и ползёт обратно. o._cof — смещение вниз от исходного места: сам o.y не
+         трогаем, чтобы сохранённая карта не запомнила падение (см. restartRun выше). */
+      if(o.type === "crusher"){
+        if(o._cst === undefined){ o._cst = "idle"; o._cof = 0; o._ct = 0; o._cvy = 0; }
+        var cBot = o.y + o._cof + o.h;
+        if(o._cst === "idle"){
+          var cLinked = drivenIds && o.customId && drivenIds[o.customId];
+          var cDrop = cLinked ? !!o._act : false;
+          if(!cLinked && !pl.dead && !done && pl.x + pl.w > o.x - 6 && pl.x < o.x + o.w + 6 &&
+             pl.y > cBot && pl.y < cBot + 300) cDrop = true;
+          if(!cLinked && typeof BRIDGE !== "undefined" && BRIDGE && BRIDGE.others){
+            var cOt = BRIDGE.others() || [];
+            for(var ci = 0; ci < cOt.length; ci++){
+              var cp = cOt[ci];
+              if(cp && !cp.gone && cp.x + (cp.w || 22) > o.x - 6 && cp.x < o.x + o.w + 6 &&
+                 cp.y > cBot && cp.y < cBot + 300){ cDrop = true; break; }
+            }
+          }
+          if(cDrop){ o._cst = "warn"; o._ct = 0; }
+        } else if(o._cst === "warn"){
+          o._ct++;
+          if(o._ct >= 26){ o._cst = "fall"; o._cvy = 3; }
+        } else if(o._cst === "fall"){
+          o._cvy = Math.min(o._cvy + 1.15, 30);
+          var cLand = -1;
+          for(var ci2 = 0; ci2 < objects.length; ci2++){
+            var cs = objects[ci2];
+            if(cs === o || !solid(cs) || cs.parallax) continue;
+            var cb = bbox(cs);
+            if(cb[2] < o.x + 8 || cb[0] > o.x + o.w - 8) continue;
+            if(cb[1] >= cBot - 1 && cb[1] <= cBot + o._cvy && (cLand < 0 || cb[1] < cLand)) cLand = cb[1];
+          }
+          if(cLand >= 0){
+            o._cof = cLand - o.h - o.y; o._cst = "land"; o._ct = 0;
+            shake = Math.max(shake, 9);
+            burst(o.x + o.w/2, o.y + o._cof + o.h, 16, "#a8a29e", 4, 30);
+          } else {
+            o._cof += o._cvy;
+            if(o._cof > 2400){ o._cof = 0; o._cst = "idle"; o._cvy = 0; }   // упал в пустоту — вернулся незаметно
+          }
+        } else if(o._cst === "land"){
+          o._ct++;
+          if(o._ct > 55) o._cst = "rise";
+        } else if(o._cst === "rise"){
+          o._cof -= 1.6;
+          if(o._cof <= 0){
+            o._cof = 0; o._cst = "idle"; o._cvy = 0;
+            // привязан и рычаг всё ещё включён — падает снова
+            if(drivenIds && o.customId && drivenIds[o.customId] && o._act){ o._cst = "warn"; o._ct = 0; }
+          }
+        }
+        // давит в полёте и первые кадры после приземления
+        if((o._cst === "fall" || (o._cst === "land" && o._ct < 12)) && !pl.dead && !done &&
+           hit(pl.x, pl.y, pl.w, pl.h, o.x, o.y + o._cof, o.w, o.h)) die();
+      }
       // ломающийся блок: дрожит ~0.6 с, исчезает на 3 с, потом возвращается (если на месте никого)
       if(o._cr){
         o._cr++;
@@ -2742,6 +2885,32 @@ function step(){
     for(var oi = 0; oi < ops.length; oi++){
       var po = { id: -1 - oi, type: "rect", x: ops[oi].x, y: ops[oi].y, w: ops[oi].w || 22, h: ops[oi].h || 74, oneWay: true };
       if(oneWayHolds(po)) sol.push(po);
+    }
+  }
+  /* Верёвочный мост (идея «физические канаты»): держит только сверху — секции-псевдоблоки
+     по кривой провиса, как платформы «сквозь снизу». Провис усиливается, пока кто-то стоит
+     на мосту, и распрямляется, когда с него уходят. Восемь секций: площадка под ногами
+     совпадает с нарисованной кривой (см. PAINT.bridge), физика остаётся платформенной. */
+  for(i=0;i<near.length;i++) if(near[i].type === "bridge"){
+    var brg = near[i], brgT = 0;
+    if(pl.standPlat && pl.standPlat._bridge === brg) brgT = 1;
+    else if(typeof BRIDGE !== "undefined" && BRIDGE && BRIDGE.others){
+      var bOt = BRIDGE.others() || [];
+      for(var bi2 = 0; bi2 < bOt.length; bi2++){
+        var bp2 = bOt[bi2];
+        if(!bp2 || bp2.gone) continue;
+        var bpx = bp2.x + (bp2.w || 22)/2;
+        if(bpx < brg.x || bpx > brg.x + brg.w) continue;
+        var bt2 = (bpx - brg.x)/brg.w;
+        if(Math.abs((bp2.y + (bp2.h || 74)) - (brg.y + (brg._sag||0)*bridgeSag(brg)*4*bt2*(1-bt2))) < 10){ brgT = 1; break; }
+      }
+    }
+    brg._sag = (brg._sag || 0) + (brgT - (brg._sag || 0)) * 0.1;
+    var bSegs = 8, bSegW = brg.w / bSegs;
+    for(var bi = 0; bi < bSegs; bi++){
+      var bt = (bi + 0.5) / bSegs;
+      var bseg = { id: -400 - i * 10 - bi, type: "rect", x: brg.x + bi*bSegW - 1, y: brg.y + (brg._sag||0)*bridgeSag(brg)*4*bt*(1-bt), w: bSegW + 2, h: 8, oneWay: true, _bridge: brg };
+      if(oneWayHolds(bseg)) sol.push(bseg);
     }
   }
   // зона гравитации и ветра: берём последнюю (верхнюю), в которой стоит игрок

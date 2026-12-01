@@ -58,6 +58,7 @@ const TOOL_MODES = {
   checkpoint:['race'],
   grass:null, bush:null, rock:null, fern:null, vine:null, thorn:null,   // декорации природы — рисуются, физику не трогают
   hill:null, ring:null, arc:null,   // крупная природа: холм, травяное кольцо, травяная арка
+  crusher:null, bridge:null,        // пресс (падает и давит) и верёвочный мост (провисает) — во всех режимах
   // устаревшие типы — принимаем, но в палитре их больше нет
   poison:null, spike:null, bounce:null, platform:null, rotator:null,
   door:null, seeker:null, liquid:null, box:null, superGate:null
