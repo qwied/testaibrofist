@@ -164,6 +164,10 @@
     {
       "title": "Stability improvements",
       "text": "Fixed internal release checks so the automated test suite runs green again. Nothing changed for players."
+    },
+    {
+      "title": "Nature decorations in the map editor",
+      "text": "Maps can now include nature decorations: grass, bush, rock, fern, vine and thorns. They do not block movement, can be stretched to any size and can be sent behind the action — grass becomes a lawn border, vines become hanging garlands."
     }
   ]
 }

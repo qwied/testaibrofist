@@ -23,6 +23,10 @@ fs.readdirSync(root).filter(f => f.endsWith('.html')).forEach(f => {
   for (const m of read(f).matchAll(verAll)) allVers.push(m[1]);
 });
 ok('offline runtime version is the same on every page', allVers.length > 0 && new Set(allVers).size === 1);
+/* Декорации природы: painters в обоих движках и типы в whitelist карт */
+ok('nature decorations paint on every page', ['game.html','editor.html'].every(f =>
+  ['grass','bush','rock','fern','vine','thorn'].every(t => read(f).includes(t + ': function(o)'))));
+ok('nature decorations pass map validation', ['grass','bush','rock','fern','vine','thorn'].every(t => read('maps.js').includes(t + ':null')));
 ok('original game connect contract is preserved', game.includes('function connect()') && game.includes("socket = io({"));
 ok('online Socket.IO script remains available', gameHtml.includes('src="/socket.io/socket.io.js"'));
 ok('local map catalog exists', offline.includes("PREFIX = 'aibrofist.local.v2.'") && offline.includes('makeMaps'));

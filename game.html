@@ -260,16 +260,16 @@ body{background:#eef2f8;overflow:hidden}
         <script src="offline.js?v=9"></script>
         <script src="offlineServer.js?v=11"></script>
         <script src="offlineModes.js?v=11"></script>
-<script src="device.js?v=239"></script>
-        <script src="sound.js?v=239"></script>
-        <script src="skinRender.js?v=239"></script>
-        <script src="skinCanvas.js?v=239"></script>
-        <script src="gifuct.bundle.js?v=239"></script>
-        <script src="gifPlayer.js?v=239"></script>
-        <script src="coin.js?v=239"></script>
-        <script src="liveText.js?v=239"></script>
-        <link rel="stylesheet" type="text/css" href="mobile.css?v=239">
-        <script src="theme.js?v=239"></script>
+<script src="device.js?v=240"></script>
+        <script src="sound.js?v=240"></script>
+        <script src="skinRender.js?v=240"></script>
+        <script src="skinCanvas.js?v=240"></script>
+        <script src="gifuct.bundle.js?v=240"></script>
+        <script src="gifPlayer.js?v=240"></script>
+        <script src="coin.js?v=240"></script>
+        <script src="liveText.js?v=240"></script>
+        <link rel="stylesheet" type="text/css" href="mobile.css?v=240">
+        <script src="theme.js?v=240"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1108,6 +1108,119 @@ var PAINT = {
     }
     ctx.strokeStyle = C.stone3; ctx.lineWidth = 1.6; ctx.strokeRect(.8,.8,o.w-1.6,o.h-1.6);
   },
+  /* ══ Природа — декорации (идеи «new decorations», «Nature Sprite Pack») ══
+     Рисуются собой (COLORS: ""), физику не трогают (не в SOLID) и свободно
+     растягиваются: трава в ширину становится травяным бордюром, лоза —
+     гирляндой, куст — живой изгородью. Без случайности в коде: кадр в кадр
+     карта выглядит одинаково. */
+  grass: function(o){
+    var n = Math.max(3, Math.min(44, Math.round(o.w/9)));
+    ctx.lineCap = "round";
+    for(var i=0;i<n;i++){
+      var bw = o.w/n, bh = o.h*(0.6 + 0.4*Math.abs(Math.sin(i*3.7 + o.x*0.013)));
+      ctx.strokeStyle = ["#4d7c0f","#65a30d","#3f6212"][i%3];
+      ctx.lineWidth = Math.max(1.5, bw*0.3);
+      ctx.beginPath();
+      ctx.moveTo(bw*(i+0.5), o.h);
+      ctx.quadraticCurveTo(bw*(i+0.5) + Math.sin(i*2.1)*bw*0.28, o.h - bh*0.55,
+                           bw*(i+0.5) + Math.sin(i*2.1)*bw*0.6, o.h - bh);
+      ctx.stroke();
+    }
+    ctx.lineCap = "butt";
+  },
+  bush: function(o){
+    ctx.fillStyle = "#365314";
+    ctx.beginPath(); ctx.ellipse(o.w*0.5,o.h*0.76,o.w*0.44,o.h*0.24,0,0,6.2832); ctx.fill();
+    ctx.fillStyle = "#4d7c0f";
+    ctx.beginPath(); ctx.ellipse(o.w*0.5,o.h*0.58,o.w*0.42,o.h*0.36,0,0,6.2832); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(o.w*0.26,o.h*0.64,o.w*0.24,o.h*0.26,0,0,6.2832); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(o.w*0.74,o.h*0.64,o.w*0.24,o.h*0.26,0,0,6.2832); ctx.fill();
+    ctx.fillStyle = "#65a30d";
+    ctx.beginPath(); ctx.ellipse(o.w*0.44,o.h*0.4,o.w*0.27,o.h*0.2,0,0,6.2832); ctx.fill();
+    ctx.fillStyle = "#84cc16";
+    for(var i=0;i<5;i++){
+      ctx.beginPath();
+      ctx.arc(o.w*(0.32+0.1*i), o.h*(0.3+0.07*Math.cos(i*1.9)), Math.max(1.5,o.w*0.028), 0, 6.2832);
+      ctx.fill();
+    }
+  },
+  rock: function(o){
+    ctx.fillStyle = "#78716c";
+    ctx.beginPath();
+    ctx.moveTo(o.w*0.06,o.h);
+    ctx.quadraticCurveTo(-o.w*0.04,o.h*0.4,o.w*0.22,o.h*0.16);
+    ctx.quadraticCurveTo(o.w*0.5,-o.h*0.08,o.w*0.78,o.h*0.18);
+    ctx.quadraticCurveTo(o.w*1.06,o.h*0.44,o.w*0.94,o.h);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#a8a29e";                     // светлый верхний скол
+    ctx.beginPath();
+    ctx.moveTo(o.w*0.2,o.h*0.2);
+    ctx.quadraticCurveTo(o.w*0.5,o.h*0.02,o.w*0.72,o.h*0.22);
+    ctx.quadraticCurveTo(o.w*0.48,o.h*0.36,o.w*0.2,o.h*0.2);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#57534e"; ctx.lineWidth = Math.max(1,o.h*0.05);   // трещина
+    ctx.beginPath(); ctx.moveTo(o.w*0.3,o.h*0.42); ctx.lineTo(o.w*0.38,o.h*0.62); ctx.lineTo(o.w*0.32,o.h*0.8); ctx.stroke();
+    ctx.fillStyle = "rgba(0,0,0,.16)";
+    ctx.fillRect(0,o.h-Math.max(2,o.h*0.1),o.w,Math.max(2,o.h*0.1));
+    ctx.fillStyle = "#65a30d";                     // мох на верхушке
+    ctx.beginPath(); ctx.ellipse(o.w*0.3,o.h*0.15,o.w*0.2,o.h*0.13,0.3,0,6.2832); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(o.w*0.58,o.h*0.13,o.w*0.17,o.h*0.11,-0.2,0,6.2832); ctx.fill();
+    ctx.fillStyle = "#4d7c0f";
+    ctx.beginPath(); ctx.ellipse(o.w*0.44,o.h*0.2,o.w*0.1,o.h*0.08,0,0,6.2832); ctx.fill();
+  },
+  fern: function(o){
+    var k = Math.max(3, Math.min(7, Math.round(o.w/14)));
+    ctx.lineCap = "round";
+    for(var i=0;i<k;i++){
+      var dir = (k===1 ? 0.5 : i/(k-1)) - 0.5;
+      var bx = o.w*(0.5 + dir*0.3), tx = o.w*(0.5 + dir*1.34), ty = o.h*(0.05 + 0.35*Math.abs(dir));
+      ctx.strokeStyle = i%2 ? "#4d7c0f" : "#65a30d";
+      ctx.lineWidth = Math.max(1.4, o.h*0.055);
+      ctx.beginPath(); ctx.moveTo(bx,o.h);
+      ctx.quadraticCurveTo(o.w*(0.5+dir*0.4), o.h*0.5, tx, ty); ctx.stroke();
+      ctx.lineWidth = Math.max(1, o.h*0.04);
+      for(var j=1;j<=5;j++){
+        var q = j/6, lx = (1-q)*(1-q)*bx + 2*(1-q)*q*o.w*(0.5+dir*0.4) + q*q*tx,
+            ly = (1-q)*(1-q)*o.h + 2*(1-q)*q*o.h*0.5 + q*q*ty;
+        var lo = j%2 ? 1 : -1;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx+lo*o.w*0.075, ly-o.h*0.045); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(lx, ly-o.h*0.03); ctx.lineTo(lx+lo*o.w*0.065, ly-o.h*0.085); ctx.stroke();
+      }
+    }
+    ctx.lineCap = "butt";
+  },
+  vine: function(o){
+    var sway = Math.sin(anim*0.05)*o.w*0.05;
+    for(var i=0;i<3;i++){
+      var x0 = o.w*(0.2+0.3*i), len = o.h*(0.7+0.22*Math.abs(Math.sin(i*2.4)));
+      var cxp = x0 + sway*(i%2?-0.7:1), tipx = x0 + sway*(i%2?-1.1:1.5);
+      ctx.strokeStyle = "#365314";
+      ctx.lineWidth = Math.max(1.6, o.w*0.035);
+      ctx.beginPath(); ctx.moveTo(x0,0); ctx.quadraticCurveTo(cxp,len*0.6,tipx,len); ctx.stroke();
+      ctx.fillStyle = i%2 ? "#65a30d" : "#4d7c0f";
+      for(var j=1;j<=6;j++){
+        var q = j/7, lx = (1-q)*(1-q)*x0 + 2*(1-q)*q*cxp + q*q*tipx,
+            ly = 2*(1-q)*q*len*0.6 + q*q*len;
+        ctx.beginPath(); ctx.ellipse(lx+(j%2?1:-1)*o.w*0.08, ly, o.w*0.085, Math.max(2,o.h*0.045), j%2?0.6:-0.6, 0, 6.2832); ctx.fill();
+      }
+      ctx.beginPath(); ctx.ellipse(tipx,len,o.w*0.09,Math.max(2,o.h*0.05),0.4,0,6.2832); ctx.fill();
+    }
+  },
+  thorn: function(o){
+    ctx.strokeStyle = "#365314"; ctx.lineWidth = Math.max(2, o.h*0.14); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0,o.h*0.6); ctx.quadraticCurveTo(o.w*0.5,o.h*0.25,o.w,o.h*0.55); ctx.stroke();
+    ctx.lineCap = "butt";
+    for(var i=0;i<6;i++){
+      var t = (i+0.5)/6, x = o.w*t,
+          y = (1-t)*(1-t)*o.h*0.6 + 2*(1-t)*t*o.h*0.25 + t*t*o.h*0.55, s = Math.max(3, o.h*0.32);
+      ctx.fillStyle = i%2 ? "#65a30d" : "#4d7c0f";
+      ctx.beginPath();
+      ctx.moveTo(x-o.h*0.1, y);
+      ctx.lineTo(x + (i%2?1:-1)*o.h*0.08, y + (i%2?1:-1)*s);
+      ctx.lineTo(x+o.h*0.12, y);
+      ctx.closePath(); ctx.fill();
+    }
+  },
 };
 
 /* Наряды ролей в вариантах пряток (см. outfitFor в game.js): коп, грабитель (пойманный — в
@@ -1335,7 +1448,8 @@ var COLORS = {
   seekerSpot:"",                   // всегда синий, как и сам искатель — красить нечем
   cannon:"",                       // дерево и чугун — рисуется собой
   camera:"", spyFlag:"", enemy:"", crystal:"",           // рисуются собой
-  checkpoint:"", finishline:"", spawn:INK, teleport:"", star:"", key:"", gravzone:"", trigger:"", zipline:"", heli:""
+  checkpoint:"", finishline:"", spawn:INK, teleport:"", star:"", key:"", gravzone:"", trigger:"", zipline:"", heli:"",
+  grass:"", bush:"", rock:"", fern:"", vine:"", thorn:""    // природа рисуется собой
 };
 /* Базовая фигура — клетка 20x20: из неё удобно складывать всё остальное.
    Игрок 30x100 (круг-голова радиуса 15 над телом 30x65, см. FIG_GAP
@@ -1351,7 +1465,9 @@ var SIZES = {
   checkpoint:[40,104], finishline:[52,126], spawn:[30,100], star:[44,44], key:[36,36], gravzone:[160,160], trigger:[120,120], zipline:[320,120], heli:[160,90],
   teleport:[30,100],                // тоже впритык как у игрока — по прямой просьбе
   cannon:[72,44],                   // у всех пушек одна дальность — и размер один
-  camera:[36,26], spyFlag:[34,64], enemy:[40,64], crystal:[90,120]
+  camera:[36,26], spyFlag:[34,64], enemy:[40,64], crystal:[90,120],
+  /* Декорации природы: стартовые размеры — дальше каждый растягивает как хочет */
+  grass:[90,26], bush:[70,54], rock:[80,52], fern:[56,40], vine:[60,90], thorn:[90,34]
 };
 var SOLID  = ["rect","circle","triangle"];
 /* Раньше яд, шипы и ротатор убивали просто потому, что так называются.
@@ -5353,9 +5469,9 @@ requestAnimationFrame(loop);
 <!-- Administrative/account panels are not part of the game screen. -->
 
 
-<script src="cosmDraw.js?v=239"></script>
-<script src="game.js?v=239"></script>
-        <script src="i18n.js?v=239"></script>
-        <script src="skinAvatar.js?v=239" defer></script>
+<script src="cosmDraw.js?v=240"></script>
+<script src="game.js?v=240"></script>
+        <script src="i18n.js?v=240"></script>
+        <script src="skinAvatar.js?v=240" defer></script>
 </body>
 </html>

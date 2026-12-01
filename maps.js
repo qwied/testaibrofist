@@ -56,6 +56,7 @@ const TOOL_MODES = {
   camera:['race'], spyFlag:['race'],   // «Шпион» в гонке: камеры и флаг, без которого финиш закрыт
   enemy:['adventure'], crystal:['adventure'],   // «Приключение» из Map Editor (см. fromObjects в adventure.js)
   checkpoint:['race'],
+  grass:null, bush:null, rock:null, fern:null, vine:null, thorn:null,   // декорации природы — рисуются, физику не трогают
   // устаревшие типы — принимаем, но в палитре их больше нет
   poison:null, spike:null, bounce:null, platform:null, rotator:null,
   door:null, seeker:null, liquid:null, box:null, superGate:null
