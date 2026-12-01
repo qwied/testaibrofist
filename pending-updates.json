@@ -176,6 +176,10 @@
     {
       "title": "Crusher, rope bridge and cut anywhere",
       "text": "The map editor has a crusher: a heavy stone slab that hangs in the air, shakes and falls on whoever walks under it — on its own or via a linked lever — then climbs back up. Rope bridges hold you and sag under your weight. The cut tool now cuts a block anywhere you drag the line, not only in half."
+    },
+    {
+      "title": "Map previews in Maps Browser",
+      "text": "Every map card in Maps Browser now shows a small drawing of the map itself: you can see the platforms, shapes, spawn and finish before you press Play. Maps with their own background color use it in the preview."
     }
   ]
 }

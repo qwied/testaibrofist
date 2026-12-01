@@ -93,6 +93,29 @@
     return write('user', user);
   }
   function mapKey(author, name) { return String(author) + '\u0000' + String(name); }
+  /* компактное превью карты для карточки Maps Browser — тот же формат коротких ключей,
+     что и в maps.js (previewOf): t=type, f=fill, k=texture, s=shape, r=rotation, o=opacity, a=radius, l=look */
+  function mapPreview(m) {
+    var d = parseJsonMap(m.mapData);
+    var raw = d && Array.isArray(d.objects) ? d.objects : [], objs = [];
+    for (var i = 0; i < raw.length && objs.length < 400; i++) {
+      var o = raw[i];
+      if (!o || !o.type) continue;
+      var p = { t: String(o.type), x: Math.round(+o.x || 0), y: Math.round(+o.y || 0) };
+      if (o.w !== undefined) p.w = Math.round(+o.w || 0);
+      if (o.h !== undefined) p.h = Math.round(+o.h || 0);
+      if (o.fill) p.f = String(o.fill);
+      if (o.tex) p.k = String(o.tex);
+      if (o.shape) p.s = String(o.shape);
+      if (o.flip) p.m = 1;
+      if (+o.rotation) p.r = Math.round(+o.rotation);
+      if (o.opacity !== undefined && +o.opacity < 1) p.o = Math.round(+o.opacity * 100) / 100;
+      if (+o.radius > 0) p.a = Math.round(+o.radius);
+      if (o.look) p.l = String(o.look);
+      objs.push(p);
+    }
+    return { bg: d && /^#[0-9a-fA-F]{6}$/.test(d.bg || '') ? d.bg : '', objs: objs };
+  }
   function findMap(author, name) {
     return maps.find(function (m) { return m.author === author && m.mapName === name; }) || null;
   }
@@ -109,7 +132,10 @@
     var pageSize = 20, page = Math.max(1, Number(sp.get('page') || 1));
     var pages = Math.max(1, Math.ceil(result.length / pageSize));
     page = Math.min(page, pages);
-    return { maps: result.slice((page - 1) * pageSize, page * pageSize), page: page + '/' + pages, pages: pages };
+    var out = result.slice((page - 1) * pageSize, page * pageSize).map(function (m) {
+      return Object.assign({}, m, { preview: mapPreview(m) });
+    });
+    return { maps: out, page: page + '/' + pages, pages: pages };
   }
   function commentList(m) { return (m && m.comments) || []; }
   function parseJsonMap(data) { try { return typeof data === 'string' ? JSON.parse(data) : data; } catch (e) { return null; } }
