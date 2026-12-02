@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="ui.css?v=240">
 <script src="offline.js?v=10"></script>
-<script src="offlineServer.js?v=12"></script>
+<script src="offlineServer.js?v=13"></script>
 <script src="theme.js?v=241"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
@@ -137,7 +137,7 @@
 <script src="i18n.js?v=241"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
-<script src="cosmDraw.js?v=240"></script>
+<script src="cosmDraw.js?v=242"></script>
 <script src="skinAvatar.js?v=240" defer></script>
 <script src="shell.js?v=241"></script>
 <script src="abuseShow.js?v=240" defer></script>
@@ -273,11 +273,14 @@
   /* Категории магазина (идея «Skin categories in avatar page», адаптирована
      под косметику: скины игроков отключены). Три фильтра: всё / куплено /
      по карману — карточки пересобираются на месте, без повторного запроса. */
-  var cosmFilter = 'all', lastShop = null;
+  var cosmFilter = 'all', lastShop = null, mergePick = null;
   var FILTERS = [
     ['all', 'cosmFilterAll', 'All'],
     ['owned', 'cosmFilterOwned', 'Owned'],
-    ['can', 'cosmFilterCan', 'Affordable']
+    ['can', 'cosmFilterCan', 'Affordable'],
+    /* Слияние (идея #775 «Ability to merge skins»): две купленные вещи
+       одного слота — в одну, носится как одна и рисуются обе сразу. */
+    ['merge', 'cosmFilterMerge', 'Merge']
   ];
 
   function renderCosm(d) {
@@ -301,26 +304,46 @@
         + T(f[1], f[2]) + '</button>';
     }).join('') + '</div>';
     var visible = function (it) {
-      if (cosmFilter === 'owned') return d.owned.indexOf(it.id) !== -1;
+      if (cosmFilter === 'owned' || cosmFilter === 'merge') return d.owned.indexOf(it.id) !== -1;
       if (cosmFilter === 'can') return d.owned.indexOf(it.id) !== -1 || it.price <= (d.coins || 0);
       return true;
     };
+    var mergeBar = cosmFilter === 'merge'
+      ? '<div class="avFilter" style="margin-top:8px">'
+        + (mergePick
+          ? '<span style="font-size:12.5px;color:#4b5563">'
+            + T('cosmMergePick2', 'Now pick the second item of the same slot — they will fuse into one.').replace('{n}', (window.BFCosm && (BFCosm.NAMES[mergePick] || mergePick)) || mergePick)
+            + '</span><button class="bfBtn" data-mergecancel="1">' + T('cosmMergeCancel', 'Cancel') + '</button>'
+          : '<span style="font-size:12.5px;color:#4b5563">'
+            + T('cosmMergePick1', 'Pick two owned items of one slot to fuse them into a single item ({p} coins).')
+              .replace('{p}', d.mergePrice || 200) + '</span>')
+        + '</div>' : '';
     box.innerHTML = cartBar
       + (d.owned.length ? '<button class="bfBtn go" data-rand="1" style="margin-bottom:10px">\uD83C\uDFB2 ' + T('cosmRandom', 'Random outfit') + '</button>' : '')
-      + chips
+      + chips + mergeBar
       + slots.map(function (sl) {
       return '<div class="avCosmSlot">' + T(SLOT_T[sl][0], SLOT_T[sl][1]) + '</div><div class="avCosmGrid">'
         + d.items.filter(function (it) { return it.slot === sl && visible(it); }).map(function (it) {
             var own = d.owned.indexOf(it.id) !== -1, on = d.equipped[it.slot] === it.id;
             var inCart = cartIds.indexOf(it.id) !== -1;
-            var btn = on ? '<button class="bfBtn" data-off="' + it.slot + '">' + T('cosmOff', 'Take off') + '</button>'
+            var isMerged = it.id.indexOf('merge_') === 0;
+            var btn;
+            if (cosmFilter === 'merge' && own && !isMerged) {
+              var second = mergePick && mergePick !== it.id && d.items.some(function (x) { return x.id === mergePick && x.slot === it.slot; });
+              btn = '<button class="bfBtn' + (second ? ' go' : '') + '" data-merge="' + it.id + '" data-slot="' + it.slot + '">'
+                + (mergePick === it.id ? T('cosmMergeCancel', 'Cancel')
+                  : second ? T('cosmMergeFuse', 'Fuse!') : T('cosmMergePick', 'Merge')) + '</button>';
+            } else btn = on ? '<button class="bfBtn" data-off="' + it.slot + '">' + T('cosmOff', 'Take off') + '</button>'
               : own ? '<button class="bfBtn go" data-eq="' + it.id + '" data-slot="' + it.slot + '">' + T('cosmOn', 'Wear') + '</button>'
               : '<div class="avBuyRow"><button class="bfBtn go" data-buy="' + it.id + '">' + (window.BFCoin ? BFCoin.svg(13) : '') + ' ' + it.price + '</button>'
                 + '<button class="bfBtn avCartBtn' + (inCart ? ' in' : '') + '" data-cart="' + it.id + '" title="'
                 + (inCart ? T('cosmCartIn', 'In cart') : T('cosmCartTip', 'Add to cart'))
                 + '" aria-label="' + T('cosmCartTip', 'Add to cart') + '">' + (inCart ? '\u2713' : '+') + '</button></div>';
+            var label = isMerged
+              ? (it.merged || []).map(function (pid) { return (window.BFCosm && BFCosm.NAMES[pid]) || pid; }).join(' + ')
+              : T('cosm_' + it.id, (window.BFCosm && BFCosm.NAMES[it.id]) || it.id);
             return '<div class="avCosmItem' + (on ? ' on' : '') + (inCart ? ' inCart' : '') + '"><canvas width="96" height="84" data-prev="' + it.id + '"></canvas>'
-              + '<div class="avCosmName">' + T('cosm_' + it.id, (window.BFCosm && BFCosm.NAMES[it.id]) || it.id) + '</div>' + btn + '</div>';
+              + '<div class="avCosmName">' + label + '</div>' + btn + '</div>';
           }).join('') + '</div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('canvas[data-prev]'), function (cv) { if (window.BFCosm) BFCosm.preview(cv, cv.getAttribute('data-prev')); });
@@ -328,7 +351,20 @@
         var b = e.target.closest('button'); if (!b) return;
         var err = document.getElementById('avCosmErr'); err.textContent = '';
         var done = function (r) { if (r && r.status === 'success') drawCosm(); else err.textContent = (r && r.message) || 'Error'; };
-        if (b.dataset.filter) { cosmFilter = b.dataset.filter; renderCosm(lastShop); return; }
+        if (b.dataset.filter) { cosmFilter = b.dataset.filter; if (cosmFilter !== 'merge') mergePick = null; renderCosm(lastShop); return; }
+        else if (b.dataset.mergecancel) { mergePick = null; renderCosm(lastShop); return; }
+        else if (b.dataset.merge) {
+          if (!mergePick) { mergePick = b.dataset.merge; renderCosm(lastShop); return; }
+          if (mergePick === b.dataset.merge) { mergePick = null; renderCosm(lastShop); return; }
+          var pa = mergePick; mergePick = null;
+          post('/cosm/merge', { a: pa, b: b.dataset.merge }, function (r) {
+            if (r && r.status === 'success') {
+              if (window.BFShell && BFShell.refreshCoins) BFShell.refreshCoins(r.coins);
+            }
+            done(r);
+          });
+          return;
+        }
         else if (b.dataset.rand) post('/cosm/random', {}, done);
         else if (b.dataset.buy) post('/cosm/buy', { id: b.dataset.buy }, done);
         else if (b.dataset.eq) post('/cosm/equip', { slot: b.dataset.slot, id: b.dataset.eq }, done);

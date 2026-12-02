@@ -71,11 +71,26 @@
   function drawFig(ctx, c, w, h, face, layer, t) {
     if (!c) return;
     t = t || Date.now(); face = face < 0 ? -1 : 1;
-    if (layer === 'back') { if (c.glow) glow(ctx, w, h, t); if (c.back) back(ctx, c.back, w, h, face, t); }
-    else if (c.hat) hat(ctx, c.hat, w, h, face);
+    /* Слияние (см. cosmShop.js): id вида merge_a__b рисуем как обе вещи.
+       Сначала «задние» части обеих, потом «передние» — порядок прежний. */
+    var ids = function (id) {
+      var m = /^merge_(.+)__(.+)$/.exec(String(id || ''));
+      return m ? [m[1], m[2]] : [id];
+    };
+    if (layer === 'back') {
+      if (c.glow) ids(c.glow).forEach(function (id) { glow(ctx, w, h, t); });
+      if (c.back) ids(c.back).forEach(function (id) { back(ctx, id, w, h, face, t); });
+    } else if (c.hat) ids(c.hat).forEach(function (id) { hat(ctx, id, w, h, face); });
   }
   // след: список точек мира (последние позиции ног игрока), старые — бледнее
   function drawTrail(ctx, id, pts, t) {
+    if (!id || !pts || pts.length < 2) return;
+    // слияние: две вещи в одном слоте рисуются обе (см. cosmShop.js)
+    var m = /^merge_(.+)__(.+)$/.exec(String(id || ''));
+    var list = m ? [m[1], m[2]] : [id];
+    list.forEach(function (one) { drawTrailOne(ctx, one, pts, t); });
+  }
+  function drawTrailOne(ctx, id, pts, t) {
     if (!id || !pts || pts.length < 2) return;
     ctx.save();
     for (var i = 0; i < pts.length; i++) {
@@ -91,6 +106,13 @@
   }
   // питомец стоит у ног (x — середина, y — пол), face — куда смотрит
   function drawPet(ctx, id, x, y, face, t) {
+    if (!id) return;
+    // слияние: двух питомцев рисуем рядом, чуть уступом
+    var m = /^merge_(.+)__(.+)$/.exec(String(id || ''));
+    if (m) { drawPetOne(ctx, m[1], x + 14 * (face < 0 ? -1 : 1), y, face, t); drawPetOne(ctx, m[2], x - 14 * (face < 0 ? -1 : 1), y, face, t); return; }
+    drawPetOne(ctx, id, x, y, face, t);
+  }
+  function drawPetOne(ctx, id, x, y, face, t) {
     if (!id) return;
     var bob = Math.abs(Math.sin(t / 180)) * 3;
     ctx.save(); ctx.translate(x, y); ctx.scale(face < 0 ? -1 : 1, 1);
@@ -115,6 +137,9 @@
   }
   // превью вещи для магазина: маленькая фигурка с надетой вещью
   function preview(cv, id) {
+    /* слияние: показываем обе вещи — рисуем вторую рядом со сдвигом */
+    var m = /^merge_(.+)__(.+)$/.exec(String(id || ''));
+    if (m) { preview(cv, m[1]); var c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; preview(c2, m[2]); var px = cv.getContext('2d'); px.save(); px.globalAlpha = 0.72; px.drawImage(c2, 12, 0); px.restore(); return; }
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, slot = id.split('_')[0];
     ctx.clearRect(0, 0, W, H);
     var c = {}; c[slot === 'cape' || slot === 'wings' ? 'back' : slot] = id;

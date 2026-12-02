@@ -37,6 +37,12 @@
   }
   var GOD  = PRACTICE && q.get('god') === '1';   // неуязвимость — подопция Practice, ставится там же
   var FLY  = PRACTICE && q.get('fly') === '1';   // полёт — подопция Practice, ставится там же
+  /* Режим наблюдателя (идеи #66/#4665/#4980/#4995 из messages.txt): ссылка
+     «Spectate» в списке комнат открывает игру с ?spec=1 — вход без своего
+     персонажа, свободная камера и возможность следовать за любым игроком
+     (клик по нику в списке Tab). Реплики наблюдателя видят только
+     наблюдатели (сервер их не пускает в общий чат). */
+  var SPEC = q.get('spec') === '1';
 
   /* Заголовок вкладки — по режиму, а не унаследованное от редактора
      «Map Editor» (страница game.html — это сама игра, а не редактор).
@@ -759,6 +765,132 @@
     if (on && GAME.pl) { GAME.freeCam = { x: GAME.pl.x + GAME.pl.w / 2, y: GAME.pl.y + GAME.pl.h / 2 }; GAME.frozen = true; log(TR('hsCamHint', 'Свободная камера: стрелки — смотреть по карте.')); }
     else { GAME.freeCam = null; if (hsVariant !== 'cops') GAME.frozen = false; }
   }
+
+  /* ===== Режим наблюдателя: HUD, свободная камера и слежение =====
+     Бейдж «SPECTATOR», счётчик зрителей комнаты и слежение за выбранным
+     игроком. Слежение каждый кадр тянет камеру к текущей позиции цели
+     (см. follow() в движке: BRIDGE.freeCam важнее позиции своей фигуры);
+     клик по пустому месту или повторный клик по тому же нику отпускает
+     камеру обратно в свободный полёт. */
+  var specCount = 0, specNames = [], specFollow = null;
+  function specUi() {
+    if (!SPEC) return;
+    if (!$('gSpecBadge')) {
+      var b = document.createElement('div');
+      b.id = 'gSpecBadge';
+      b.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;'
+        + 'background:rgba(17,24,39,.82);color:#e2e8f0;font:700 13px/1.4 sans-serif;padding:6px 14px;'
+        + 'border-radius:999px;border:1px solid rgba(226,232,240,.35);pointer-events:none;display:none;';
+      document.body.appendChild(b);
+      b.style.display = '';
+      b.textContent = 'SPECTATOR';
+      // Кнопка выхода — только у наблюдателя: в игре его ничего не держит
+      var leave = document.createElement('button');
+      leave.id = 'gSpecLeave';
+      leave.textContent = TR('specLeave', 'Leave');
+      leave.style.cssText = 'position:fixed;top:8px;left:calc(50% + 120px);z-index:71;'
+        + 'background:#111827;color:#e2e8f0;font:600 13px sans-serif;padding:6px 12px;border-radius:999px;'
+        + 'border:1px solid rgba(226,232,240,.35);cursor:pointer;';
+      leave.onclick = function () { location.href = '/servers'; };
+      document.body.appendChild(leave);
+    }
+    // клавиша Esc — тоже выход из наблюдения
+    window.addEventListener('keydown', function (e) {
+      if (SPEC && e.key === 'Escape' && !chatFocused()) location.href = '/servers';
+    });
+  }
+  function chatFocused() {
+    var a = document.activeElement;
+    return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
+  }
+  /* Куда сейчас смотрит камера при слежении: каждый кадр — позиция цели.
+     Цель ушла из комнаты (playerLeft) — камера снова свободная. */
+  function specTick() {
+    if (!SPEC) return;
+    if (specFollow && GAME.freeCam) {
+      var t = others[specFollow];
+      if (!t) { specFollow = null; }
+      else { GAME.freeCam.x = t.tx; GAME.freeCam.y = t.ty; }
+    }
+  }
+  GAME.onFrame = specTick;      // движок дёргает каждый кадр (см. game.html)
+  /* Клик по нику в списке игроков (Tab) — следовать за игроком. Сам список
+     рисует plRender(); ниже вешаем делегированный клик по data-specFollow. */
+  document.addEventListener('click', function (e) {
+    if (!SPEC) return;
+    var el = e.target.closest('[data-specfollow]');
+    if (!el) return;
+    var id = el.getAttribute('data-specfollow');
+    if (specFollow === id) { specFollow = null; log(TR('specUnfollow', 'Camera released — free flight.')); }
+    else {
+      specFollow = id;
+      var t = others[id];
+      log(TR('specFollow', 'Following {n} — click the same name again to release.')
+        .replace('{n}', '<b>' + esc(t && t.name ? t.name : '?') + '</b>'));
+    }
+  });
+
+  /* ===== Free Play: переключение карты на лету (идея #726) =====
+     «You can play any map without having to wait for other players. You
+     can switch the map you are playing and teleport to that map.»
+     В соло-режимах (просмотр из Maps Browser, Practice) появляется кнопка
+     Maps: панель со списком карт режима — клик, и карта загружается сразу,
+     без выхода из игры. Работает и офлайн (офлайн-сервер отвечает тем же
+     endpoint'ом, см. offline.js). */
+  (function () {
+    if (!VIEW && !PRACTICE) return;
+    var btn = document.createElement('button');
+    btn.id = 'gFreePlay';
+    btn.textContent = TR('freePlayBtn', 'Maps');
+    btn.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:72;background:#fff;color:#111827;'
+      + 'font:700 13px sans-serif;padding:9px 16px;border-radius:999px;border:1px solid #111827;cursor:pointer;'
+      + 'box-shadow:0 2px 8px rgba(0,0,0,.18);';
+    btn.onclick = function () { panel.style.display = panel.style.display === 'none' ? 'flex' : 'none'; if (panel.style.display === 'flex') loadList(''); };
+    document.body.appendChild(btn);
+    var panel = document.createElement('div');
+    panel.id = 'gFreePlayPanel';
+    panel.style.cssText = 'display:none;position:fixed;bottom:56px;left:14px;z-index:73;width:min(340px,86vw);max-height:56vh;'
+      + 'background:#fff;color:#111827;border:1px solid #111827;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);'
+      + 'flex-direction:column;overflow:hidden;';
+    panel.innerHTML = '<div style="padding:10px 12px;border-bottom:1px solid #e5e7eb;display:flex;gap:8px;align-items:center">'
+      + '<input id="gFPq" placeholder="' + TR('freePlaySearch', 'Search maps…') + '" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font:13px sans-serif">'
+      + '<button id="gFPclose" style="border:0;background:none;font:16px sans-serif;cursor:pointer">✕</button></div>'
+      + '<div id="gFPlist" style="overflow:auto;padding:6px"></div>';
+    document.body.appendChild(panel);
+    $('gFPclose').onclick = function () { panel.style.display = 'none'; };
+    var qT = 0;
+    $('gFPq').addEventListener('input', function () {
+      var v = this.value;
+      clearTimeout(qT);
+      qT = setTimeout(function () { loadList(v); }, 300);
+    });
+    function loadList(name) {
+      var list = $('gFPlist');
+      list.innerHTML = '<div style="padding:10px;color:#64748b;font:13px sans-serif">…</div>';
+      fetch('/getMapsForList?mapType=' + encodeURIComponent(MODE) + '&page=1&sortBy=hot&name=' + encodeURIComponent(name || ''))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var maps = d && Array.isArray(d.maps) ? d.maps : (d && Array.isArray(d.list) ? d.list : []);
+          list.innerHTML = '';
+          if (!maps.length) { list.innerHTML = '<div style="padding:10px;color:#64748b;font:13px sans-serif">' + TR('freePlayNone', 'No maps found') + '</div>'; return; }
+          maps.slice(0, 30).forEach(function (m) {
+            var row = document.createElement('button');
+            row.textContent = m.mapName + ' · ' + (m.author || '');
+            row.style.cssText = 'display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #f1f5f9;'
+              + 'padding:9px 10px;font:13px sans-serif;color:#111827;cursor:pointer';
+            row.onmouseenter = function () { row.style.background = '#f1f5f9'; };
+            row.onmouseleave = function () { row.style.background = 'none'; };
+            row.onclick = function () {
+              panel.style.display = 'none';
+              showMap(m);
+              log(TR('freePlaySwitch', 'Switched to map: {m}').replace('{m}', '<b>' + esc(m.mapName) + '</b>'));
+            };
+            list.appendChild(row);
+          });
+        })
+        .catch(function () { list.innerHTML = '<div style="padding:10px;color:#b91c1c;font:13px sans-serif">' + TR('freePlayErr', 'Could not load maps') + '</div>'; });
+    }
+  })();
 
   /* Приватная комната: в шапке её код; клик копирует ссылку-приглашение (или показывает её, если
      буфер недоступен). Имя комнаты кончается на «p» + 6 знаков — см. isPrivateRoom в server.js. */
@@ -1622,6 +1754,7 @@
             + '<button data-pa="mute" data-pn="' + esc(n) + '" style="' + (m ? on : btn) + '">' + esc(m ? TR('plUnmute', 'Вернуть чат') : TR('plMute', 'Заглушить')) + '</button>'
             + '<button data-pa="hide" data-pn="' + esc(n) + '" style="' + (h ? on : btn) + '">' + esc(h ? TR('plShow', 'Показать') : TR('plHide', 'Скрыть')) + '</button>'
             + '<button data-pa="report" data-pn="' + esc(n) + '" style="' + btn + ';color:#dc2626;border-color:#f3c1c1">' + esc(TR('repBtn', 'Жалоба')) + '</button>'
+            + (SPEC ? '<button data-specfollow="' + esc(id) + '" style="' + (specFollow === id ? on : btn) + '">' + esc(specFollow === id ? TR('specUnfollowBtn', 'Отпустить') : TR('specFollowBtn', 'Следить')) + '</button>' : '')
             ) + extra;
         }).join('')
       + (plReportMsg ? '<div style="padding:6px 0;font-size:12.5px;color:' + (plReportMsg === TR('repSent', 'Жалоба отправлена') ? '#16a34a' : '#dc2626') + '">' + esc(plReportMsg) + '</div>' : '')
@@ -1797,6 +1930,8 @@
     applyColor();
   }
   var caughtNames = {};
+  // Bedwars: локальные кулдауны попыток убийства/удара по кровати (сервер свои)
+  var bwTouchAt = 0, bwHitAt = 0;
   // все, кто сейчас охотится в этом раунде — искатель, выбранный рулеткой,
   // плюс каждый, кого заразили по ходу охоты (см. applyInfected)
   var hsSeekerIds = {};
@@ -1815,7 +1950,24 @@
   /* Командные варианты (Capture the Flag, Domination): команда каждого (id -> red|blue), базы —
      укрытия карты, точки захвата и счёт присылает сервер (hsRoulette/hsPhase/ctfState/domState). */
   var hsTeams = {}, hsBases = null, hsPoints = null, ctfState = null, domState = null;
-  function teamVariant() { return hsVariant === 'ctf' || hsVariant === 'dom' || hsVariant === 'tdm' || hsVariant === 'cp' || hsVariant === 'pirate' || hsVariant === 'soccer'; }
+  function teamVariant() { return hsVariant === 'ctf' || hsVariant === 'dom' || hsVariant === 'tdm' || hsVariant === 'cp' || hsVariant === 'pirate' || hsVariant === 'soccer' || hsVariant === 'bedwars'; }
+  /* Bedwars (идея #4322): у каждой команды кровать на базе — три удара врага,
+     и она сломана; убитый при живой кровати возрождается на базе, при
+     сломанной — выбывает. Состояние (hp кроватей + выбывшие) присылает
+     сервер (bwState), касания подтверждает тоже сервер (bwTouch/bwHit). */
+  var bwState = null, bwElimMe = false;
+  function bedwarsOn() { return MODE === 'hideAndSeek' && hsVariant === 'bedwars' && phase === 'round' && !!bwState; }
+  function applyBwState(d) {
+    bwState = d && d.beds ? { beds: d.beds, elim: d.elim || [], ev: d.ev || null } : null;
+    if (bwState) bwElimMe = bwState.elim.indexOf(socket ? socket.id : '') !== -1;
+    // выбыл: стоять на месте можно, двигаться нельзя — смотрим, чем кончится раунд
+    if (bwElimMe) { GAME.frozen = true; GAME.godMode = true; }
+    if (bwState && bwState.ev) {
+      if (bwState.ev.ev === 'bed') log(TR('bwBedGone', 'Bed of {t} is destroyed!').replace('{t}', teamName(bwState.ev.team)), 'w');
+      else if (bwState.ev.ev === 'elim') log(TR('bwElimTxt', '{t}: {n} is out — no bed left.').replace('{t}', teamName(bwState.ev.team)).replace('{n}', bwState.ev.by || ''));
+      else if (bwState.ev.ev === 'kill') log(TR('bwKillTxt', '{n} sent {t} player to respawn.'), 's');
+    }
+  }
   // футбол (вариант Team Battle): мяч и счёт приходят с сервера (soccerState), рисуем с подтяжкой
   var socState = null, socDraw = null;
   function myTeam() { return socket ? hsTeams[socket.id] || null : null; }
@@ -1824,6 +1976,7 @@
   function applyTeamState(d) {
     hsTeams = d.teams || {}; hsBases = d.bases || null; hsPoints = d.points || null;
     ctfState = d.ctf || null; domState = d.dom || null; socState = null; socDraw = null;
+    applyBwState(d.bw);
     renderTeamHud();
   }
   // на базе стоят внизу укрытия, по центру
@@ -2778,6 +2931,7 @@
          его полного запрета (tryAllTransports пробует по очереди). */
       socket = openIo();
     }
+    if (window.BFVoice) BFVoice.bind(socket);   // голосовой чат: сигналы ходят через тот же сокет
     bindNet();
   }
 
@@ -2832,7 +2986,7 @@
         var signed = res[0], pick = res[1];
         me.name = (signed && signed.data && !signed.data.guest) ? signed.data.name : guestName();
         ROOM = pick.room || 'room1';
-        socket.emit('join', { playerName: me.name, gameMode: MODE, room: ROOM });
+        socket.emit('join', { playerName: me.name, gameMode: MODE, room: ROOM, spectator: SPEC });
         if (hsPref) socket.emit('hsPref', { pref: hsPref });
         // старый сервер общих раундов гонки не ведёт — тогда, как раньше, карту берём сами
         setTimeout(function () {
@@ -2854,6 +3008,30 @@
     socket.on('disconnect', function () {
       hsSync = false; joined = false;
       hsApocRound = false; syncMeIsZombie();   // не застыть зомби-скином до реконнекта
+    });
+
+    /* Сервер подтвердил вход наблюдателя (см. spectator в server.js):
+       своя локальная фигура становится невидимой «камерой» — неуязвимой,
+       летающей и замороженной; следить и смотреть можно, играть нельзя. */
+    socket.on('specOk', function (d) {
+      if (!SPEC) return;
+      joined = true;
+      if (d && d.name) me.name = d.name;
+      GAME.godMode = true; GAME.flying = true;
+      GAME.specHide = true;                 // движок не рисует свою фигуру (см. game.html)
+      setFreeCam(true);
+      specUi();
+      log(TR('specHello', 'Spectator mode. Arrows/WASD — camera, click a name in the Tab list to follow a player.'));
+    });
+
+    /* Сколько сейчас наблюдателей в комнате — приходит всем (игрокам тоже:
+       «смотрят: N» — приятный стимул). Список — для наблюдателя. */
+    socket.on('specList', function (d) {
+      if (!d) return;
+      specCount = d.count | 0; specNames = Array.isArray(d.names) ? d.names : [];
+      var b = $('gSpecBadge');
+      if (b) { b.style.display = SPEC ? '' : (specCount > 0 ? '' : 'none');
+               b.textContent = SPEC ? ('SPECTATOR · ' + (specCount - 1 < 0 ? 0 : specCount - 1) + ' other') : ('Spectators: ' + specCount); }
     });
 
     // сервер мог поправить имя: сессия сильнее присланного, а гостю
@@ -3007,9 +3185,9 @@
       setChatColor(m.playerName, m.color);
       // история чата (идея игроков): последние 40 реплик — в списке игроков (Tab)
       var histText = window.BFProfanity ? BFProfanity.clean(m.text) : m.text;
-      if (!isMuted(m.playerName) && !hideChatPref) { chatHist.push({ n: m.playerName, t: histText }); if (chatHist.length > 40) chatHist.shift(); if (plOpen) plRender(); }
+      if (!isMuted(m.playerName) && !hideChatPref) { chatHist.push({ n: (m.spec ? '[S] ' : '') + m.playerName, t: histText }); if (chatHist.length > 40) chatHist.shift(); if (plOpen) plRender(); }
       if (m.playerName !== me.name && !isMuted(m.playerName) && !hideChatPref) {
-        speak(m.playerName, m.text);
+        speak(m.playerName, (m.spec ? '[S] ' : '') + histText);
         if (window.BFSound) BFSound.chat();
       }
     });
@@ -3241,6 +3419,18 @@
         log(TR('socGoalMsg', 'Гол команды {t}! {s}').replace('{t}', teamTag(d.goal)).replace('{s}', scoreLine(d.score)));
       }
     });
+    /* Bedwars: состояние кроватей и выбывших (сервер подтверждает касания
+       по своим координатам — клиент только сообщает о них, см. bwTouch/bwHit). */
+    socket.on('bwState', function (d) { if (MODE === 'hideAndSeek') applyBwState(d); });
+    /* Убит в Bedwars при живой кровати: сервер сказал, на какой базе
+       возрождаться — телепортируем свою фигуру туда (это её новая точка
+       старта до конца раунда). */
+    socket.on('bwRespawn', function (d) {
+      if (MODE !== 'hideAndSeek' || !d || !GAME.pl || !GAME.teleportTo) return;
+      GAME.teleportTo(d.x - GAME.pl.w / 2, d.y - GAME.pl.h);
+      if (GAME.respawn) GAME.respawn();
+      log(TR('bwRespawnTxt', 'Bed is safe — respawned at your base.'), 's');
+    });
     socket.on('domState', function (d) {
       if (MODE !== 'hideAndSeek' || !d) return;
       var before = domState && domState.points ? domState.points.map(function (p) { return p.owner; }).join() : '';
@@ -3372,6 +3562,7 @@
         if (teamVariant()) {
           hsTeams = d.teams || hsTeams; hsBases = d.bases || hsBases; hsPoints = d.points || hsPoints;
           ctfState = d.ctf || null; domState = d.dom || null;
+          applyBwState(d.bw);
           renderTeamHud();
         }
         fixVariantRole(); applyColor();
@@ -3587,7 +3778,8 @@
       // скин — строка до 120 символов, менять её незачем каждый пакет
       if (mySkinStr !== lastSk) { pos.sk = mySkinStr; lastSk = mySkinStr; }
 
-      socket.emit('movePlayer', { position: pos });
+      // наблюдатель свою фигуру на сервер не шлёт — сервер её всё равно не знает (см. spectator)
+      if (!SPEC) socket.emit('movePlayer', { position: pos });
     }
 
     checkAllFinished();
@@ -3635,6 +3827,32 @@
         if (o.caught || hsSeekerIds[id] || !touching(o)) return;
         sendOnce('hsCatch', id);
       });
+    }
+    /* Bedwars: касание врага — попытка убийства (сервер подтвердит по своим
+       координатам), касание/стойка у чужой кровати — удар по ней (до трёх,
+       потом кровать сломана). У своей кровати и своей команды ничего нет. */
+    if (bedwarsOn() && !GAME.frozen && !bwElimMe && p) {
+      var bwt = myTeam(), bwNear = function (b) { return b && p.x + p.w > b.x - 24 && p.x < b.x + b.w + 24 && p.y + p.h > b.y - 40 && p.y < b.y + b.h + 40; };
+      if (bwt) {
+        if (timeMs - bwTouchAt > 700) {
+          Object.keys(others).forEach(function (id) {
+            var o = others[id];
+            if (!o || o.gone || o.caught) return;
+            if (hsTeams[id] === bwt || !touching(o)) return;
+            if (bwState.elim.indexOf(id) !== -1) return;
+            bwTouchAt = timeMs;
+            socket.emit('bwTouch', { targetId: id });
+          });
+        }
+        if (timeMs - bwHitAt > 800) {
+          teamsInPlay(bwState.beds).forEach(function (et) {
+            if (et === bwt || !(bwState.beds[et] > 0)) return;
+            if (!(hsBases && hsBases[et] && bwNear(hsBases[et]))) return;
+            bwHitAt = timeMs;
+            socket.emit('bwHit', { team: et });
+          });
+        }
+      }
     }
     if (MODE === 'hideAndSeek' && me.role === 'seeker' && phase === 'round' && !special) {
       Object.keys(others).forEach(function (id) {
@@ -5198,6 +5416,54 @@
     syncMyOutfit();
     var mp = GAME.pl;
     if (GAME.myCosm && GAME.playing && mp && !mp.dead && !mp.hidden) cosmWorld(ctx, 'me', GAME.myCosm, mp.x, mp.y, mp.w, mp.h, mp.face || 1);
+    /* Bedwars: рисуем кровати команд на их базах — целая с двумя «подушками»,
+       сломанная — только каркас (перекладина). Сколько ударов осталось,
+       показывают кружки над кроватью. Своя команда — синяя обводка, чтобы
+       в суматохе не разбить лишнего. */
+    if (bedwarsOn() && hsBases) {
+      TEAM_ORDER.forEach(function (t) {
+        var b = hsBases[t];
+        if (!b || bwState.beds[t] === undefined) return;
+        var hp = bwState.beds[t] | 0, cx = b.x + b.w / 2, by = b.y + b.h - 34;
+        ctx.save();
+        if (hp > 0) {
+          ctx.fillStyle = '#7c2d12';                     // деревянный каркас
+          ctx.fillRect(cx - 26, by + 14, 52, 8);
+          ctx.fillRect(cx - 26, by + 22, 4, 12); ctx.fillRect(cx + 22, by + 22, 4, 12);
+          ctx.fillStyle = t === 'red' ? '#ef4444' : t === 'blue' ? '#3b82f6' : t === 'green' ? '#22c55e' : '#eab308';
+          ctx.fillRect(cx - 22, by + 2, 44, 14);         // одеяло
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(cx + 8, by - 2, 12, 8);           // подушка
+          ctx.fillRect(cx - 12, by - 6, 12, 8);          // вторая подушка
+          if (myTeam() === t) { ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.5; ctx.strokeRect(cx - 30, by - 10, 60, 40); }
+          for (var i = 0; i < 3; i++) {                  // остаток ударов — кружки
+            ctx.beginPath();
+            ctx.fillStyle = i < hp ? '#facc15' : 'rgba(148,163,184,.45)';
+            ctx.arc(cx - 12 + i * 12, by - 18, 4.5, 0, 6.2832);
+            ctx.fill();
+          }
+        } else {
+          ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(cx - 26, by + 16); ctx.lineTo(cx + 26, by + 16); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - 26, by + 16); ctx.lineTo(cx - 26, by + 30);
+          ctx.moveTo(cx + 26, by + 16); ctx.lineTo(cx + 26, by + 30); ctx.stroke();
+          ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx - 12, by + 4); ctx.lineTo(cx + 12, by + 28);
+          ctx.moveTo(cx + 12, by + 4); ctx.lineTo(cx - 12, by + 28); ctx.stroke();  // крест — кровати нет
+        }
+        ctx.restore();
+      });
+      // выбыл: полупрозрачная надпись и полная заморозка — остаётся смотреть до конца раунда
+      if (bwElimMe && mp) {
+        ctx.save();
+        ctx.font = '900 34px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(185,28,28,.85)';
+        ctx.fillText(TR('bwYouOut', 'YOU ARE OUT'), window.innerWidth / 2, window.innerHeight * 0.2);
+        ctx.font = '600 14px sans-serif'; ctx.fillStyle = 'rgba(30,41,59,.8)';
+        ctx.fillText(TR('bwWatchOut', 'Твоя кровать сломана — смотри, чем кончится раунд.'), window.innerWidth / 2, window.innerHeight * 0.2 + 26);
+        ctx.restore();
+      }
+    }
     /* Правила видимости пряток в лобби завязаны на рулетку:
 
        пока она крутится — видно ВСЕХ. Это единственный момент, когда

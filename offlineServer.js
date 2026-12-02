@@ -181,7 +181,7 @@
 
   /* ---------- модули сервера: исходники грузим разом, require — синхронно из кэша ---------- */
   var FILES = ['accounts', 'maps', 'ranks', 'quests', 'themes', 'extras', 'messages', 'notifications', 'clans',
-               'userSkins', 'skins', 'dailyRewards', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social',
+               'userSkins', 'skins', 'dailyRewards', 'dailyChallenge', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social',
                'arcadeServer', 'achievements', 'reports'];
   var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'brotower', 'crystaldefense', 'broarena'];
   var src = {}, cache = {};
@@ -273,6 +273,7 @@
     req('abuse').register(app, acc);                 // Admin Abuse владельца: погода, монеты с неба, картинки и музыка
     req('extras').register(app, acc);
     req('dailyRewards').register(app, acc);
+    req('dailyChallenge').register(app, acc);        // ежедневный челлендж — тот же модуль, что на сайте
     req('quests').register(app, acc);
     req('arcadeServer').register(app, acc);          // мини-игры Arcade: те же рекорды и монеты, что на сайте
     req('achievements').register(app, acc);          // достижения

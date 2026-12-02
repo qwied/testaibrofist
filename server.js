@@ -76,7 +76,8 @@ const PUBLIC_JS = new Set([
   'dailyreward.js', 'device.js', 'editorai.js', 'editorhelp.js', 'game.js',
   'gifplayer.js', 'gifuct.bundle.js', 'i18n.js', 'nav.js', 'owner.js',
   'roomlist.js', 'shell.js', 'skinavatar.js', 'skincanvas.js', 'skinrender.js',
-  'sound.js', 'theme.js', 'livetext.js', 'cosmdraw.js', 'lobbychat.js'
+  'sound.js', 'theme.js', 'livetext.js', 'cosmdraw.js', 'lobbychat.js',
+  'noteblocks.js', 'voice.js'   // ноты-блоки редактора и голосовой чат — клиентские скрипты
 ]);
 // owner.js и adminAbuse.js разрешены здесь только затем, чтобы запрос дошёл
 // до своих маршрутов выше — там они проверяют права владельца отдельно.
@@ -376,6 +377,11 @@ require('./updatesFeed.js').start(require('./extras.js'));
 require('./discordBot.js').start();
 require('./discordBot.js').register(app);   // /discord/status — состояние бота, без секретов
 require('./dailyRewards.js').register(app, accounts);
+/* Ежедневный челлендж (идея #391 «Daily challenge for special rewards»):
+   одна задача на сутки у всех, прогресс считается из тех же событий, что
+   и монеты, награда — особая. См. dailyChallenge.js. */
+require('./dailyChallenge.js').register(app, accounts);
+const dailyChallenge = require('./dailyChallenge.js');
 require('./quests.js').register(app, accounts);
 require('./progress.js').register(app, accounts);   // уровень, значки, промокоды, подарки монет
 require('./cosmShop.js').register(app, accounts);  // косметика за монеты: шляпы, плащи, след, питомец
@@ -609,11 +615,28 @@ const gameState = {
   chatMessages: new Map(),
   rooms: new Map(),
   activeAccounts: new Map(),   // ключ аккаунта -> socket.id, который сейчас им играет
+  /* Наблюдатели (идеи #66/#3728/#4665/#4980/#4995 «Add Spectator mode»):
+     вошли в комнату без своего персонажа — видят игру, камера свободная,
+     чат наблюдателей видят только наблюдатели. */
+  spectators: new Map(),       // socket.id -> { id, name, room, joinedAt }
+  /* Голосовой чат: room -> Map(socket.id -> имя). Сервер только разносит
+     WebRTC-сигналы и список говорящих (см. voice.js на клиенте). */
+  voice: new Map(),
   stats: {
     totalPlayers: 0,
     totalRooms: 0
   }
 };
+
+/* Список наблюдателей комнаты — игрокам (показываем «смотрят: N») и самим
+   наблюдателям (для камеры «следовать за игроком» список не нужен, но
+   обновление списка держит их в курсе). */
+function broadcastSpecList(room) {
+  const names = [];
+  gameState.spectators.forEach(s => { if (s.room === room) names.push(s.name); });
+  io.to(room).emit('specList', { count: names.length, names: names.slice(0, 20) });
+  io.to('spec:' + room).emit('specList', { count: names.length, names: names.slice(0, 20) });
+}
 
 // «Ушёл только что» — для жёлтого статуса в /getRoomList. Ключ — тот же,
 // что и в gameState.rooms ("mode:room"). Старые записи не чистим: они
@@ -650,6 +673,10 @@ function hsCreditAndNotify(socket, name, amount, reason) {
   const credited = accountsRef.creditCoins(name, amount);
   if (credited <= 0) return;
   const u = accountsRef.getDb().users[accountsRef.key(name)];
+  /* Челлендж «собери N монет за день» (см. dailyChallenge.js): монеты
+     капают из многих мест, поэтому считаем их в единственной точке, где
+     они реально начисляются на аккаунт. */
+  if (u) dailyChallenge.bump(u, 'coins', credited);
   socket.emit('coinsAwarded', { amount: credited, coins: u ? (u.coins || 0) : 0, reason: reason });
 }
 
@@ -1019,7 +1046,7 @@ function hsAwardRoundEnd(io, room, st) {
     return;
   }
   // командные варианты: монеты и очки — победившей команде (кто играл раунд с начала и двигался)
-  if (hsTeamVariant(st.variant) && (st.ctf || st.dom || st.soc)) {
+  if (hsTeamVariant(st.variant) && (st.ctf || st.dom || st.soc || st.beds)) {
     const win = hsTeamWinner(st);
     if (!win) return;
     members.forEach((m) => {
@@ -1059,6 +1086,13 @@ function hsAwardRoundEnd(io, room, st) {
     if (!acct) return;                    // гость
     hsCreditAndNotify(sock, acct, 1 + Math.floor(Math.random() * 5), 'hsWin');
     require('./quests.js').track(acct, 'hs_survive_hider');
+    /* Челлендж «пережди 2 раунда хайдером» (см. dailyChallenge.js): дожил
+       до конца раунда, двигаясь всё раунд — тот же честный критерий, что
+       и у монет выше. */
+    {
+      const cu = accountsRef.getDb().users[accountsRef.key(acct)];
+      if (cu) { dailyChallenge.bump(cu, 'hsSurvive', 1); accountsRef.save(); }
+    }
     // очки режима — отдельно от монет, для своей таблицы лидеров
     accountsRef.creditHsScore(acct, HS_PTS_SURVIVE);
     hsStat(acct, (s) => { s.hsHide = (s.hsHide || 0) + 1; s.hsSurv = (s.hsSurv || 0) + 1; });
@@ -1242,7 +1276,7 @@ const HS_TEAM4_MIN = Number(process.env.HS_TEAM4_MIN) || 8;
 const HS_DOM_WIN = 120;
 const HS_DOM_TICKS = 3;          // столько секунд одна команда стоит на точке — точка её
 // командные варианты: Capture the Flag и Domination, а в войне — команды и контрольные точки
-function hsTeamVariant(v) { return v === 'ctf' || v === 'dom' || v === 'tdm' || v === 'cp' || v === 'pirate' || v === 'soccer'; }
+function hsTeamVariant(v) { return v === 'ctf' || v === 'dom' || v === 'tdm' || v === 'cp' || v === 'pirate' || v === 'soccer' || v === 'bedwars'; }
 const soccer = require('./soccer.js');   // футбол — вариант Team Battle (мяч считает сервер)
 // идёт ли сейчас вариант своего отдельного режима (у Team Battle их два — ctf и dom)
 function hsFixedIs(st) {
@@ -1281,10 +1315,10 @@ function hsPickVariant(st, n) {
     }
     if (!HS_FIXED[st.fixedVariant].team) return st.fixedVariant;
     if (forced === 'ctf' || forced === 'dom' || forced === 'soccer') return forced;
-    // Team Battle: Capture the Flag, Domination и футбол по очереди; футбол — только когда команд
-    // две (на четыре команды — флаги и точки, как раньше)
+    // Team Battle: Capture the Flag, Domination, футбол и Bedwars по очереди; футбол —
+    // только когда команд две (на четыре команды — флаги и точки, как раньше)
     const two = !(n >= HS_TEAM4_MIN && (st.spots || []).length >= 4);
-    st.teamLast = st.teamLast === 'ctf' ? 'dom' : st.teamLast === 'dom' && two ? 'soccer' : 'ctf';
+    st.teamLast = st.teamLast === 'ctf' ? 'dom' : st.teamLast === 'dom' && two ? 'soccer' : st.teamLast === 'soccer' ? 'bedwars' : 'ctf';
     return st.teamLast;
   }
   if (st.apoc) return 'zombie';
@@ -1317,7 +1351,7 @@ function hsMixPick(st, n) {
   return (st.mixLast = pool[Math.floor(Math.random() * pool.length)]);
 }
 // раунд без искателя: война (кроме Bro RED — там он боец, но искателем его тоже не делаем) и мини-игры
-function hsNoHunt(v) { return v === 'wait' || war.isWar(v) || party.isGame(v) || adventure.isAdv(v); }
+function hsNoHunt(v) { return v === 'wait' || v === 'bedwars' || war.isWar(v) || party.isGame(v) || adventure.isAdv(v); }
 
 /* Команды Capture the Flag и Domination: поровну, в случайном порядке. Базы команд — два
    самых далёких друг от друга укрытия; у Domination третья точка — укрытие, самое далёкое
@@ -1441,11 +1475,37 @@ function hsNearSpot(pos, s) {
 function hsCtfState(st, ev) { return { flags: Object.assign({}, st.ctf.flags), score: st.ctf.score, ev: ev || null }; }
 function hsDomState(st) { return { points: st.dom.points, score: st.dom.score }; }
 function hsTeamWinner(st) {
+  /* Bedwars (идея #4322 «Add bedwars gamemode»): побеждает команда, у
+     которой остались живые игроки (выбыл тот, кого убили, когда его
+     кровать уже сломана) — и она одна. */
+  if (st.beds) {
+    const alive = {};
+    (st.teamList || []).forEach(t => { alive[t] = 0; });
+    (st.roundMembers || []).forEach((m) => {
+      if (st.bwElim && st.bwElim.has(m.id)) return;
+      const t = hsTeamOf(st, m.id);
+      if (t && alive[t] !== undefined) alive[t]++;
+    });
+    const vals = Object.keys(alive).map(t => alive[t]);
+    if (!vals.length) return null;
+    const top = Math.max.apply(null, vals);
+    if (top === 0) return null;
+    const lead = Object.keys(alive).filter(t => alive[t] === top);
+    return lead.length === 1 ? lead[0] : null;
+  }
   const sc = st.ctf ? st.ctf.score : st.dom ? st.dom.score : st.soc ? st.soc.score : null;
   if (!sc) return null;
   const top = Math.max.apply(null, Object.keys(sc).map(t => sc[t]));
   const lead = Object.keys(sc).filter(t => sc[t] === top);
   return lead.length === 1 ? lead[0] : null;
+}
+
+/* Bedwars: снимок состояния для клиентов — сколько ударов осталось у
+   каждой кровати и кто уже выбыл. */
+function hsBwState(st, ev) {
+  const beds = {};
+  (st.teamList || []).forEach(t => { const b = st.beds[t]; beds[t] = b ? Math.max(0, b.hp | 0) : 0; });
+  return { beds: beds, elim: st.bwElim ? Array.from(st.bwElim) : [], ev: ev || null };
 }
 // Domination: раз в секунду — кто стоит на точках, захват и очки
 function hsDomTick(io, room, st) {
@@ -1626,15 +1686,34 @@ function hsStartRound(io, room, st) {
       if (goal && st.soc.score[goal] >= soccer.SOC_WIN) hsEndRoundEarly(room, st);
     }, soccer.TICK);
   }
+  /* Bedwars (идея #4322): у каждой команды кровать на базе — три удара врага, и она сломана.
+     Убитый при живой кровати возрождается на своей базе (bwRespawn), при сломанной — выбывает
+     навсегда (bwElim). Побеждает последняя команда с живыми (см. hsTeamWinner). */
+  st.beds = teamVar && st.variant === 'bedwars' ? perTeam({ hp: 3 }) : null;
+  st.bwElim = new Set();
+  st.bwLastHit = new Map();          // cooldown удара по кровати на игрока
+  st.bwLastKill = new Map();         // cooldown касания-убийства на игрока
   const secret = st.variant === 'murder';
   war.start(st, room);
   adventure.start(st, room);
+  /* Челлендж «сыграй на 3 разных картах» (см. dailyChallenge.js): карта
+     раунда только что началась — засчитываем её тем, кто играет раунд. */
+  if (st.map) {
+    const mapKey = st.map.author + '|' + st.map.mapName;
+    st.roundMembers.forEach((m) => {
+      const sock = io.sockets.sockets.get(m.id);
+      const acct = sock && sessionName(sock.handshake.headers.cookie);
+      const u = acct && accountsRef.getDb().users[accountsRef.key(acct)];
+      if (u) { dailyChallenge.bump(u, 'maps', 1, mapKey); accountsRef.save(); }
+    });
+  }
   io.to(room).emit('hsPhase', { phase: 'round', msLeft: roundMs,
     // в войне искателя нет (Bro RED приходит в war.bro) — иначе клиент сделал бы его искателем
     seekerId: secret || hsNoHunt(st.variant) ? null : st.seekerId, seekerName: secret || hsNoHunt(st.variant) ? '' : st.seekerName,
     seekerIds: secret ? [] : hunters, variant: st.variant, map: hsMapOf(st), apoc: !!st.apoc,
     teams: teamVar ? hsTeamsObj(st) : null, bases: teamVar ? st.bases : null, points: st.domPoints || null,
     ctf: st.ctf ? hsCtfState(st) : null, dom: st.dom ? hsDomState(st) : null,
+    bw: st.beds ? hsBwState(st) : null,
     grace: secret ? HS_MURDER_GRACE_MS : 0, war: war.state(st), adv: adventure.state(st),
     medic: st.medicId || null,
     trap: st.variant === 'hottrap' ? (st.trapQuota = Math.max(1, Math.ceil(st.roundMembers.length * HS_TRAP_SHARE))) : 0 });
@@ -1875,13 +1954,74 @@ io.on('connection', (socket) => {
     let name = cleanName(data.playerName);
     if (account) {
       name = account;                            // сессия сильнее присланного имени
+    } else if (name && accountsRef.nameIsTaken(name)) {
+      name = 'Guest' + Math.floor(100 + Math.random() * 900);   // чужой ник гостю не достанется
+    }
+    if (!name) name = 'Guest' + Math.floor(100 + Math.random() * 900);
 
+    /* ===== Режим наблюдателя (идеи #66 «Fully spectating ability», #4665
+       «Add Spectator mode», #4980/#4995 «наблюдать за игроками свободной
+       камерой, не принимая участие в самой игре») =====
+       Наблюдатель не создаёт игрока: не занимает слот в полной комнате,
+       не получает награды, не участвует в раундах. Он сидит в тех же
+       socket.io-комнатах (игровой + наблюдателей), поэтому видит все кадры,
+       события и чат комнаты, а его собственные реплики уходят только
+       наблюдателям (см. sendChat). Выход — обычный disconnect. */
+    if (data.spectator === true) {
+      // выйти из прежней комнаты (как игрок — см. ниже), если он туда был зачислен
+      if (previousPlayer && previousPlayer.room) {
+        const prevRoom = previousPlayer.room;
+        socket.leave(prevRoom); socket.leave('spec:' + prevRoom);
+        const prevSpecs = gameState.spectators.get(socket.id);
+        if (prevSpecs) { gameState.spectators.delete(socket.id); broadcastSpecList(prevRoom); }
+      }
+      gameState.spectators.set(socket.id, { id: socket.id, name: name, room: room, joinedAt: Date.now() });
+      socket.join(room);              // кадры, события и общий чат комнаты
+      socket.join('spec:' + room);    // реплики и список наблюдателей
+      socket.emit('specOk', { room: room, name: name, mode: mode });
+      // стартовое состояние: состав комнаты и текущая фаза пряток / очки гонки
+      const plist = Array.from(gameState.rooms.get(room) || [])
+        .map(id => gameState.players.get(id)).filter(p => p);
+      socket.emit('playersList', plist);
+      const specSt = hsRooms.get(room);
+      if (mode === 'hideAndSeek' && specSt) {
+        const specN = hsMembers(room).length;
+        const specSecret = specSt.variant === 'murder';
+        socket.emit('hsState', { phase: specSt.phase,
+          msLeft: Math.max(0, specSt.endsAt - Date.now()),
+          roundNum: specSt.roundNum,
+          seekerId: specSecret || hsNoHunt(specSt.variant) ? null : specSt.seekerId,
+          seekerName: specSecret || hsNoHunt(specSt.variant) ? '' : specSt.seekerName,
+          map: hsMapOf(specSt),
+          broId: specSt.variant === 'bro' ? specSt.seekerId : null,
+          seekerIds: specSecret ? [] : specSt.phase === 'round' ? Array.from(specSt.seekerIds || []) : (specSt.copIds || []),
+          out: specSt.phase === 'round' && specSt.caughtSet ? Array.from(specSt.caughtSet) : [],
+          variant: specSt.variant || 'classic',
+          role: null, teams: specSt.teams ? hsTeamsObj(specSt) : null,
+          bases: specSt.teams ? specSt.bases : null, points: specSt.teams ? specSt.domPoints : null,
+          ctf: specSt.ctf ? hsCtfState(specSt) : null, dom: specSt.dom ? hsDomState(specSt) : null,
+          bw: specSt.beds ? hsBwState(specSt) : null,
+          apoc: !!specSt.apoc,
+          vote: specSt.phase === 'round' ? hsVoteState(specSt) : null,
+          fixed: specSt.fixedVariant || null, need: hsFixedMin(specSt.fixedVariant), wait: hsFixedWait(specSt, specN),
+          ...war.joinState(specSt, socket.id),
+          adv: specSt.phase === 'round' ? adventure.state(specSt) : null, advCls: null });
+        party.join(specSt, room, socket.id);
+        adventure.join(specSt, room, socket.id);
+      }
+      if (mode === 'race') socket.emit('raceScores', raceScoreboard(room));
+      broadcastSpecList(room);
+      return;   // дальше обычный путь игрока наблюдателю не нужен
+    }
+
+    if (account) {
       /* Один аккаунт — один активный игрок. Иначе вторая вкладка или
          другое устройство под тем же логином заходит в игру отдельным
          "клоном": оба сокета создают свой player, и оба видны в комнате
          как два разных персонажа с одним именем. Второй заход, пока
          первый ещё на связи, просто не пускаем — очередь эмитит клиенту
-         причину, а сама заявка на join отклоняется целиком. */
+         причину, а сама заявка на join отклоняется целиком.
+         (Наблюдатель выше — не игрок: два окна наблюдать можно.) */
       const acctKey = accountsRef.key(account);
       const ownerId = gameState.activeAccounts.get(acctKey);
       if (ownerId && ownerId !== socket.id && io.sockets.sockets.has(ownerId)) {
@@ -1889,10 +2029,7 @@ io.on('connection', (socket) => {
         return;
       }
       gameState.activeAccounts.set(acctKey, socket.id);
-    } else if (name && accountsRef.nameIsTaken(name)) {
-      name = 'Guest' + Math.floor(100 + Math.random() * 900);   // чужой ник гостю не достанется
     }
-    if (!name) name = 'Guest' + Math.floor(100 + Math.random() * 900);
 
     /* Повторный join на том же сокете (другой режим/комната) иначе
        оставляет сокет висеть в старой комнате навсегда: старый Set
@@ -2045,6 +2182,7 @@ io.on('connection', (socket) => {
           role: secret ? hsSecretRole(st, socket.id) : null,
           teams: st.teams ? hsTeamsObj(st) : null, bases: st.teams ? st.bases : null, points: st.teams ? st.domPoints : null,
           ctf: st.ctf ? hsCtfState(st) : null, dom: st.dom ? hsDomState(st) : null,
+          bw: st.beds ? hsBwState(st) : null,
           apoc: !!st.apoc,
           vote: st.phase === 'round' ? hsVoteState(st) : null,
           fixed: st.fixedVariant || null, need: hsFixedMin(st.fixedVariant), wait: fixedRespin ? null : hsFixedWait(st, fixedN),
@@ -2133,6 +2271,22 @@ io.on('connection', (socket) => {
 
   socket.on('sendChat', (data) => {
     if (limChat()) return;
+    /* Реплика наблюдателя (см. режим наблюдателя в join): уходит ТОЛЬКО
+       другим наблюдателям комнаты (идея #66: «only others spectators can
+       see the spectators chat») — игроки её не видят вовсе. */
+    const spec = gameState.spectators.get(socket.id);
+    if (spec && data) {
+      io.to('spec:' + spec.room).emit('chatMessage', {
+        playerId: socket.id,
+        playerName: spec.name,
+        text: cleanText(data.text, 200),
+        color: '',
+        spec: true,
+        timestamp: Date.now(),
+        room: spec.room
+      });
+      return;
+    }
     const player = gameState.players.get(socket.id);
     if (player && data) {
       const room = player.room;
@@ -2349,6 +2503,11 @@ io.on('connection', (socket) => {
       require('./quests.js').track(account, 'hs_catch');
       accountsRef.creditHsScore(account, HS_PTS_CATCH);
       hsStat(account, (s) => { s.hsCat = (s.hsCat || 0) + 1; });
+      /* Челлендж «поймай 3 игроков искателем» (см. dailyChallenge.js). */
+      {
+        const cu = accountsRef.getDb().users[accountsRef.key(account)];
+        if (cu) { dailyChallenge.bump(cu, 'hsCatch', 1); accountsRef.save(); }
+      }
     }
     hsDoInfect(io, room, st, targetId, target);
   });
@@ -2428,6 +2587,126 @@ io.on('connection', (socket) => {
     st.ctf.flags[my] = null;
     io.to(room).emit('ctfState', hsCtfState(st, { ev: 'return', team: my, name: player.name }));
   });
+
+  /* ===== Bedwars (идея #4322 «Add bedwars gamemode») =====
+     Касание врага убивает его (bwTouch — клиент сообщает о касании, сервер
+     проверяет близость и кулдаун по серверным координатам, как в hsCatch).
+     Убитый при живой кровати своей команды возрождается на базе; у команды
+     с кроватью три «жизни»: три касания врага её кровати (bwHit) — и она
+     сломана, после чего убитые выбывают навсегда. Последняя команда с
+     живыми побеждает (см. hsTeamWinner — ветка st.beds). */
+  const BW_KILL_CD = 1200, BW_BED_CD = 1500, BW_BED_HP = 3;
+  socket.on('bwTouch', (data) => {
+    if (limCtf()) return;
+    const player = gameState.players.get(socket.id);
+    if (!player || String(player.room).indexOf('hideAndSeek:') !== 0 || !player.position) return;
+    const room = player.room, st = hsRooms.get(room);
+    if (!st || st.phase !== 'round' || !st.beds || st.caughtSent) return;
+    const my = hsTeamOf(st, socket.id);
+    const targetId = String((data && data.targetId) || '');
+    if (!my || !targetId || targetId === socket.id) return;
+    if (st.bwElim && (st.bwElim.has(socket.id) || st.bwElim.has(targetId))) return;
+    const target = gameState.players.get(targetId);
+    if (!target || target.room !== room || !target.position) return;
+    const their = hsTeamOf(st, targetId);
+    if (!their || their === my) return;                    // касание своего — ничего
+    const last = st.bwLastKill.get(socket.id) || 0;
+    if (Date.now() - last < BW_KILL_CD) return;
+    st.bwLastKill.set(socket.id, Date.now());
+    const sp = player.position, tp = target.position;
+    if (Math.abs(sp.x - tp.x) > 80 || Math.abs(sp.y - tp.y) > 120) return;
+    // убит: кровать жива — возрождение на своей базе; сломана — выбыл до конца раунда
+    const bed = st.beds[their];
+    if (bed && (bed.hp | 0) > 0) {
+      const base = st.bases && st.bases[their];
+      const tSock = io.sockets.sockets.get(targetId);
+      if (tSock && base) tSock.emit('bwRespawn', { x: base.x + (base.w || 30) / 2, y: base.y + (base.h || 100) });
+      io.to(room).emit('bwState', hsBwState(st, { ev: 'kill', team: their, by: player.name }));
+    } else {
+      if (!st.bwElim) st.bwElim = new Set();
+      st.bwElim.add(targetId);
+      io.to(room).emit('bwState', hsBwState(st, { ev: 'elim', team: their, by: player.name }));
+      const win = hsTeamWinner(st);
+      if (win) hsEndRoundEarly(room, st);
+    }
+  });
+  // удар по чужой кровати: три удара — и она сломана (у своей кровати удары не считаются)
+  socket.on('bwHit', (data) => {
+    if (limCtf()) return;
+    const player = gameState.players.get(socket.id);
+    if (!player || String(player.room).indexOf('hideAndSeek:') !== 0 || !player.position) return;
+    const room = player.room, st = hsRooms.get(room);
+    if (!st || st.phase !== 'round' || !st.beds || st.caughtSent) return;
+    const my = hsTeamOf(st, socket.id);
+    const team = data && st.teamList.indexOf(data.team) !== -1 ? data.team : null;
+    if (!my || !team || team === my) return;
+    if (st.bwElim && st.bwElim.has(socket.id)) return;
+    const bed = st.beds[team];
+    if (!bed || (bed.hp | 0) <= 0) return;
+    const last = st.bwLastHit.get(socket.id) || 0;
+    if (Date.now() - last < BW_BED_CD) return;
+    const base = st.bases && st.bases[team];
+    if (!base || !hsNearSpot(player.position, base)) return;
+    st.bwLastHit.set(socket.id, Date.now());
+    bed.hp = (bed.hp | 0) - 1;
+    io.to(room).emit('bwState', hsBwState(st, bed.hp <= 0
+      ? { ev: 'bed', team: team, by: player.name }
+      : { ev: 'hit', team: team, by: player.name }));
+  });
+
+  /* ===== Голосовой чат (идеи #1086/#1831/#5613/#5699/#5705/#5711) =====
+     Сервер только разносит WebRTC-сигналы внутри ОДНОЙ игровой комнаты и
+     ведёт список говорящих. Сам звук идёт напрямую между браузерами
+     (P2P mesh), сервер его не видит и не записывает. Вступить в голос
+     может любой в комнате, включая наблюдателя; выйти — в один клик;
+     весь чат выключается одной настройкой (bfVoice=0, см. voice.js). */
+  const voiceOf = () => {
+    const player = gameState.players.get(socket.id);
+    if (player && player.room) return { room: player.room, name: player.name };
+    const spec = gameState.spectators && gameState.spectators.get(socket.id);
+    if (spec && spec.room) return { room: spec.room, name: spec.name };
+    return null;
+  };
+  socket.on('voiceJoin', () => {
+    if (limVote()) return;                   // вступление — редкое, лимит общий с голосованием
+    const v = voiceOf();
+    if (!v) return;
+    if (!gameState.voice.has(v.room)) gameState.voice.set(v.room, new Map());
+    gameState.voice.get(v.room).set(socket.id, v.name);
+    io.to(v.room).emit('voiceList', { ids: Array.from(gameState.voice.get(v.room).keys()) });
+    io.to('spec:' + v.room).emit('voiceList', { ids: Array.from(gameState.voice.get(v.room).keys()) });
+  });
+  socket.on('voiceLeave', () => {
+    const v = voiceOf();
+    if (!v) return;
+    const set = gameState.voice.get(v.room);
+    if (set && set.delete(socket.id)) {
+      io.to(v.room).emit('voiceList', { ids: Array.from(set.keys()) });
+      io.to('spec:' + v.room).emit('voiceList', { ids: Array.from(set.keys()) });
+    }
+  });
+  // «кто уже в голосе этой комнаты» — newcomers строят mesh по этому списку
+  socket.on('voiceWho', () => {
+    const v = voiceOf();
+    if (!v) return socket.emit('voiceList', { ids: [] });
+    const set = gameState.voice.get(v.room);
+    socket.emit('voiceList', { ids: set ? Array.from(set.keys()) : [] });
+  });
+  const voiceRelay = (evt, field, maxLen) => (data) => {
+    if (limVote()) return;
+    const v = voiceOf();
+    if (!v || !data) return;
+    const to = String(data.to || '');
+    if (!to || to === socket.id) return;
+    const set = gameState.voice.get(v.room);
+    if (!set || !set.has(to)) return;        // только внутри своей комнаты и только говорящим
+    const payload = data[field];
+    if (typeof payload !== 'string' || payload.length > maxLen) return;
+    io.to(to).emit(evt, { from: socket.id, [field]: payload });
+  };
+  socket.on('voiceOffer', voiceRelay('voiceOffer', 'sdp', 40000));
+  socket.on('voiceAnswer', voiceRelay('voiceAnswer', 'sdp', 40000));
+  socket.on('voiceIce', voiceRelay('voiceIce', 'cand', 4000));
 
   /* Cops and Robbers: свободный грабитель касанием освобождает пойманного (см. hsDoInfect —
      пойманный замирает на месте). Проверки как у поимки: идёт охота этого варианта, сам он
@@ -2661,6 +2940,12 @@ io.on('connection', (socket) => {
     if (!account) return;
     hsCreditAndNotify(socket, account, 1 + Math.floor(Math.random() * 5), 'raceFinish');
     require('./quests.js').track(account, 'race_finish');
+    /* Челленджи (см. dailyChallenge.js): финиш гонки закрывает и «пройди 2
+       забега», и «сыграй на 3 разных картах» — карта тут известна точно. */
+    {
+      const cu = accountsRef.getDb().users[accountsRef.key(account)];
+      if (cu) { dailyChallenge.bump(cu, 'raceFinish', 1); dailyChallenge.bump(cu, 'maps', 1, rs.key); accountsRef.save(); }
+    }
     if (points > 0) accountsRef.creditScore(account, points);
     raceStat(account, rs.key, elapsedMs);
     // рекорды карты: 10 лучших времён — попал в них, скажем игроку место
@@ -2681,6 +2966,22 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    /* Наблюдатель отключился: убрать из списка и сказать остальным.
+       Проверка раньше игрока — у наблюдателя записи в players нет. */
+    const spec = gameState.spectators.get(socket.id);
+    if (spec) {
+      gameState.spectators.delete(socket.id);
+      socket.leave('spec:' + spec.room);
+      broadcastSpecList(spec.room);
+    }
+    /* Голосовой чат: у отключившегося убираем его из говорящих, чтобы
+       другие не ждали ответа на offer ушедшему сокету (см. voice.js). */
+    gameState.voice.forEach((set, vRoom) => {
+      if (set.delete(socket.id)) {
+        io.to(vRoom).emit('voiceList', { ids: Array.from(set.keys()) });
+        io.to('spec:' + vRoom).emit('voiceList', { ids: Array.from(set.keys()) });
+      }
+    });
     const player = gameState.players.get(socket.id);
     if (player) {
       const room = player.room;

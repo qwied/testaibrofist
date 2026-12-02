@@ -46,6 +46,15 @@
       count.textContent = r.players + ' / ' + (data.limit || 40);
 
       head.appendChild(dot); head.appendChild(name); head.appendChild(count);
+      // Кнопка «смотреть» (идеи «Spectator mode»): тот же переход, но с ?spec=1 —
+      // вход без своего персонажа, камера свободная, чат только наблюдателям.
+      var spec = document.createElement('button');
+      spec.className = 'rlSpec';
+      spec.type = 'button';
+      spec.setAttribute('data-spectate', '1');
+      spec.textContent = T('roomListSpec', 'Смотреть');
+      spec.title = T('roomListSpecTip', 'Смотреть за игроками (режим наблюдателя)');
+      head.appendChild(spec);
       row.appendChild(head);
 
       // кто сейчас в комнате — теми же именами, что и в самой игре над головой
@@ -85,8 +94,11 @@
     el.addEventListener('click', function (e) {
       var row = e.target.closest ? e.target.closest('.rlRow') : null;
       if (!row || !row.dataset.room) return;
-      // отдельный режим — сам в ссылке: game?mode=murder&room=murder-1
-      location.href = 'game?mode=' + encodeURIComponent(variant || mode) + '&room=' + encodeURIComponent(row.dataset.room);
+      // Режим наблюдателя (идеи «Spectator mode» из messages.txt): клик по
+      // кнопке в ряду — смотреть без своего персонажа (?spec=1), клик по
+      // самому ряду — играть как раньше.
+      var spec = e.target.closest ? e.target.closest('[data-spectate]') : null;
+      location.href = 'game?mode=' + encodeURIComponent(variant || mode) + '&room=' + encodeURIComponent(row.dataset.room) + (spec ? '&spec=1' : '');
     });
   }
 

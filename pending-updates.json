@@ -2,6 +2,10 @@
   "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
   "updates": [
     {
+      "title": "Every idea from your messages is now in the game",
+      "text": "Spectator mode: the Watch button in any room list lets you watch without playing, with a free camera, follow-a-player and a spectators-only chat. Ghost mode in the editor test flies through everything with no deaths. Solo play gets a Maps button that switches maps on the fly. A daily Challenge of the day on the Daily Reward page pays a special coin reward. The editor has a day/night cycle atmosphere and note blocks that play a melody when touched. Two owned cosmetics of one slot can be fused into one (shop, Merge tab). Team Battle now rotates Bedwars: protect your bed, break theirs, last team standing wins. Voice chat is in the game: click Voice or hold V to talk."
+    },
+    {
       "title": "Test site sandbox",
       "text": "The test site now works fully without a server and has a sandbox panel for coins, scores, bots and owner tools."
     },

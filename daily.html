@@ -6,25 +6,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="ui.css?v=240">
 <script src="offline.js?v=10"></script>
-<script src="offlineServer.js?v=12"></script>
+<script src="offlineServer.js?v=13"></script>
 <script src="theme.js?v=241"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
-	<link rel="icon" href="favicon.ico" sizes="any">
-	<link rel="icon" type="image/svg+xml" href="favicon.svg">
-	<link rel="apple-touch-icon" href="apple-touch-icon.png">
-	<link rel="manifest" href="site.webmanifest">
-	<meta name="theme-color" content="#111827">
-	<link rel="canonical" href="https://aibrofist.online/daily">
-	<meta name="description" content="Daily Reward — spin the wheel once every 24 hours and win coins.">
-	<meta property="og:type" content="website">
-	<meta property="og:site_name" content="AIBrofist">
-	<meta property="og:title" content="AIBrofist — Daily Reward">
-	<meta property="og:description" content="Daily Reward — spin the wheel once every 24 hours and win coins.">
-	<meta property="og:url" content="https://aibrofist.online/daily">
-	<meta property="og:image" content="https://aibrofist.online/preview.png">
-	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:image" content="https://aibrofist.online/preview.png">
+        <link rel="icon" href="favicon.ico" sizes="any">
+        <link rel="icon" type="image/svg+xml" href="favicon.svg">
+        <link rel="apple-touch-icon" href="apple-touch-icon.png">
+        <link rel="manifest" href="site.webmanifest">
+        <meta name="theme-color" content="#111827">
+        <link rel="canonical" href="https://aibrofist.online/daily">
+        <meta name="description" content="Daily Reward — spin the wheel once every 24 hours and win coins.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="AIBrofist">
+        <meta property="og:title" content="AIBrofist — Daily Reward">
+        <meta property="og:description" content="Daily Reward — spin the wheel once every 24 hours and win coins.">
+        <meta property="og:url" content="https://aibrofist.online/daily">
+        <meta property="og:image" content="https://aibrofist.online/preview.png">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="https://aibrofist.online/preview.png">
 </head>
 <body>
 
@@ -33,6 +33,11 @@
   <div class="bfSub" data-i18n="dailyRewardPageSub">Spin the wheel once a day and collect your coins.</div>
   <!-- всю карточку рисует dailyReward.js; здесь только место под неё -->
   <div id="bfDailyWheel" style="display:none"></div>
+
+  <!-- Ежедневный челлендж (идея #391 «Daily challenge for special rewards»):
+       одна задача на сутки у всех игроков, особая награда монетами.
+       Карточку рисует скрипт внизу страницы (после i18n.js — нужен словарь). -->
+  <div id="bfChallenge" class="bfCard" style="margin-top:18px;padding:16px 18px;display:none"></div>
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=240">
@@ -45,5 +50,60 @@
 <script src="account.js?v=241" defer></script>
 <script src="owner.js?v=241" defer></script>
 <script src="dailyReward.js?v=240" defer></script>
+<script>
+/* Ежедневный челлендж (идея #391 «Daily challenge for special rewards»):
+   карточка с задачей дня и кнопкой особой награды. Скрипт после i18n.js:
+   подписи переводимые; смена языка — bf-lang перерисовывает карточку. */
+(function () {
+  'use strict';
+  var box = document.getElementById('bfChallenge');
+  function T(k, fb) { try { if (window.I18N && I18N.t) return I18N.t(k, fb); } catch (e) {} return fb; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  var last = null;
+  function draw(d) {
+    last = d;
+    if (!d || d.status !== 'success') { box.style.display = 'none'; return; }
+    box.style.display = '';
+    var pct = Math.min(100, Math.round(100 * (d.prog || 0) / (d.goal || 1)));
+    var bar = '<div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:10px 0">'
+      + '<div style="height:100%;width:' + pct + '%;background:' + (d.done ? '#16a34a' : '#4f46e5') + ';transition:width .4s"></div></div>';
+    var btn = d.signed
+      ? (d.claimed
+        ? '<button class="bfBtn" disabled style="opacity:.6">' + T('chalClaimed', 'Claimed today') + '</button>'
+        : (d.done
+          ? '<button class="bfBtn go" id="chalClaimBtn">' + T('chalClaim', 'Claim {r} coins').replace('{r}', d.reward) + '</button>'
+          : '<button class="bfBtn" disabled style="opacity:.6">' + T('chalInProgress', 'Finish the challenge to claim') + '</button>'))
+      : '<span style="font-size:13px;color:#64748b">' + T('chalSignIn', 'Sign in to take part') + '</span>';
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+      + '<span style="font:800 18px/1.2 sans-serif;color:#111827">' + T('chalTitle', 'Challenge of the day') + '</span>'
+      + '<span style="font:700 12px/1 sans-serif;color:#4f46e5;background:#eef2ff;border-radius:999px;padding:6px 10px">'
+      + T('chalRewardTag', 'Reward: {r} coins').replace('{r}', d.reward) + '</span></div>'
+      + '<div style="margin-top:8px;font:600 15px/1.4 sans-serif;color:#111827">' + esc(d.desc) + '</div>'
+      + bar
+      + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between">'
+      + '<span style="font:600 13px sans-serif;color:#475569">'
+      + T('chalProg', 'Progress: {p} of {g}').replace('{p}', Math.min(d.prog || 0, d.goal)).replace('{g}', d.goal) + '</span>'
+      + '<span style="display:flex;gap:8px">' + btn + '</span></div>';
+    var b = document.getElementById('chalClaimBtn');
+    if (b) b.onclick = function () {
+      b.disabled = true;
+      fetch('/daily/challenge/claim', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (r.status === 'success') {
+            if (window.BFShell && BFShell.refreshCoins) BFShell.refreshCoins(r.coins);
+            load();
+          } else { b.disabled = false; window.alert(r.message || 'Error'); }
+        }).catch(function () { b.disabled = false; });
+    };
+  }
+  function load() {
+    fetch('/daily/challenge', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(draw).catch(function () { box.style.display = 'none'; });
+  }
+  load();
+  window.addEventListener('bf-lang', function () { if (last) draw(last); });
+})();
+</script>
 </body>
 </html>

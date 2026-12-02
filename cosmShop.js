@@ -27,11 +27,32 @@ const CATALOG = [
 const BY_ID = {};
 CATALOG.forEach(c => { BY_ID[c.id] = c; });
 const SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick'];
+const MERGE_PRICE = 200;   // слияние двух своих вещей одной категории — платное, чтобы не заспамили
+
+/* Слияние (идея #775 «Ability to merge skins»): две купленные вещи ОДНОГО
+   слота складываются в одну новую — id 'merge_<a>__<b>'. Носится как один
+   предмет в том же слоте, рисуются обе сразу (см. cosmDraw.js). Каталог
+   merged — это часть каталога игрока, не общий: у каждого свои сочетания. */
+function mergedId(a, b) {
+  const s = [a, b].sort();
+  return 'merge_' + s[0] + '__' + s[1];
+}
+function partsOfMerged(id) {
+  const m = /^merge_(.+)__(.+)$/.exec(String(id || ''));
+  if (!m || !BY_ID[m[1]] || !BY_ID[m[2]] || BY_ID[m[1]].slot !== BY_ID[m[2]].slot) return null;
+  return [m[1], m[2]];
+}
+/* Слот вещи: у merged — слот её частей, у обычной — из каталога. */
+function slotOf(id) {
+  const parts = partsOfMerged(id);
+  if (parts) return BY_ID[parts[0]].slot;
+  return BY_ID[id] ? BY_ID[id].slot : null;
+}
 
 function equippedOf(u) {
   const out = {};
   const c = u && u.cosm && typeof u.cosm === 'object' ? u.cosm : {};
-  SLOTS.forEach(s => { if (c[s] && BY_ID[c[s]] && BY_ID[c[s]].slot === s) out[s] = c[s]; });
+  SLOTS.forEach(s => { if (c[s] && slotOf(c[s]) === s) out[s] = c[s]; });
   return out;
 }
 
@@ -39,7 +60,16 @@ function register(app, acc) {
   const userOf = name => acc.getDb().users[acc.key(name)];
   app.get('/cosm/shop', (req, res) => {
     const u = acc.currentUser(req);
-    res.json({ items: CATALOG, owned: u && Array.isArray(u.cosmOwned) ? u.cosmOwned : [], equipped: equippedOf(u), coins: u ? u.coins || 0 : 0, signed: !!u });
+    /* Слитые вещи (см. /cosm/merge) — в каталоге самого игрока: отдаём их
+       вместе с общим каталогом, чтобы магазин показывал их как обычные
+       вещи (цены у них нет — они получаются слиянием, а не покупкой). */
+    const items = CATALOG.slice();
+    const owned = Array.isArray(u && u.cosmOwned) ? u.cosmOwned : [];
+    owned.forEach(id => {
+      const parts = partsOfMerged(id);
+      if (parts) items.push({ id: id, slot: slotOf(id), price: 0, merged: parts });
+    });
+    res.json({ items: items, owned: owned, equipped: equippedOf(u), coins: u ? u.coins || 0 : 0, signed: !!u, mergePrice: MERGE_PRICE });
   });
   app.get('/cosm/my', (req, res) => res.json(equippedOf(acc.currentUser(req))));
   app.get('/cosm/many', (req, res) => {
@@ -87,14 +117,38 @@ function register(app, acc) {
     if (!u.cosm || typeof u.cosm !== 'object') u.cosm = {};
     if (!id) delete u.cosm[slot];
     else {
-      const it = BY_ID[id];
-      if (!it || it.slot !== slot || !Array.isArray(u.cosmOwned) || u.cosmOwned.indexOf(id) === -1)
+      if (slotOf(id) !== slot || !Array.isArray(u.cosmOwned) || u.cosmOwned.indexOf(id) === -1)
         return res.json({ status: 'error', message: 'Buy it first' });
       u.cosm[slot] = id;
     }
     acc.save();
     res.json({ status: 'success', equipped: equippedOf(u) });
   });
+
+  /* Слияние двух купленных вещей одного слота в одну (см. mergedId выше).
+     Обе должны быть у игрока; повторное слияние той же пары — та же вещь,
+     второй раз монеты не берём. */
+  app.post('/cosm/merge', (req, res) => {
+    const u = acc.currentUser(req);
+    if (!u) return res.json({ status: 'error', message: 'Sign in first' });
+    const a = String(req.body.a || ''), b = String(req.body.b || '');
+    if (!BY_ID[a] || !BY_ID[b]) return res.json({ status: 'error', message: 'No such item' });
+    if (BY_ID[a].slot !== BY_ID[b].slot) return res.json({ status: 'error', message: 'Different slots' });
+    if (a === b) return res.json({ status: 'error', message: 'Pick two different items' });
+    if (!Array.isArray(u.cosmOwned) || u.cosmOwned.indexOf(a) === -1 || u.cosmOwned.indexOf(b) === -1)
+      return res.json({ status: 'error', message: 'Buy both items first' });
+    const id = mergedId(a, b);
+    const isNew = u.cosmOwned.indexOf(id) === -1;
+    if (isNew) {
+      if ((u.coins || 0) < MERGE_PRICE) return res.json({ status: 'error', message: 'You need ' + (MERGE_PRICE - (u.coins || 0)) + ' more coins' });
+      u.coins -= MERGE_PRICE;
+      u.cosmOwned.push(id);
+    }
+    if (!u.cosm || typeof u.cosm !== 'object') u.cosm = {};
+    u.cosm[BY_ID[a].slot] = id;               // слил — новая вещь сразу надета
+    acc.save();
+    res.json({ status: 'success', coins: u.coins, owned: u.cosmOwned, equipped: equippedOf(u), merged: id });
+  });
 }
 
-module.exports = { register, CATALOG, equippedOf };
+module.exports = { register, CATALOG, equippedOf, mergedId, partsOfMerged, slotOf, MERGE_PRICE };

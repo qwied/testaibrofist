@@ -373,7 +373,7 @@ body.mob #toolTip{display:none!important}
 body.mob #hint{display:none}
 </style>
         <script src="offline.js?v=10"></script>
-<script src="offlineServer.js?v=12"></script>
+<script src="offlineServer.js?v=13"></script>
 <script src="device.js?v=240"></script>
         <script src="sound.js?v=240"></script>
         <script src="skinRender.js?v=240"></script>
@@ -723,6 +723,11 @@ function laserLens(cx, cy, r, active){
   ctx.beginPath(); ctx.arc(cx,cy,r*1.7,0,6.2832); ctx.stroke();
 }
 /* Each painter draws the object in its own local space (0,0 → w,h). */
+/* Ноты для нот-блоков (идеи #463/#714 «Note blocks»): полная октава с
+   диезами от C4 до B5 — частота берётся из таблицы в noteblocks.js. */
+var NOTE_PITCHES = ["C4","C#4","D4","D#4","E4","F4","F#4","G4","G#4","A4","A#4","B4",
+                    "C5","C#5","D5","D#5","E5","F5","F#5","G5","G#5","A5","A#5","B5"];
+function NOTE_NAME(n){ return NOTE_PITCHES.indexOf(n) !== -1 ? n : ""; }
 var PAINT = {
   rect: function(o){
     // «Вид» блока (идеи про шипы и пружину): рисуется шипами или пружиной, поведение — от свойств (яд, прыжок)
@@ -1288,6 +1293,26 @@ var PAINT = {
     ctx.fillStyle = "#facc15"; ctx.fill();
     ctx.lineWidth = Math.max(1.5, R*0.1); ctx.strokeStyle = "#ca8a04"; ctx.stroke();
   },
+  /* Нота (идеи #463/#714 «Note blocks»): блок-нота — коснулся, зазвучала.
+     Какая нота — o.note ("C4"…"B5", см. NOTE_PITCHES и noteblocks.js). */
+  note: function(o){
+    var R = Math.min(o.w, o.h)/2, cx = o.w/2, cy = o.h/2;
+    var hot = o._noteAt && playing && (timeMs - o._noteAt) < 260;
+    ctx.save();
+    if(hot){ ctx.shadowColor = "#a78bfa"; ctx.shadowBlur = 16; }
+    ctx.fillStyle = hot ? "#8b5cf6" : (o.fill || "#6d28d9");
+    ctx.beginPath(); ctx.arc(cx + R*0.18, cy + R*0.45, R*0.34, 0, 6.2832); ctx.fill();
+    ctx.fillRect(cx + R*0.42, cy - R*0.55, R*0.14, R*0.98);
+    ctx.beginPath();
+    ctx.moveTo(cx + R*0.56, cy - R*0.55);
+    ctx.quadraticCurveTo(cx + R*0.9, cy - R*0.28, cx + R*0.56, cy + R*0.02);
+    ctx.closePath(); ctx.fill();
+    ctx.font = "700 " + Math.max(8, R*0.5) + "px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillStyle = hot ? "#ede9fe" : "rgba(255,255,255,.85)";
+    ctx.fillText(NOTE_NAME(o.note) || "♪", cx, cy + R*0.9);
+    ctx.restore();
+  },
   checkpoint: function(o){
     var pole = Math.max(2.5, o.w*0.15);
     ctx.fillStyle = C.stone2; rr(0,0,pole,o.h,1); ctx.fill();
@@ -1557,6 +1582,9 @@ var TOOLS = [
   /* Ключ (идеи «собери ключи → откроется дверь»): коснулся — подобрал, и всё, что указано в его
      «Связях», открывается насовсем до конца забега (как рычаг, только без возврата). */
   {t:"key",        n:"Ключ",        k:"toolKey",        m:ALL},
+  /* Нота (идеи #463/#714 «Note blocks»): блок-нота — кто коснулся, та нота и звучит.
+     Какая именно — в свойствах (C4…B5); музыка строится расстановкой нот. */
+  {t:"note",       n:"Нота",        k:"toolNote",       m:ALL},
   /* Зона гравитации и ветра (идеи «невесомость», «смена гравитации», «ветер»): пока игрок
      внутри, на него действует своя сила тяжести (0 — невесомость, 2 — вдвое тяжелее) и ветер. */
   {t:"gravzone",   n:"Зона гравитации", k:"toolGravZone", m:ALL},
@@ -1647,6 +1675,7 @@ var COLORS = {
   cannon:"",                       // дерево и чугун — рисуется собой
   camera:"", spyFlag:"", enemy:"", crystal:"",           // рисуются собой
   checkpoint:"", finishline:"", spawn:INK, teleport:"", star:"", key:"", gravzone:"", trigger:"", zipline:"", heli:"",
+  note:"",                                         // нота рисуется собой (фиолетовая)
   grass:"", bush:"", rock:"", fern:"", vine:"", thorn:"",    // природа рисуется собой
   hill:"", ring:"", arc:"",
   crusher:"", bridge:""                     // пресс и мост рисуются собой
@@ -1663,6 +1692,7 @@ var SIZES = {
   zombie:[30,100],                 // впритык как у игрока — по прямой просьбе
   seekerSpot:[30,100],              // тоже впритык как у игрока
   checkpoint:[40,104], finishline:[52,126], spawn:[30,100], star:[44,44], key:[36,36], gravzone:[160,160], trigger:[120,120], zipline:[320,120], heli:[160,90],
+  note:[44,44],                    // нота — квадратик-плитка, растягивается как хочется
   teleport:[30,100],                // тоже впритык как у игрока — по прямой просьбе,
                                      // растягивать/сжимать нельзя (см. gripAt/num ниже)
   cannon:[72,44],                   // у всех пушек одна дальность — и размер один
@@ -1727,7 +1757,7 @@ var raceLives = 0, raceTimeMin = 0, raceGoal = "";
 var raceDJ = false, raceFall = false, raceSprint = false, raceAuto = false, raceHook = false, raceCollide = false, FALL_DMG_H = 620;
 /* Атмосфера карты (идеи «дождь/снег», «день и ночь», «туман войны») — для любого режима:
    "" — ясно, rain, snow, night (темно, свет вокруг игрока), fog (видно только рядом). */
-var ATMOS = ["", "rain", "snow", "night", "fog", "real"], atmo = "", flashA = 0, mapBg = "";
+var ATMOS = ["", "rain", "snow", "night", "fog", "real", "daynight"], atmo = "", flashA = 0, mapBg = "";
 // автор разрешил другим копировать карту в свой редактор (кнопка «Копировать» в Maps Browser)
 var copyable = false;
 var RACE_LIVES = [0, 1, 3, 5], RACE_TIMES = [0, 1, 3, 5, 10], RACE_GOALS = ["", "first", "last"];
@@ -2066,6 +2096,9 @@ var practiceMode = false, lastSafePos = {x:0,y:0};
    оба переключаются снаружи (game.js), независимо друг от друга и от
    самого practiceMode, но кнопки для них видны игроку только в Practice. */
 var godMode = false, flyMode = false;
+/* Ghost mode (идея #647 «Add ghost mode in editor»): режим теста, в котором
+   фигура — призрак: летает, проходит сквозь блоки и не умирает. */
+var ghostMode = false;
 var deaths = 0, timeMs = 0, shake = 0, acc = 0, last = 0, lastStepAt = -9999;
 /* Сторож застревания в прятках — см. комментарий у STUCK_WINDOW ниже. */
 var stuckFrames = 0, stuckAir = 0, stuckHeld = 0, stuckSteer = 0, stuckMinX = 0, stuckMaxX = 0, stuckMinY = 0, stuckMaxY = 0;
@@ -2116,6 +2149,8 @@ function play(){
     return;
   }
   playing = true; done = false; deaths = 0; timeMs = 0; parts.length = 0;
+  // Ghost mode: призрак в тесте — неуязвим и летает (см. solid() и die())
+  if(ghostMode){ godMode = true; flyMode = true; }
   // одинаковый участок мира у всех игроков (см. playZoom)
   view.s = playZoom();
   indexMovers(); markDirty();
@@ -2134,6 +2169,7 @@ function play(){
 }
 function stop(){
   playing = false; document.body.classList.remove("play"); hideMsg(); parts.length = 0;
+  godMode = false; flyMode = false;   // призрак выключается вместе с тестом
   objects.forEach(function(o){ if(o._hx !== undefined){ o.x = o._hx; o.y = o._hy; }
     if(o._fill0 !== undefined){ o.fill = o._fill0; delete o._fill0; } o._ms = 1;
     o._act = false; o._reached = false; o._spin = 0; o._got = false; o._off = false; o._gone = false; o._cr = 0; o._offAt = 0; o._in = false; o._done = false; });
@@ -2243,7 +2279,7 @@ function allAtDoor(o){
 /* SOLID — только блок, круг и треугольник, поэтому мертвец (свой тип
    "zombie") стеной не бывает сам по себе: сквозь него проходят и умирают
    от касания, а без модификации его на карте вообще нет. */
-var solid  = function(o){ return SOLID.indexOf(o.type) !== -1 && !opened(o)
+var solid  = function(o){ if(ghostMode && playing) return false; return SOLID.indexOf(o.type) !== -1 && !opened(o)
                               && o.ghost !== true && o.hideSpot !== true
                               && o.deadly !== true && !o._off && !o._gone && !o.parallax; };
 var hazard = function(o){ return o.deadly === true && !opened(o) && !o._off && !o._gone; };
@@ -3529,6 +3565,14 @@ function step(){
       if(window.BFSound) BFSound.checkpoint();
       starNote(false);
     }
+    /* Нота (идеи #463/#714 «Note blocks»): в тесте редактора звучит так же,
+       как в игре — автор слышит мелодию ещё до публикации. */
+    if(o.type === "note" && !pl.dead && timeMs >= (pl.noteCd || 0)){
+      pl.noteCd = timeMs + 220;
+      o._noteAt = timeMs;
+      if(window.BFNotes) BFNotes.play(o.note || "C4");
+      burst(o.x+o.w/2, o.y+o.h/2, 7, "#a78bfa", 2.2, 22);
+    }
     if(o.type === "checkpoint" && !o._reached){
       o._reached = true; spawnPt = {x:o.x, y:o.y+o.h-pl.h}; lastSafePos = {x:spawnPt.x, y:spawnPt.y};
       // чекпоинт с жизнями (идея игроков): после стольких смертей — снова с самого старта
@@ -3910,6 +3954,31 @@ function drawAtmo(){
   } else atmoParts.length = 0;
   // «по реальному времени» (идея «время суток»): с 20 до 6 по часам игрока — ночь
   var nightNow = atmo === "real" && (new Date().getHours() >= 20 || new Date().getHours() < 6);
+  /* День/ночь (идея #1426 «Day/night cycle in sandbox mode»): цикл — 90
+     секунд: день → закат → ночь со звёздами → рассвет → снова день. */
+  if(atmo === "daynight"){
+    var dnT = (anim % 5400) / 5400;
+    var dnDark = 0;
+    if(dnT < 0.42) dnDark = 0;
+    else if(dnT < 0.5) dnDark = (dnT - 0.42) / 0.08;
+    else if(dnT < 0.86) dnDark = 1;
+    else if(dnT < 0.94) dnDark = 1 - (dnT - 0.86) / 0.08;
+    if(dnDark > 0.02){
+      ctx.fillStyle = "rgba(10,16,44," + (dnDark * 0.72).toFixed(3) + ")";
+      ctx.fillRect(0, 0, W, H);
+      if(dnDark > 0.55 && !PREFS.lowFx){
+        for(var si = 0; si < 46; si++){
+          var sx2 = ((si * 173) % W + W) % W, sy2 = ((si * 97) % (H * 0.7));
+          ctx.fillStyle = "rgba(226,232,240," + (0.25 + 0.5 * Math.abs(Math.sin(anim * 0.02 + si))).toFixed(3) + ")";
+          ctx.fillRect(sx2, sy2, 2, 2);
+        }
+      }
+    }
+    if(dnT >= 0.42 && dnT < 0.5 || dnT >= 0.86 && dnT < 0.94){
+      ctx.fillStyle = "rgba(244,124,54," + (0.16 * (1 - Math.abs(dnDark - 0.5) * 2)).toFixed(3) + ")";
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
   if(atmo === "night" || atmo === "fog" || nightNow){
     var cx = (pl.x + pl.w/2)*view.s + view.x, cy = (pl.y + pl.h/2)*view.s + view.y;
     var r = (atmo === "fog" ? 190 : 300) * view.s, dark = atmo === "fog" ? "rgba(40,44,52,.94)" : "rgba(8,12,32,.86)";
@@ -4549,7 +4618,9 @@ var SVG = {
   palette:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.9-4-8.7-9-8.7z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
   json:'<path d="M12 3v13"/><path d="M7 11l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
   imp:'<path d="M12 20V7"/><path d="M7 12l5-5 5 5"/><path d="M4 4h16"/>',
-  publish:'<path d="M12 16V5"/><path d="M8 9l4-4 4 4"/><path d="M4 15a4 4 0 0 1 1.4-7.7A6 6 0 0 1 17 8.3 3.6 3.6 0 0 1 20 15"/>'
+  publish:'<path d="M12 16V5"/><path d="M8 9l4-4 4 4"/><path d="M4 15a4 4 0 0 1 1.4-7.7A6 6 0 0 1 17 8.3 3.6 3.6 0 0 1 20 15"/>',
+  /* Ghost mode (идея #647 «Add ghost mode in editor»): полупрозрачный призрак. */
+  ghost:'<path d="M12 3a7 7 0 0 0-7 7v10l3-2 2 2 2-2 2 2 2-2 3 2V10a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1.4"/><circle cx="14.5" cy="10" r="1.4"/>'
 };
 function sBtn(id,icon,key,fallback,cls){
   var d = document.createElement("div");
@@ -4596,6 +4667,18 @@ sceneEl.appendChild(Object.assign(document.createElement("div"),{className:"sep"
 })();
 sceneEl.appendChild(Object.assign(document.createElement("div"),{className:"sep"}));
 sceneEl.appendChild(sBtn("bPlay",SVG.play,"btnPlayTip","Играть","play"));
+/* Ghost mode (идея #647 «Add ghost mode in editor»): кнопка рядом с «Играть».
+   В режиме теста фигура становится призраком: летает (W/стрелки), проходит
+   сквозь всё и не умирает — проверять карту, а не умирать на первом шипе.
+   Включать можно и заранее (до «Играть»), и прямо во время теста. */
+sceneEl.appendChild(sBtn("bGhost",SVG.ghost,"ghostBtnTip","Ghost: полёт сквозь всё, без смерти"));
+document.getElementById("bGhost").addEventListener("click", function(){
+  ghostMode = !ghostMode;
+  this.classList.toggle("on", ghostMode);
+  if(playing){
+    godMode = ghostMode; flyMode = ghostMode;
+  }
+});
 sceneEl.appendChild(Object.assign(document.createElement("div"),{className:"sep"}));
 sceneEl.appendChild(sBtn("bPublish",SVG.publish,"publishBtnTip","Опубликовать в Maps Browser"));
 document.getElementById("bGrid").classList.add("on");
@@ -6420,6 +6503,24 @@ function inspect(){
     txt(TR("toolText","Текст"), sel.text, function(v){ sel.text = v; });
     fontField(TR("lblFont","Шрифт"), sel.font, function(v){ sel.font = v; });
   }
+  /* Нота: выбор высоты тона из полной октавы (см. NOTE_PITCHES). Звук —
+     синтезатор noteblocks.js; играет при касании в тесте и в игре. */
+  if(sel.type === "note"){
+    grp(TR("grpNote","Звук"));
+    var nrow = pr();
+    nrow.innerHTML = "<label>" + TR("lblPitch","Высота ноты") + "</label>";
+    var nsel = document.createElement("select");
+    nsel.style.cssText = "padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;font:13px sans-serif";
+    NOTE_PITCHES.forEach(function(p){
+      var op = document.createElement("option");
+      op.value = p; op.textContent = p;
+      if((sel.note || "C4") === p) op.selected = true;
+      nsel.appendChild(op);
+    });
+    nsel.addEventListener("change", function(){ sel.note = nsel.value; });
+    nrow.appendChild(nsel);
+    hint(TR("noteHint","Коснулся — нота прозвучала. Расставь разные ноты по карте — получится мелодия; растяни блок, чтобы нота звучала на пути."));
+  }
 
   grp(TR("grpOrder","Порядок"));
   var z = document.createElement("div"); z.className = "zBtns";
@@ -6984,7 +7085,8 @@ document.getElementById("bToSpawn").addEventListener("click", toSpawn);
 /* Атмосфера карты (дождь, снег, ночь, туман): кнопка перебирает по кругу, видно в «Играть». */
 function atmoName(a){
   return ({ "": TR("atmoClear","Ясно"), rain: TR("atmoRain","Дождь"), snow: TR("atmoSnow","Снег"),
-            night: TR("atmoNight","Ночь"), fog: TR("atmoFog","Туман"), real: TR("atmoReal","Как на часах (ночь с 20 до 6)") })[a || ""];
+            night: TR("atmoNight","Ночь"), fog: TR("atmoFog","Туман"), real: TR("atmoReal","Как на часах (ночь с 20 до 6)"),
+            daynight: TR("atmoDayNight","День/ночь (цикл 90 секунд)") })[a || ""];
 }
 function syncAtmoBtn(){
   var b = document.getElementById("bAtmo");
@@ -7338,6 +7440,7 @@ requestAnimationFrame(loop);
 
 </script>
 <script src="i18n.js?v=241"></script>
+<script src="noteblocks.js?v=1"></script>
 <script src="abuseShow.js?v=240" defer></script>
 <script src="editorHelp.js?v=240"></script>
 <script src="editorAI.js?v=240" defer></script>
