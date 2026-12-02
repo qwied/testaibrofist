@@ -145,7 +145,7 @@
                  (m.from || []).length ? T('newFrom', 'New from') + ' ' + m.from.join(', ') : '');
         paintDot('mapsBrowser', mp.count || 0,
                  (mp.authors || []).length ? T('newMapsFrom', 'New maps from') + ' ' + mp.authors.join(', ') : '');
-        paintDot('clans', cl.requests || 0, T('clanDotTip', 'Join requests waiting for you'));
+        paintDot('clans', cl.requests || 0, T('clDotTip', 'Join requests waiting for you'));
         window.dispatchEvent(new CustomEvent('bf-notify', { detail: d }));
       })
       .catch(function () {});

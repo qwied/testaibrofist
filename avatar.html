@@ -68,25 +68,35 @@
 .avCosmItem.on{border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
 .avCosmItem canvas{width:96px;max-width:100%;height:auto;aspect-ratio:96/84;border-radius:8px;background:#f1f5f9}
 .avCosmName{font-size:12px;font-weight:600;text-align:center}
-.avCosmItem .bfBtn{padding:6px 8px;font-size:12.5px;margin-top:auto}
+.avCosmItem>.bfBtn{padding:6px 8px;font-size:12.5px;margin-top:auto}
 .avCosmName{min-height:30px;display:flex;align-items:center}
+/* Корзина магазина (идея «shopping cart system»): отмечай вещи плюсом —
+   сверху появится плашка «Купить всё», одна оплата вместо клика по каждой карточке. */
+.avBuyRow{display:flex;gap:4px;margin-top:auto;width:100%}
+.avBuyRow .bfBtn{flex:1 1 0;min-width:0;padding:6px 6px;font-size:12.5px}
+.avCartBtn{flex:none;width:32px;padding:6px 0!important}
+.avCartBtn.in{border-color:#16a34a;background:#f0fdf4}
+.avCosmItem.inCart{border-style:dashed;border-color:#16a34a}
+.avCartBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;
+  border:1px solid var(--line,#e5e7eb);border-radius:10px;background:var(--soft,#f8fafc);margin-bottom:10px;font-size:13.5px;font-weight:600}
+.avCartBar .bfBtn{padding:8px 14px;font-size:13px}
 .avCosm>[data-rand]{width:auto;padding:9px 18px;font-size:14px;display:inline-block}
 </style>
-	<link rel="icon" href="favicon.ico" sizes="any">
-	<link rel="icon" type="image/svg+xml" href="favicon.svg">
-	<link rel="apple-touch-icon" href="apple-touch-icon.png">
-	<link rel="manifest" href="site.webmanifest">
-	<meta name="theme-color" content="#111827">
-	<link rel="canonical" href="https://aibrofist.online/avatar">
-	<meta name="description" content="Your account: chat color, nick color and nickname.">
-	<meta property="og:type" content="website">
-	<meta property="og:site_name" content="AIBrofist">
-	<meta property="og:title" content="AIBrofist — Avatar">
-	<meta property="og:description" content="Your account: chat color, nick color and nickname.">
-	<meta property="og:url" content="https://aibrofist.online/avatar">
-	<meta property="og:image" content="https://aibrofist.online/preview.png">
-	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:image" content="https://aibrofist.online/preview.png">
+        <link rel="icon" href="favicon.ico" sizes="any">
+        <link rel="icon" type="image/svg+xml" href="favicon.svg">
+        <link rel="apple-touch-icon" href="apple-touch-icon.png">
+        <link rel="manifest" href="site.webmanifest">
+        <meta name="theme-color" content="#111827">
+        <link rel="canonical" href="https://aibrofist.online/avatar">
+        <meta name="description" content="Your account: chat color, nick color and nickname.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="AIBrofist">
+        <meta property="og:title" content="AIBrofist — Avatar">
+        <meta property="og:description" content="Your account: chat color, nick color and nickname.">
+        <meta property="og:url" content="https://aibrofist.online/avatar">
+        <meta property="og:image" content="https://aibrofist.online/preview.png">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="https://aibrofist.online/preview.png">
 </head>
 <body>
 
@@ -242,21 +252,52 @@
      купленное — надеть снова. На карточке — превью на маленькой фигурке. */
   var SLOT_T = { hat: ['cosmHat', 'Hats'], back: ['cosmBack', 'Capes and wings'], trail: ['cosmTrail', 'Trails'],
                  pet: ['cosmPet', 'Pets'], death: ['cosmDeath', 'Death effects'], glow: ['cosmGlow', 'Glow'], nick: ['cosmNick', 'Nick'] };
+  /* Корзина магазина (идея «shopping cart system so its easier to buy skins — add skins
+     into cart, with one button buy them all»): отмечай вещи плюсом, сверху появится
+     плашка «Купить всё» — одна оплата вместо клика по каждой карточке. Состав корзины
+     живёт в localStorage и переживает перезагрузку страницы. */
+  var CART_KEY = 'bfCosmCart';
+  function cartGet() {
+    try { var v = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function cartSet(v) {
+    cart = v;
+    try { localStorage.setItem(CART_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+  var cart = cartGet();
+
   function drawCosm() {
     get('/cosm/shop', function (d) {
       var box = document.getElementById('avCosmBox');
       if (!d || !box) return;
       var slots = [];
       d.items.forEach(function (it) { if (slots.indexOf(it.slot) === -1) slots.push(it.slot); });
-      box.innerHTML = (d.owned.length ? '<button class="bfBtn go" data-rand="1" style="margin-bottom:10px">\uD83C\uDFB2 ' + T('cosmRandom', 'Random outfit') + '</button>' : '')
+      // в корзине остаются только вещи, которые всё ещё не куплены
+      var cartIds = cartGet().filter(function (id) {
+        return d.items.some(function (it) { return it.id === id; }) && d.owned.indexOf(id) === -1;
+      });
+      if (cartIds.length !== cart.length) cartSet(cartIds);
+      var cartSum = 0;
+      cartIds.forEach(function (id) { d.items.forEach(function (it) { if (it.id === id) cartSum += it.price; }); });
+      var cartBar = cartIds.length ? '<div class="avCartBar"><span>'
+          + T('cosmCartTotal', 'Buy {n} for {c} coins').replace('{n}', cartIds.length).replace('{c}', cartSum)
+          + '</span><button class="bfBtn go" data-buyall="1">' + T('cosmCartBuyAll', 'Buy all') + '</button>'
+          + '<button class="bfBtn" data-cartclear="1">' + T('cosmCartClear', 'Clear') + '</button></div>' : '';
+      box.innerHTML = cartBar
+        + (d.owned.length ? '<button class="bfBtn go" data-rand="1" style="margin-bottom:10px">\uD83C\uDFB2 ' + T('cosmRandom', 'Random outfit') + '</button>' : '')
         + slots.map(function (sl) {
         return '<div class="avCosmSlot">' + T(SLOT_T[sl][0], SLOT_T[sl][1]) + '</div><div class="avCosmGrid">'
           + d.items.filter(function (it) { return it.slot === sl; }).map(function (it) {
               var own = d.owned.indexOf(it.id) !== -1, on = d.equipped[it.slot] === it.id;
+              var inCart = cartIds.indexOf(it.id) !== -1;
               var btn = on ? '<button class="bfBtn" data-off="' + it.slot + '">' + T('cosmOff', 'Take off') + '</button>'
                 : own ? '<button class="bfBtn go" data-eq="' + it.id + '" data-slot="' + it.slot + '">' + T('cosmOn', 'Wear') + '</button>'
-                : '<button class="bfBtn go" data-buy="' + it.id + '">' + (window.BFCoin ? BFCoin.svg(13) : '') + ' ' + it.price + '</button>';
-              return '<div class="avCosmItem' + (on ? ' on' : '') + '"><canvas width="96" height="84" data-prev="' + it.id + '"></canvas>'
+                : '<div class="avBuyRow"><button class="bfBtn go" data-buy="' + it.id + '">' + (window.BFCoin ? BFCoin.svg(13) : '') + ' ' + it.price + '</button>'
+                  + '<button class="bfBtn avCartBtn' + (inCart ? ' in' : '') + '" data-cart="' + it.id + '" title="'
+                  + (inCart ? T('cosmCartIn', 'In cart') : T('cosmCartTip', 'Add to cart'))
+                  + '" aria-label="' + T('cosmCartTip', 'Add to cart') + '">' + (inCart ? '\u2713' : '+') + '</button></div>';
+              return '<div class="avCosmItem' + (on ? ' on' : '') + (inCart ? ' inCart' : '') + '"><canvas width="96" height="84" data-prev="' + it.id + '"></canvas>'
                 + '<div class="avCosmName">' + T('cosm_' + it.id, (window.BFCosm && BFCosm.NAMES[it.id]) || it.id) + '</div>' + btn + '</div>';
             }).join('') + '</div>';
       }).join('');
@@ -269,6 +310,37 @@
         else if (b.dataset.buy) post('/cosm/buy', { id: b.dataset.buy }, done);
         else if (b.dataset.eq) post('/cosm/equip', { slot: b.dataset.slot, id: b.dataset.eq }, done);
         else if (b.dataset.off) post('/cosm/equip', { slot: b.dataset.off, id: '' }, done);
+        else if (b.dataset.cart) {
+          var cid = b.dataset.cart, cur = cartGet();
+          cartSet(cur.indexOf(cid) === -1 ? cur.concat([cid]) : cur.filter(function (x) { return x !== cid; }));
+          drawCosm();
+        }
+        else if (b.dataset.cartclear) { cartSet([]); drawCosm(); }
+        else if (b.dataset.buyall) {
+          // честная проверка по текущим монетам до запросов: сервер всё равно откажет по одному предмету
+          if (cartSum > d.coins) {
+            err.className = 'avErr bad';
+            err.textContent = T('cosmCartNoCoins', 'Not enough coins: need {c}, you have {h}')
+              .replace('{c}', cartSum).replace('{h}', d.coins);
+            return;
+          }
+          b.disabled = true;
+          var list = cartGet().slice();
+          (function next(rest) {
+            if (!rest.length) { cartSet([]); drawCosm(); return; }
+            post('/cosm/buy', { id: rest[0] }, function (r) {
+              if (!r || r.status !== 'success') {
+                if (r && r.message === 'You already have it') { next(rest.slice(1)); return; }
+                err.className = 'avErr bad';
+                err.textContent = (r && r.message) || T('errorTxt', 'Error');
+                drawCosm();
+                return;
+              }
+              if (window.BFShell && BFShell.refreshCoins) BFShell.refreshCoins(r.coins);
+              next(rest.slice(1));
+            });
+          })(list);
+        }
       };
       // анимированные превью (крылья машут, след переливается) — пока карточка на экране
       clearInterval(drawCosm.t);

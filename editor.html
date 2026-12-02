@@ -263,7 +263,7 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
    подсказка и верхняя строка с сохранением и публикацией скрыты. */
 body.play #tools,body.play #insp,body.play #modes,body.play #zoomBox,
 body.play #hint,body.play #scene,body.play #apoc,
-body.play #genBox,body.play #aaPanel{display:none!important}
+body.play #genBox,body.play #aaPanel,body.play #draftBar{display:none!important}
 /* HUD ушёл из-под верхней кромки в правый нижний угол: сверху он
    налезал на панель и заслонял карту. Стал компактнее — иконки вместо
    слов, подписи остались во всплывающих подсказках. */
@@ -1867,6 +1867,7 @@ function commit(){
   if(typeof edDirty !== "undefined") edDirty = true;
   undoStack.push(snap()); if(undoStack.length > 80) undoStack.shift();
   redoStack.length = 0;
+  draftSave(false);   // автосохранение черновика карты (модуль DRAFT ниже)
 }
 function restore(json){
   var d = JSON.parse(json);
@@ -6781,6 +6782,34 @@ async function unzip(bytes, m){
 function clean(){
   return objects.map(function(o){ var c = {}; for(var k in o) if(k[0] !== "_") c[k] = o[k]; return c; });
 }
+/* Общая раскладка карты из JSON в редактор: файл .txt, экспорт JSON и черновик
+   автосохранения живут в одном формате (см. withRaceRules). Раньше этот код
+   был только в обработчике «Открыть», теперь им же восстанавливается черновик. */
+function applyMapJson(d){
+  commit();
+  objects = d.objects || [];
+  objects.forEach(cleanLift);
+  uid = objects.reduce(function(m2,o){ return Math.max(m2,(o.id||0)+1); },1);
+  mode = d.mode || "hideAndSeek";
+  mapKind = KIND_FAMILY[d.kind] === mode ? d.kind : mode;
+  // как в loadMap(): старые режимы открываем как прятки, а модификации
+  // в гонке не бывает, что бы ни лежало в файле
+  if(mode === "sandbox" || mode === "twoPlayer") mode = "hideAndSeek";
+  apoc = (mode === "hideAndSeek") && !!d.apoc;   // в старых картах модификации не было — классика
+  cleanRaceRules(d); syncRaceBtns(); syncAtmoBtn(); syncCopyBtn();
+  if(d.gravity !== undefined){
+    // гравитация из старой карты игнорируется: она всегда 9
+  }
+  document.querySelectorAll(".modeBtn").forEach(function(b){ b.classList.toggle("on", b.dataset.kind === mapKind); }); showModeBtn();
+  syncApocBtns();
+  syncApocVisibility();
+  objects = objects.filter(function(o){ return o.type !== "water" && o.type !== "liquid" && o.type !== "coin" && o.type !== "superGate"; });
+  // зомби существует только при модификации Zombie Apocalypse — см. ту же проверку в loadMap()
+  if(!apoc) objects = objects.filter(function(o){ return o.type !== "zombie"; });
+  // и наоборот — место искателя есть только в классике
+  if(apoc) objects = objects.filter(function(o){ return o.type !== "seekerSpot"; });
+  syncTools(); sel = null; inspect();
+}
 document.getElementById("bSave").addEventListener("click", async function(){
   var json = JSON.stringify(withRaceRules({mode:mode, gravity:gravityScale, objects:clean(), version:4}));
   var sig = fnv(json, SIGN_SEED), r = await zip(json);
@@ -6790,6 +6819,7 @@ document.getElementById("bSave").addEventListener("click", async function(){
   a.href = URL.createObjectURL(new Blob([sig+"|"+nums.join(",")], {type:"text/plain"}));
   a.download = "map_"+mode+".txt"; a.click();
   edDirty = false;
+  draftClear();   // карта спасена в файл — черновик больше не нужен
 });
 document.getElementById("bOpen").addEventListener("click", function(){ document.getElementById("file").click(); });
 document.getElementById("file").addEventListener("change", function(e){
@@ -6803,29 +6833,8 @@ document.getElementById("file").addEventListener("change", function(e){
       var json = await unzip(new Uint8Array(nums.slice(1)), nums[0]);
       if(fnv(json, SIGN_SEED) !== sig){ dialog(TR("accessDeniedTitle","Доступ запрещён"), TR("accessDeniedKeyBody","Ключ карты не совпадает. Только разработчик."),null); return; }
       var d = JSON.parse(json);
-      commit();
-      objects = d.objects || [];
-      objects.forEach(cleanLift);
-      uid = objects.reduce(function(m2,o){ return Math.max(m2,(o.id||0)+1); },1);
-      mode = d.mode || "hideAndSeek";
-      mapKind = KIND_FAMILY[d.kind] === mode ? d.kind : mode;
-      // как в loadMap(): старые режимы открываем как прятки, а модификации
-      // в гонке не бывает, что бы ни лежало в файле
-      if(mode === "sandbox" || mode === "twoPlayer") mode = "hideAndSeek";
-      apoc = (mode === "hideAndSeek") && !!d.apoc;   // в старых картах модификации не было — классика
-      cleanRaceRules(d); syncRaceBtns(); syncAtmoBtn(); syncCopyBtn();
-      if(d.gravity !== undefined){
-        // гравитация из старой карты игнорируется: она всегда 9
-      }
-      document.querySelectorAll(".modeBtn").forEach(function(b){ b.classList.toggle("on", b.dataset.kind === mapKind); }); showModeBtn();
-      syncApocBtns();
-      syncApocVisibility();
-      objects = objects.filter(function(o){ return o.type !== "water" && o.type !== "liquid" && o.type !== "coin" && o.type !== "superGate"; });
-      // зомби существует только при модификации Zombie Apocalypse — см. ту же проверку в loadMap()
-      if(!apoc) objects = objects.filter(function(o){ return o.type !== "zombie"; });
-      // и наоборот — место искателя есть только в классике
-      if(apoc) objects = objects.filter(function(o){ return o.type !== "seekerSpot"; });
-      syncTools(); sel = null; inspect();
+      applyMapJson(d);
+      draftSave(true);   // открытая карта — теперь текущее состояние редактора
     }catch(err){ dialog(TR("errorTxt","Ошибка"), TR("readErrorBody","Не удалось прочитать файл карты."),null); }
   };
   rd.readAsText(f); e.target.value = "";
@@ -7014,9 +7023,85 @@ document.getElementById("bViewBox").addEventListener("click", function(){ showVi
    Любая правка идёт через commit(); публикация и сохранение в файл снимают отметку. */
 var edDirty = false;
 addEventListener("beforeunload", function(e){
+  draftSave(true);   // успеть дописать черновик перед закрытием вкладки
   if(!edDirty || playing) return;
   e.preventDefault(); e.returnValue = ""; return "";
 });
+addEventListener("visibilitychange", function(){ if(document.hidden) draftSave(true); });
+
+/* ══════════════════════════════════════════════════
+   АВТОСОХРАНЕНИЕ ЧЕРНОВИКА (идеи игроков «autosave (localStorage)» и
+   «When you leave map editor make it save — I lost my map»): каждое
+   изменение карты пишется в localStorage (не чаще раза в 1.5 с), плюс
+   принудительно перед закрытием и скрытием вкладки. Крах браузера,
+   случайно закрытая вкладка, севший ноут — при следующем открытии
+   редактор предложит восстановить черновик плашкой в углу. Публикация
+   и «Сохранить .txt» черновик стирают: карта теперь живёт на сервере
+   или в файле.
+   ══════════════════════════════════════════════════ */
+var DRAFT_KEY = "bfEdDraft", draftLast = 0;
+function draftSave(force){
+  if(playing) return;
+  if(!force && Date.now() - draftLast < 1500) return;
+  draftLast = Date.now();
+  try{
+    if(!objects.length){ localStorage.removeItem(DRAFT_KEY); return; }
+    var m = window.getEditorMap();
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ name: BRIDGE.editingMapName || "", ts: Date.now(), data: m.data }));
+  }catch(e){}
+}
+function draftClear(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} }
+function draftAge(ms){
+  var m = Math.round(ms/60000);
+  if(m < 1) return TR("draftJustNow","just now");
+  if(m < 60) return TR("draftMinAgo","{n} min ago").replace("{n}", m);
+  return TR("draftHourAgo","{n} h ago").replace("{n}", Math.round(m/60));
+}
+/* Плашка восстановления: не блокирует редактор, сидит в углу, пока автор не решит. */
+(function(){
+  var qs = new URLSearchParams(location.search);
+  if(qs.get("editMap") && qs.get("editAuthor")) return;   // грузится карта с сервера — черновик не предлагаем
+  if(qs.get("coop")) return;                              // совместный сеанс — состояние придёт из него
+  var draft = null;
+  try{ draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); }catch(e){}
+  if(!draft || !draft.data) return;
+  var objs = [];
+  try{ objs = JSON.parse(draft.data).objects || []; }catch(e){}
+  if(!objs.length){ draftClear(); return; }
+  var bar = document.createElement("div");
+  bar.id = "draftBar";
+  bar.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:11;display:flex;align-items:center;gap:10px;"
+    + "padding:10px 14px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;color:#111827;"
+    + "box-shadow:0 2px 8px rgba(15,23,42,.10);font:600 12.5px/1.35 sans-serif;max-width:min(560px,calc(100vw - 28px));box-sizing:border-box";
+  var txt = document.createElement("span");
+  txt.textContent = TR("draftFound","Draft \u201C{name}\u201D: {n} objects, saved {t}.")
+    .replace("{name}", draft.name || TR("draftUnnamed","Untitled"))
+    .replace("{n}", objs.length)
+    .replace("{t}", draftAge(Date.now() - (+draft.ts || Date.now())));
+  var yes = document.createElement("button");
+  yes.textContent = TR("draftRestore","Restore");
+  yes.style.cssText = "flex:none;padding:9px 14px;min-height:38px;border:0;border-radius:8px;background:#2563eb;color:#fff;font:700 12.5px/1 sans-serif;cursor:pointer";
+  var no = document.createElement("button");
+  no.textContent = "\u00D7"; no.title = TR("draftDiscard","Discard draft");
+  no.setAttribute("aria-label", TR("draftDiscard","Discard draft"));
+  no.style.cssText = "flex:none;padding:9px 11px;min-height:38px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#111827;font:700 13px/1 sans-serif;cursor:pointer";
+  bar.appendChild(txt); bar.appendChild(yes); bar.appendChild(no);
+  document.body.appendChild(bar);
+  yes.addEventListener("click", function(){
+    bar.style.display = "none";
+    try{
+      applyMapJson(JSON.parse(draft.data));
+      BRIDGE.editingMapName = draft.name || "";
+      document.title = draft.name ? "AIBrofist Editor — " + draft.name : "AIBrofist Editor";
+      edDirty = true;
+      draftSave(true);   // черновик снова актуален: закрыл вкладку — не потеряешь
+      showMsg(TR("draftRestoredTitle","Draft restored"), TR("draftRestoredBody","Don't forget to publish the map or save it to a file."));
+    }catch(e){
+      showMsg(TR("errorTxt","Ошибка"), TR("draftBroken","The draft is corrupted and could not be opened."));
+    }
+  });
+  no.addEventListener("click", function(){ bar.style.display = "none"; draftClear(); });
+})();
 document.getElementById("zIn").addEventListener("click", function(){ zoomAt(VW()/2,VH()/2,1.2); });
 document.getElementById("zOut").addEventListener("click", function(){ zoomAt(VW()/2,VH()/2,1/1.2); });
 document.getElementById("zLabel").addEventListener("click", resetView);
@@ -7350,6 +7435,7 @@ requestAnimationFrame(loop);
       .then(function(r){
         if (r.status === 'success') {
           edDirty = false;
+          if (window.draftClear) draftClear();   // карта опубликована — черновик больше не нужен
           if (window.BFSound) BFSound.coin();
           say(TR('publishSuccessTitle','Карта опубликована'), r.message + ' Открыть Maps Browser?',
               function(){ location.href = 'mapsBrowser'; });

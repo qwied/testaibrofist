@@ -13,7 +13,9 @@ const fs = require('fs');
 const files = fs.readdirSync(__dirname).filter(f => f.endsWith('.html') || f === 'game.js');
 const i18nSrc = fs.readFileSync(__dirname + '/i18n.js', 'utf8');
 const definedKeys = new Set(
-  (i18nSrc.match(/^\s{4}(\w+):/gm) || []).map(s => s.trim().replace(':', ''))
+  // без якоря начала строки: часть словаря записана пачками ключей в одну
+  // строку — раньше тест видел только первый ключ строки
+  (i18nSrc.match(/([A-Za-z0-9_]+)\s*:\s*"/g) || []).map(s => s.replace(/\s*:.*$/, ''))
 );
 
 const usages = [];
@@ -27,7 +29,9 @@ files.forEach(f => {
 });
 
 let fail = 0;
-const missing = usages.filter(u => !definedKeys.has(u.key));
+// динамические префиксы вида T("cosm_" + it.id, …) / T("badge_" + b.id, …)
+// не могут существовать как отдельный ключ словаря — не считаем их пропажей
+const missing = usages.filter(u => !definedKeys.has(u.key) && !u.key.endsWith('_'));
 const uniqMissing = [...new Map(missing.map(m => [m.key + '|' + m.file, m])).values()];
 console.log('всего меток перевода: ' + usages.length + ' (data-i18n + T()/TR(), файлов: ' + files.length + ')');
 if (uniqMissing.length) {

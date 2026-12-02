@@ -15,9 +15,12 @@ const ruPart = src.slice(cut);
 
 function keys(block) {
   const out = new Map();
-  const re = /^    ([A-Za-z0-9_]+): ("(?:[^"\\]|\\.)*")/gm;
+  // без якоря начала строки: словарь местами записан пачками ключей в одну
+  // строку (cosmRandom: "…", lobbyChatEmpty: "…", hallEmpty: "…"), раньше
+  // тест видел только первый ключ строки и «терял» остальные
+  const re = /([A-Za-z0-9_]+)\s*:\s*("(?:[^"\\]|\\.)*")/g;
   let m;
-  while ((m = re.exec(block))) out.set(m[1], JSON.parse(m[2]));
+  while ((m = re.exec(block))) if (!out.has(m[1])) out.set(m[1], JSON.parse(m[2]));
   return out;
 }
 const EN = keys(enPart), RU = keys(ruPart);
@@ -38,7 +41,7 @@ ok('пустых строк нет', empty.length === 0, empty.map(e => e[0]).jo
 
 // одинаковый ключ дважды в одном объекте — тихая потеря перевода
 function dups(block) {
-  const c = {}; const re = /^    ([A-Za-z0-9_]+): /gm; let m;
+  const c = {}; const re = /([A-Za-z0-9_]+)\s*:\s*"/g; let m;
   while ((m = re.exec(block))) c[m[1]] = (c[m[1]] || 0) + 1;
   return Object.keys(c).filter(k => c[k] > 1);
 }
@@ -66,6 +69,9 @@ for (const f of files) {
   const re = /\bTR\(\s*["']([A-Za-z0-9_]+)["']/g; let m;
   while ((m = re.exec(t))) if (!EN.has(m[1])) missing.add(m[1] + ' (' + f + ')');
 }
+// динамические префиксы вида TR("tex_" + k, …) не могут быть отдельным ключом
+// словаря — проверяем только цельные имена
+for (const v of [...missing]) if (/_$/.test(v.split(' (')[0])) missing.delete(v);
 ok('все TR()-ключи страниц есть в словаре', missing.size === 0, [...missing].slice(0, 6).join(', '));
 
 console.log(fails ? '\nПРОВАЛЕНО проверок: ' + fails : '\nвсе проверки пройдены ✓');
