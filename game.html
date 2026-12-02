@@ -269,7 +269,7 @@ body{background:#eef2f8;overflow:hidden}
         <script src="coin.js?v=240"></script>
         <script src="liveText.js?v=240"></script>
         <link rel="stylesheet" type="text/css" href="mobile.css?v=240">
-        <script src="theme.js?v=240"></script>
+        <script src="theme.js?v=241"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -4361,14 +4361,26 @@ function render(){
 /* Надзор за FPS: если кадр в среднем дороже 30 мс (ниже 33 FPS), снижаем
    разрешение холста на шаг; когда устройство снова тянет — возвращаем.
    Проверка не чаще раза в 1.5 с, чтобы качество не прыгало. */
+/* Точный тик (идея «100 FPS render option for precise inputs»): настройка
+   в Settings удваивает частоту физики — 120 шагов в секунду вместо 60.
+   Читаем настройку раз в секунду, чтобы переключение работало на любой
+   странице без перезагрузки. */
+var TICK_MS = 16.667, TICK_MAX = 5;
+function readTickPref(){
+  try {
+    if (localStorage.getItem('bfTickRate') === '120') { TICK_MS = 8.333; TICK_MAX = 10; }
+    else { TICK_MS = 16.667; TICK_MAX = 5; }
+  } catch (e) {}
+}
+readTickPref(); setInterval(readTickPref, 1000);
 var govLast = 0, govAvg = 16.7, govAt = 0;
 function loop(ts){
   if(playing){
     if(!last) last = ts;
     var dt = Math.min(100, ts-last); last = ts; acc += dt;
     var g = 0;
-    while(acc >= 16.667 && g < 5){ plPrevX = pl.x; plPrevY = pl.y; step(); acc -= 16.667; g++; }
-    if(g >= 5) acc = 0;
+    while(acc >= TICK_MS && g < TICK_MAX){ plPrevX = pl.x; plPrevY = pl.y; step(); acc -= TICK_MS; g++; }
+    if(g >= TICK_MAX) acc = 0;
     follow();
   }
   if(govLast){
@@ -5721,7 +5733,8 @@ requestAnimationFrame(loop);
 
 
 <script src="cosmDraw.js?v=240"></script>
-<script src="game.js?v=240"></script>
+<script src="profanity.js?v=240"></script>
+<script src="game.js?v=241"></script>
         <script src="i18n.js?v=241"></script>
         <script src="skinAvatar.js?v=240" defer></script>
 </body>

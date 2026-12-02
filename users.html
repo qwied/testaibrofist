@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="ui.css?v=240">
 <script src="offline.js?v=10"></script>
 <script src="offlineServer.js?v=12"></script>
-<script src="theme.js?v=240"></script>
+<script src="theme.js?v=241"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
 <style>
@@ -68,6 +68,16 @@
 .upActs button:hover,.upActs a:hover{background:var(--blue);color:var(--on-brand,#fff)}
 .upActs button.warn{border-color:var(--red);color:var(--red)}
 .upActs button.warn:hover{background:var(--red);color:#fff}
+/* Жалоба: раскрытая строка с причинами */
+.upReportBox{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%}
+.upReportBox button{border-color:var(--red);color:var(--red)}
+/* Достижения (идея «Achievements system»): сетка значков под прогрессом */
+.upAch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.upAch .ach{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;
+  color:var(--muted);background:var(--panel);cursor:default}
+.upAch .ach.done{border-color:#d97706;color:#92400e;background:#fef3c7}
+.upAch .ach b{margin-right:4px}
+.upAchHead{font-size:12px;color:var(--muted);margin-top:12px;letter-spacing:.4px;text-transform:uppercase}
 
 .upAbout{border:1px dashed var(--line);border-radius:12px;padding:14px;margin-bottom:20px;
   min-height:56px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
@@ -193,8 +203,8 @@
 <script src="skinAvatar.js?v=240" defer></script>
 <script src="shell.js?v=241"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=240" defer></script>
-<script src="owner.js?v=240" defer></script>
+<script src="account.js?v=241" defer></script>
+<script src="owner.js?v=241" defer></script>
 <script>
 (function () {
   'use strict';
@@ -322,6 +332,8 @@
       acts += '<a href="messages?with=' + encodeURIComponent(who) + '">' + T('msgBtn', 'Message') + '</a>';
       acts += '<button id="upGift">' + T('giftBtn', 'Подарить монеты') + '</button>';
       acts += '<button id="upFollow" data-on="0">' + T('followBtn', 'Подписаться на карты') + '</button>';
+      // жалоба на игрока (идея «Report player») — разворачивается в строку с причинами
+      acts += '<button id="upReport" class="warn">' + T('repBtn', 'Жалоба') + '</button>';
     }
 
     var s = d.stats || {};
@@ -346,6 +358,8 @@
       +   '</div>'
       +   '<div id="upExtra"></div>'
       +   '<div class="upProg" id="upProg"></div>'
+      +   '<div class="upAchHead" id="upAchHead" style="display:none">' + T('achTitle', 'Достижения') + '</div>'
+      +   '<div class="upAch" id="upAch"></div>'
       +   '<div class="upActs">' + acts + '</div>'
       + '</div></div>'
 
@@ -666,6 +680,43 @@
       });
 
       drawProgress();
+
+      /* ---------- достижения (идея «Achievements system») ---------- */
+      get('/achievements?name=' + encodeURIComponent(who)).then(function (r) {
+        if (!r || r.status !== 'success' || !Array.isArray(r.list)) return;
+        var host = $('upAch'), head = $('upAchHead');
+        if (!host) return;
+        head.style.display = r.list.some(function (a) { return a.done; }) ? '' : 'none';
+        host.innerHTML = r.list.filter(function (a) { return a.done; }).map(function (a) {
+          return '<span class="ach done" title="' + esc(a.desc) + '"><b>' + esc(T('ach_' + a.id, a.title)) + '</b>+' + a.reward + '</span>';
+        }).join('') || '';
+        if (!host.innerHTML) head.style.display = 'none';
+      }).catch(function () {});
+
+      /* ---------- жалоба (идея «Report player») ---------- */
+      if ($('upReport')) {
+        $('upReport').onclick = function () {
+          var acts = document.querySelector('.upActs');
+          if (!acts || $('upReportBox')) { return; }
+          var box = document.createElement('div');
+          box.className = 'upReportBox';
+          box.id = 'upReportBox';
+          box.innerHTML = '<span class="bfHint">' + T('repWhy', 'Причина жалобы:') + '</span>'
+            + ['cheating', 'abuse', 'griefing', 'other'].map(function (rz) {
+                return '<button data-reason="' + rz + '">' + esc(T('rep_' + rz, rz)) + '</button>';
+              }).join('');
+          acts.appendChild(box);
+          box.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-reason]');
+            if (!b) return;
+            post('/report', { name: who, reason: b.getAttribute('data-reason') }).then(function (r) {
+              box.remove();
+              msg(r && r.status === 'success' ? T('repSent', 'Жалоба отправлена') : ((r && r.message) || 'Error'), r && r.status === 'success');
+            }).catch(function () { box.remove(); msg(T('serverDown', 'Сервер недоступен')); });
+          });
+        };
+      }
+
       // подписка на автора (идея «уведомление о новой карте»): новые карты придут в шапку, как карты друзей
       if ($('upFollow')) {
         var paintFollow = function (on) {

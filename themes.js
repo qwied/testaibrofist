@@ -34,8 +34,28 @@ function register(app, acc) {
       coins: u ? (u.coins || 0) : 0,
       // тему показываем только тем, кто её открыл, иначе всегда светлая
       mode: unlockedFor(u) ? modeOf(u) : 'light',
-      modes: MODES
+      modes: MODES,
+      // свои цвета (мастер тем) — тоже только для открывшего темы
+      colors: unlockedFor(u) && Array.isArray(u.themeColors) ? u.themeColors : []
     });
+  });
+
+  /* Свои цвета палитры (идея «Custom theme maker»): 1–4 цвета в HEX,
+     клиент собирает из них всю палитру (theme.js), тёмная тема остаётся
+     монохромной. */
+  app.post('/theme/colors', (req, res) => {
+    const u = currentUser(req);
+    if (!u) return res.json({ status: 'error', code: 'guest', message: 'Sign in first' });
+    if (!unlockedFor(u))
+      return res.json({ status: 'error', code: 'locked',
+                        message: 'Themes are not unlocked yet — needs ' + UNLOCK_PRICE + ' coins' });
+    const raw = Array.isArray(req.body.colors) ? req.body.colors : [];
+    const colors = raw.filter(c => /^#[0-9a-fA-F]{6}$/.test(String(c || ''))).slice(0, 4);
+    if (!colors.length)
+      return res.json({ status: 'error', message: 'Pick at least one colour' });
+    u.themeColors = colors;
+    save();
+    res.json({ status: 'success', colors: colors });
   });
 
   /* Переключить тему может только тот, кто её открыл. */

@@ -386,15 +386,21 @@
     return document.documentElement.getAttribute('data-page') === 'editor';
   }
 
-  /* Тем всего две. Светлая — обычное оформление сайта, стиль пустой;
-     тёмная собирается из базового акцента. Выбора цветов больше нет. */
-  function apply(mode) {
+  /* Тем три: светлая, тёмная и светлая с КЛИЕНТСКИМИ цветами —
+     «мастер тем» из идей игроков («Custom theme maker: player-made
+     menu/UI themes»). Игрок выбирает от одного до четырёх цветов,
+     палитра собирается из них по правилам выше: подгонка яркости,
+     читаемые подписи на кнопках, тёмная тема цветов не касается
+     (там она монохромная). */
+  function apply(mode, colors) {
     mode = (mode === 'dark') ? 'dark' : 'light';
     if (skipPage()) {
       document.documentElement.dataset.bfMode = 'light';
       return;
     }
-    var p = (mode === 'dark') ? palette(BASE) : null;
+    var p = null;
+    if (mode === 'dark') p = palette(BASE);
+    else if (colors && colors.length) p = palette(colors);
 
     if (!styleEl) {
       styleEl = document.createElement('style');
@@ -405,20 +411,23 @@
 
     var root = document.documentElement;
     root.dataset.bfMode = mode;
-    root.dataset.bfTheme = '';
+    root.dataset.bfTheme = colors && colors.length ? 'custom' : '';
     window.dispatchEvent(new CustomEvent('bf-theme',
-      { detail: { colors: [], mode: mode } }));
+      { detail: { colors: colors || [], mode: mode } }));
   }
 
   /* ---------- загрузка ---------- */
-  var state = { unlocked: false, mode: 'light', price: 100, coins: 0, guest: true };
+  var state = { unlocked: false, mode: 'light', price: 100, coins: 0, guest: true, colors: [] };
 
   function load() {
     // последняя известная тема из памяти браузера — чтобы страница
     // не мигала белым, пока не ответил сервер
     try {
       var cachedMode = localStorage.getItem('bfThemeMode');
+      var cachedColors = null;
+      try { cachedColors = JSON.parse(localStorage.getItem('bfThemeColors') || 'null'); } catch (e) {}
       if (cachedMode === 'dark') { state.mode = 'dark'; apply('dark'); }
+      else if (cachedColors && cachedColors.length) { state.colors = cachedColors; apply('light', cachedColors); }
     } catch (e) {}
 
     return fetch('/theme/get', { credentials: 'same-origin' })
@@ -428,9 +437,10 @@
         state.guest = !!d.guest;
         state.price = d.price;
         state.coins = d.coins || 0;
+        state.colors = Array.isArray(d.colors) ? d.colors : [];
         // не открыл темы — всегда светлая, что бы ни лежало в браузере
         state.mode = state.unlocked ? (d.mode || 'light') : 'light';
-        apply(state.mode);
+        apply(state.mode, state.colors);
         try { localStorage.setItem('bfThemeMode', state.mode); } catch (e) {}
         return state;
       })
@@ -443,12 +453,33 @@
       return Promise.resolve({ status: 'error', code: 'locked',
                               message: 'Themes are not unlocked yet' });
     state.mode = (mode === 'dark') ? 'dark' : 'light';
-    apply(state.mode);
+    apply(state.mode, state.colors);
     try { localStorage.setItem('bfThemeMode', state.mode); } catch (e) {}
     return fetch('/theme/mode', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'mode=' + state.mode
+    }).then(function (r) { return r.json(); }).catch(function () { return { status: 'offline' }; });
+  }
+
+  /* Свои цвета (мастер тем): сохраняются на аккаунте и применяются
+     сразу. Тёмная тема их не трогает — она монохромная. */
+  function setColors(colors) {
+    if (!state.unlocked)
+      return Promise.resolve({ status: 'error', code: 'locked',
+                              message: 'Themes are not unlocked yet' });
+    var clean = (Array.isArray(colors) ? colors : [])
+      .filter(function (c) { return /^#[0-9a-fA-F]{6}$/.test(String(c || '')); })
+      .slice(0, 4);
+    if (!clean.length)
+      return Promise.resolve({ status: 'error', message: 'Pick at least one colour' });
+    state.colors = clean;
+    apply(state.mode, state.colors);
+    try { localStorage.setItem('bfThemeColors', JSON.stringify(clean)); } catch (e) {}
+    return fetch('/theme/colors', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ colors: clean })
     }).then(function (r) { return r.json(); }).catch(function () { return { status: 'offline' }; });
   }
 
@@ -463,7 +494,7 @@
 
   window.BFTheme = {
     apply: apply, palette: palette, css: css, load: load,
-    setMode: setMode, unlock: unlock,
+    setMode: setMode, unlock: unlock, setColors: setColors,
     get state() { return state; },
     helpers: { mix: mix, lum: lum, on: on, usable: usable, rotate: rotate,
                contrast: contrast, hsl: rgb2hsl }

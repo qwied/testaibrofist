@@ -188,6 +188,10 @@
     {
       "title": "Arcade with eight mini-games",
       "text": "New Arcade page: Tetris, Match 3, Fist Frenzy, Bomberman, Maze, Dropper, Floor is Lava and a Tournament against bots. Set records and earn coins from your scores - each game pays out up to its own daily limit."
+    },
+    {
+      "title": "Achievements, reports, custom themes and cleaner chat",
+      "text": "Profiles now show achievements - 12 milestones with one-time coin rewards. You can report a player from their profile or from the player list (Tab), and the owner sees reports in the owner panel. Settings gain a swearing censor, a precise 120 tick option and your own theme colors for the light theme. The cosmetics shop has All / Owned / Affordable filters."
     }
   ]
 }

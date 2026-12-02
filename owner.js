@@ -279,6 +279,10 @@
       + acc('owAccReports', ICN.star, T('mapReportsOwner', 'Жалобы на карты'),
             '<div class="ow-m" style="text-align:left" id="owRepList">…</div>')
 
+      // жалобы на ИГРОКОВ (идея «Report player»): из профиля и из списка игроков (Tab)
+      + acc('owAccPlayerReports', ICN.star, T('playerReportsOwner', 'Жалобы на игроков'),
+            '<div class="ow-m" style="text-align:left" id="owPlayerRepList">…</div>')
+
       + acc('owAccJoin', ICN.calendar, T('setJoinDate', 'Дата регистрации'),
             '<input class="ow-i" id="owJName" placeholder="' + T('playerName', 'Ник игрока') + '">'
           + '<input class="ow-i" id="owJDate" type="date">'
@@ -353,6 +357,30 @@
         return '<div style="margin-bottom:8px"><b>' + esc(m.mapName) + '</b> · ' + esc(m.author) + ' — ' + m.reports.length + '<br>'
           + m.reports.slice(-5).map(function (r) { return '<span style="color:var(--muted)">' + esc(r.by) + ':</span> ' + esc(r.why || '—'); }).join('<br>') + '</div>';
       }).join('');
+    }).catch(function () {});
+
+    // жалобы на игроков: список с кнопкой «Разобрано» на каждой
+    get('/owner/reports').then(function (r) {
+      var el = box.querySelector('#owPlayerRepList');
+      if (!el) return;
+      var list = (r && r.list) || [];
+      if (!list.length) { el.innerHTML = T('emptyHere', 'Пусто'); return; }
+      el.innerHTML = list.map(function (rp) {
+        return '<div style="margin-bottom:8px" data-at="' + rp.at + '"><b>' + esc(rp.name) + '</b>'
+          + ' <span style="color:var(--muted)">' + esc(T('rep_' + rp.reason, rp.reason)) + '</span>'
+          + ' <span style="color:var(--muted)">' + esc(T('repFrom', 'от')) + ' ' + esc(rp.from) + '</span>'
+          + (rp.text ? '<br>' + esc(rp.text) : '')
+          + '<br><button class="ow-b" data-close-rep="' + rp.at + '" style="margin-top:4px">' + esc(T('repClose', 'Разобрано')) + '</button></div>';
+      }).join('');
+      el.querySelectorAll('[data-close-rep]').forEach(function (btn) {
+        btn.onclick = function () {
+          post('/owner/reports/close', { at: Number(btn.getAttribute('data-close-rep')) }, function () {
+            var d = btn.closest('[data-at]');
+            if (d) d.remove();
+            if (!el.querySelector('[data-at]')) el.innerHTML = T('emptyHere', 'Пусто');
+          });
+        };
+      });
     }).catch(function () {});
     box.querySelector('#owPGo').onclick = function () {
       var m = box.querySelector('#owPMsg');

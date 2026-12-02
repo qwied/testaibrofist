@@ -48,7 +48,8 @@
       (d && d.messages || []).forEach(function (m) {
         last = Math.max(last, m.id);
         var el = document.createElement('div'); el.className = 'lcMsg';
-        el.innerHTML = '<b>' + esc(m.name) + '</b>' + esc(m.text);
+        var text = window.BFProfanity ? BFProfanity.clean(m.text) : m.text;   // цензура мата (Settings)
+        el.innerHTML = '<b>' + esc(m.name) + '</b>' + esc(text);
         list.appendChild(el);
         if (!open) unread++;
       });

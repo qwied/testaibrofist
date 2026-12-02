@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="ui.css?v=240">
 <script src="offline.js?v=10"></script>
 <script src="offlineServer.js?v=12"></script>
-<script src="theme.js?v=240"></script>
+<script src="theme.js?v=241"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
 <style>
@@ -81,6 +81,9 @@
   border:1px solid var(--line,#e5e7eb);border-radius:10px;background:var(--soft,#f8fafc);margin-bottom:10px;font-size:13.5px;font-weight:600}
 .avCartBar .bfBtn{padding:8px 14px;font-size:13px}
 .avCosm>[data-rand]{width:auto;padding:9px 18px;font-size:14px;display:inline-block}
+/* категории магазина (идея «Skin categories»): чипы «всё / куплено / по карману» */
+.avFilter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.avFilter .bfChip{padding:7px 14px;font-size:13px}
 </style>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -138,8 +141,8 @@
 <script src="skinAvatar.js?v=240" defer></script>
 <script src="shell.js?v=241"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=240" defer></script>
-<script src="owner.js?v=240" defer></script>
+<script src="account.js?v=241" defer></script>
+<script src="owner.js?v=241" defer></script>
 <script>
 (function () {
   'use strict';
@@ -267,46 +270,66 @@
   }
   var cart = cartGet();
 
-  function drawCosm() {
-    get('/cosm/shop', function (d) {
-      var box = document.getElementById('avCosmBox');
-      if (!d || !box) return;
-      var slots = [];
-      d.items.forEach(function (it) { if (slots.indexOf(it.slot) === -1) slots.push(it.slot); });
-      // в корзине остаются только вещи, которые всё ещё не куплены
-      var cartIds = cartGet().filter(function (id) {
-        return d.items.some(function (it) { return it.id === id; }) && d.owned.indexOf(id) === -1;
-      });
-      if (cartIds.length !== cart.length) cartSet(cartIds);
-      var cartSum = 0;
-      cartIds.forEach(function (id) { d.items.forEach(function (it) { if (it.id === id) cartSum += it.price; }); });
-      var cartBar = cartIds.length ? '<div class="avCartBar"><span>'
-          + T('cosmCartTotal', 'Buy {n} for {c} coins').replace('{n}', cartIds.length).replace('{c}', cartSum)
-          + '</span><button class="bfBtn go" data-buyall="1">' + T('cosmCartBuyAll', 'Buy all') + '</button>'
-          + '<button class="bfBtn" data-cartclear="1">' + T('cosmCartClear', 'Clear') + '</button></div>' : '';
-      box.innerHTML = cartBar
-        + (d.owned.length ? '<button class="bfBtn go" data-rand="1" style="margin-bottom:10px">\uD83C\uDFB2 ' + T('cosmRandom', 'Random outfit') + '</button>' : '')
-        + slots.map(function (sl) {
-        return '<div class="avCosmSlot">' + T(SLOT_T[sl][0], SLOT_T[sl][1]) + '</div><div class="avCosmGrid">'
-          + d.items.filter(function (it) { return it.slot === sl; }).map(function (it) {
-              var own = d.owned.indexOf(it.id) !== -1, on = d.equipped[it.slot] === it.id;
-              var inCart = cartIds.indexOf(it.id) !== -1;
-              var btn = on ? '<button class="bfBtn" data-off="' + it.slot + '">' + T('cosmOff', 'Take off') + '</button>'
-                : own ? '<button class="bfBtn go" data-eq="' + it.id + '" data-slot="' + it.slot + '">' + T('cosmOn', 'Wear') + '</button>'
-                : '<div class="avBuyRow"><button class="bfBtn go" data-buy="' + it.id + '">' + (window.BFCoin ? BFCoin.svg(13) : '') + ' ' + it.price + '</button>'
-                  + '<button class="bfBtn avCartBtn' + (inCart ? ' in' : '') + '" data-cart="' + it.id + '" title="'
-                  + (inCart ? T('cosmCartIn', 'In cart') : T('cosmCartTip', 'Add to cart'))
-                  + '" aria-label="' + T('cosmCartTip', 'Add to cart') + '">' + (inCart ? '\u2713' : '+') + '</button></div>';
-              return '<div class="avCosmItem' + (on ? ' on' : '') + (inCart ? ' inCart' : '') + '"><canvas width="96" height="84" data-prev="' + it.id + '"></canvas>'
-                + '<div class="avCosmName">' + T('cosm_' + it.id, (window.BFCosm && BFCosm.NAMES[it.id]) || it.id) + '</div>' + btn + '</div>';
-            }).join('') + '</div>';
-      }).join('');
-      Array.prototype.forEach.call(box.querySelectorAll('canvas[data-prev]'), function (cv) { if (window.BFCosm) BFCosm.preview(cv, cv.getAttribute('data-prev')); });
+  /* Категории магазина (идея «Skin categories in avatar page», адаптирована
+     под косметику: скины игроков отключены). Три фильтра: всё / куплено /
+     по карману — карточки пересобираются на месте, без повторного запроса. */
+  var cosmFilter = 'all', lastShop = null;
+  var FILTERS = [
+    ['all', 'cosmFilterAll', 'All'],
+    ['owned', 'cosmFilterOwned', 'Owned'],
+    ['can', 'cosmFilterCan', 'Affordable']
+  ];
+
+  function renderCosm(d) {
+    var box = document.getElementById('avCosmBox');
+    if (!box || !d) return;
+    var slots = [];
+    d.items.forEach(function (it) { if (slots.indexOf(it.slot) === -1) slots.push(it.slot); });
+    // в корзине остаются только вещи, которые всё ещё не куплены
+    var cartIds = cartGet().filter(function (id) {
+      return d.items.some(function (it) { return it.id === id; }) && d.owned.indexOf(id) === -1;
+    });
+    if (cartIds.length !== cart.length) cartSet(cartIds);
+    var cartSum = 0;
+    cartIds.forEach(function (id) { d.items.forEach(function (it) { if (it.id === id) cartSum += it.price; }); });
+    var cartBar = cartIds.length ? '<div class="avCartBar"><span>'
+        + T('cosmCartTotal', 'Buy {n} for {c} coins').replace('{n}', cartIds.length).replace('{c}', cartSum)
+        + '</span><button class="bfBtn go" data-buyall="1">' + T('cosmCartBuyAll', 'Buy all') + '</button>'
+        + '<button class="bfBtn" data-cartclear="1">' + T('cosmCartClear', 'Clear') + '</button></div>' : '';
+    var chips = '<div class="avFilter">' + FILTERS.map(function (f) {
+      return '<button class="bfChip' + (cosmFilter === f[0] ? ' on' : '') + '" data-filter="' + f[0] + '">'
+        + T(f[1], f[2]) + '</button>';
+    }).join('') + '</div>';
+    var visible = function (it) {
+      if (cosmFilter === 'owned') return d.owned.indexOf(it.id) !== -1;
+      if (cosmFilter === 'can') return d.owned.indexOf(it.id) !== -1 || it.price <= (d.coins || 0);
+      return true;
+    };
+    box.innerHTML = cartBar
+      + (d.owned.length ? '<button class="bfBtn go" data-rand="1" style="margin-bottom:10px">\uD83C\uDFB2 ' + T('cosmRandom', 'Random outfit') + '</button>' : '')
+      + chips
+      + slots.map(function (sl) {
+      return '<div class="avCosmSlot">' + T(SLOT_T[sl][0], SLOT_T[sl][1]) + '</div><div class="avCosmGrid">'
+        + d.items.filter(function (it) { return it.slot === sl && visible(it); }).map(function (it) {
+            var own = d.owned.indexOf(it.id) !== -1, on = d.equipped[it.slot] === it.id;
+            var inCart = cartIds.indexOf(it.id) !== -1;
+            var btn = on ? '<button class="bfBtn" data-off="' + it.slot + '">' + T('cosmOff', 'Take off') + '</button>'
+              : own ? '<button class="bfBtn go" data-eq="' + it.id + '" data-slot="' + it.slot + '">' + T('cosmOn', 'Wear') + '</button>'
+              : '<div class="avBuyRow"><button class="bfBtn go" data-buy="' + it.id + '">' + (window.BFCoin ? BFCoin.svg(13) : '') + ' ' + it.price + '</button>'
+                + '<button class="bfBtn avCartBtn' + (inCart ? ' in' : '') + '" data-cart="' + it.id + '" title="'
+                + (inCart ? T('cosmCartIn', 'In cart') : T('cosmCartTip', 'Add to cart'))
+                + '" aria-label="' + T('cosmCartTip', 'Add to cart') + '">' + (inCart ? '\u2713' : '+') + '</button></div>';
+            return '<div class="avCosmItem' + (on ? ' on' : '') + (inCart ? ' inCart' : '') + '"><canvas width="96" height="84" data-prev="' + it.id + '"></canvas>'
+              + '<div class="avCosmName">' + T('cosm_' + it.id, (window.BFCosm && BFCosm.NAMES[it.id]) || it.id) + '</div>' + btn + '</div>';
+          }).join('') + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('canvas[data-prev]'), function (cv) { if (window.BFCosm) BFCosm.preview(cv, cv.getAttribute('data-prev')); });
       box.onclick = function (e) {
         var b = e.target.closest('button'); if (!b) return;
         var err = document.getElementById('avCosmErr'); err.textContent = '';
         var done = function (r) { if (r && r.status === 'success') drawCosm(); else err.textContent = (r && r.message) || 'Error'; };
-        if (b.dataset.rand) post('/cosm/random', {}, done);
+        if (b.dataset.filter) { cosmFilter = b.dataset.filter; renderCosm(lastShop); return; }
+        else if (b.dataset.rand) post('/cosm/random', {}, done);
         else if (b.dataset.buy) post('/cosm/buy', { id: b.dataset.buy }, done);
         else if (b.dataset.eq) post('/cosm/equip', { slot: b.dataset.slot, id: b.dataset.eq }, done);
         else if (b.dataset.off) post('/cosm/equip', { slot: b.dataset.off, id: '' }, done);
@@ -343,10 +366,17 @@
         }
       };
       // анимированные превью (крылья машут, след переливается) — пока карточка на экране
-      clearInterval(drawCosm.t);
-      drawCosm.t = setInterval(function () {
+      clearInterval(renderCosm.t);
+      renderCosm.t = setInterval(function () {
         Array.prototype.forEach.call(box.querySelectorAll('canvas[data-prev]'), function (cv) { if (window.BFCosm) BFCosm.preview(cv, cv.getAttribute('data-prev')); });
       }, 80);
+  }
+
+  function drawCosm() {
+    get('/cosm/shop', function (d) {
+      if (!d) return;
+      lastShop = d;
+      renderCosm(d);
     });
   }
 

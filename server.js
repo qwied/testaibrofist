@@ -382,6 +382,8 @@ require('./cosmShop.js').register(app, accounts);  // косметика за м
 require('./social.js').register(app, accounts);    // репутация, статус, зал славы, общий чат на главной
 require('./story.js').register(app, accounts);
 require('./arcadeServer.js').register(app, accounts); // мини-игры Arcade: рекорды и монеты за них
+require('./achievements.js').register(app, accounts); // достижения: вехи с разовыми наградами
+require('./reports.js').register(app, accounts);      // жалобы на игроков: кнопка в профиле и в списке игроков
 
 // адреса, на которые ссылается шапка сайта
 // автоподбор комнаты: та, где сейчас больше всего игроков этого режима

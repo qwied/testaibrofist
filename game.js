@@ -1552,7 +1552,7 @@
   /* Список игроков комнаты (идеи «Tab — list of players», «Mute player», «Hide player»):
      Tab или клик по «Игроков: N» в шапке. У каждого — «Заглушить» (его чат не показывается)
      и «Скрыть» (не рисуется). Всё локально: другим об этом ничего не уходит. */
-  var plOpen = false, chatHist = [];
+  var plOpen = false, chatHist = [], plReport = null, plReportMsg = '';
   function plBox() {
     var b = $('gPlayers');
     if (b) return b;
@@ -1575,6 +1575,21 @@
       if (!name) return;
       if (t.dataset.pa === 'mute') { if (isMuted(name)) unmuteName(name); else muteName(name); }
       else if (t.dataset.pa === 'hide') toggleHiddenP(name);
+      else if (t.dataset.pa === 'report') { plReport = name; plReportMsg = ''; }
+      else if (t.dataset.pa === 'reportBack') { plReport = null; plReportMsg = ''; }
+      else if (t.dataset.pa === 'reportGo') {
+        // жалоба уходит на сервер (reports.js), владелец видит её в своей панели
+        var reason = t.dataset.pr || 'other';
+        fetch('/report', { method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, reason: reason }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            plReportMsg = d && d.status === 'success' ? TR('repSent', 'Жалоба отправлена') : ((d && d.message) || 'Error');
+            plReport = null;
+            plRender();
+          }).catch(function () { plReportMsg = 'Error'; plRender(); });
+      }
       plRender();
     });
     return b;
@@ -1593,11 +1608,23 @@
             + '<span style="color:#6b7280">' + esc(TR('plYou', 'ты')) + '</span>')
       + ids.map(function (id) {
           var n = others[id].name, m = isMuted(n), h = isHiddenP(n), fr = myFriends[String(n).toLowerCase()];
+          var extra = '';
+          if (plReport === n) {
+            // раскрытая строка жалобы: причины + отмена (идея «Report player»)
+            extra = row('<span style="flex:1;color:#6b7280">' + esc(TR('repWhy', 'Причина жалобы:')) + '</span>'
+              + ['cheating', 'abuse', 'griefing', 'other'].map(function (rz) {
+                  return '<button data-pa="reportGo" data-pr="' + rz + '" data-pn="' + esc(n) + '" style="' + btn + '">' + esc(TR('rep_' + rz, rz)) + '</button>';
+                }).join('')
+              + '<button data-pa="reportBack" data-pn="' + esc(n) + '" style="' + btn + '">&times;</button>');
+          }
           return row('<span style="flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n)
             + (fr ? ' <span style="color:#16a34a;font-size:11px">\u2605 ' + esc(TR('plFriend', 'друг')) + '</span>' : '') + '</span>'
             + '<button data-pa="mute" data-pn="' + esc(n) + '" style="' + (m ? on : btn) + '">' + esc(m ? TR('plUnmute', 'Вернуть чат') : TR('plMute', 'Заглушить')) + '</button>'
-            + '<button data-pa="hide" data-pn="' + esc(n) + '" style="' + (h ? on : btn) + '">' + esc(h ? TR('plShow', 'Показать') : TR('plHide', 'Скрыть')) + '</button>');
+            + '<button data-pa="hide" data-pn="' + esc(n) + '" style="' + (h ? on : btn) + '">' + esc(h ? TR('plShow', 'Показать') : TR('plHide', 'Скрыть')) + '</button>'
+            + '<button data-pa="report" data-pn="' + esc(n) + '" style="' + btn + ';color:#dc2626;border-color:#f3c1c1">' + esc(TR('repBtn', 'Жалоба')) + '</button>'
+            ) + extra;
         }).join('')
+      + (plReportMsg ? '<div style="padding:6px 0;font-size:12.5px;color:' + (plReportMsg === TR('repSent', 'Жалоба отправлена') ? '#16a34a' : '#dc2626') + '">' + esc(plReportMsg) + '</div>' : '')
       + (chatHist.length ? '<div style="margin-top:10px;font-weight:700">' + esc(TR('chatHistTitle', 'История чата')) + '</div>'
         + '<div style="max-height:160px;overflow:auto;font-size:12.5px;border-top:1px solid #eef0f3;padding-top:4px">'
         + chatHist.slice().reverse().map(function (c) { return '<div><b>' + esc(c.n) + ':</b> ' + esc(c.t) + '</div>'; }).join('') + '</div>' : '')
@@ -1650,6 +1677,7 @@
   function speak(who, text) {
     if (!text) return;
     text = cleanSay(text);   // невидимые bidi-символы не переворачивают слова на экране
+    if (window.BFProfanity) text = BFProfanity.clean(text);   // цензура мата (настройка в Settings)
     var list = spoken[who] || (spoken[who] = []);
     list.push({ text: text, born: Date.now(), color: chatColors[who] || '' });
     /* Лишние не выкидываем разом: при частой отправке реплики пропадали
@@ -2978,7 +3006,8 @@
     socket.on('chatMessage', function (m) {
       setChatColor(m.playerName, m.color);
       // история чата (идея игроков): последние 40 реплик — в списке игроков (Tab)
-      if (!isMuted(m.playerName) && !hideChatPref) { chatHist.push({ n: m.playerName, t: m.text }); if (chatHist.length > 40) chatHist.shift(); if (plOpen) plRender(); }
+      var histText = window.BFProfanity ? BFProfanity.clean(m.text) : m.text;
+      if (!isMuted(m.playerName) && !hideChatPref) { chatHist.push({ n: m.playerName, t: histText }); if (chatHist.length > 40) chatHist.shift(); if (plOpen) plRender(); }
       if (m.playerName !== me.name && !isMuted(m.playerName) && !hideChatPref) {
         speak(m.playerName, m.text);
         if (window.BFSound) BFSound.chat();

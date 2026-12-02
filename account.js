@@ -45,7 +45,10 @@
     + '.bf-lock{border:1px dashed var(--line);border-radius:6px;padding:8px 10px;text-align:center;'
     + 'font-size:12px;color:var(--muted);line-height:1.35}'
     + '.bf-lock b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}'
-    + '.bf-lock .bf-b{margin:7px 0 0;font-size:14px;padding:7px 0}';
+    + '.bf-lock .bf-b{margin:7px 0 0;font-size:14px;padding:7px 0}'
+    /* цвета мастера тем: компактные квадраты в ряд с кнопкой «Применить» */
+    + '#bfThemeColors input[type=color]{width:38px;height:32px;padding:0;border:1px solid var(--line);'
+    + 'border-radius:8px;background:transparent;cursor:pointer;flex:0 0 auto}';
 
   var s = document.createElement('style');
   s.textContent = css;
@@ -189,7 +192,37 @@
       host.innerHTML = '<div class="bf-row">'
         + '<div class="bf-opt" data-mode="light">' + T('lightTheme', 'Светлая') + '</div>'
         + '<div class="bf-opt" data-mode="dark">' + T('darkTheme', 'Тёмная') + '</div></div>'
-        + '<div class="bf-e" id="bfThemeErr"></div>';
+        + '<div class="bf-e" id="bfThemeErr"></div>'
+        /* Мастер тем (идея «Custom theme maker»): 1–4 своих цвета.
+           Палитру собирает theme.js — подписи на кнопках остаются читаемыми. */
+        + '<div class="bf-h">' + T('themeColorsHint', 'Свои цвета для светлой темы: один — акцент всего сайта, второй — кнопки, третий и четвёртый — карточки и выделения. Тёмная тема остаётся монохромной.') + '</div>'
+        + '<div class="bf-row" id="bfThemeColors">'
+        + '<input type="color" id="bfCol1" value="#2563eb">'
+        + '<input type="color" id="bfCol2" value="#2563eb">'
+        + '<input type="color" id="bfCol3" value="#2563eb">'
+        + '<input type="color" id="bfCol4" value="#2563eb">'
+        + '<div class="bf-opt" id="bfColorsGo">' + T('themeColorsApply', 'Применить') + '</div></div>'
+        + '<div class="bf-h" id="bfColorsMsg"></div>';
+      var cols = (st.colors && st.colors.length ? st.colors.slice() : ['#2563eb', '#2563eb', '#2563eb', '#2563eb']);
+      while (cols.length < 4) cols.push(cols[cols.length - 1] || '#2563eb');
+      for (var ci = 0; ci < 4; ci++) {
+        var inp = host.querySelector('#bfCol' + (ci + 1));
+        if (inp) inp.value = cols[ci];
+      }
+      host.querySelector('#bfColorsGo').onclick = function () {
+        var picked = [];
+        for (var k = 0; k < 4; k++) {
+          var v = host.querySelector('#bfCol' + (k + 1)).value;
+          if (picked.indexOf(v) === -1) picked.push(v);   // одинаковые вводы — один цвет: так задают и одну краску на весь сайт
+        }
+        BFTheme.setColors(picked).then(function (r) {
+          var m = host.querySelector('#bfColorsMsg');
+          if (m) {
+            m.style.color = r && r.status === 'success' ? '#16a34a' : '#dc2626';
+            m.textContent = r && r.status === 'success' ? T('saved', 'Сохранено') : ((r && r.message) || T('errorTxt', 'Ошибка'));
+          }
+        });
+      };
       var opts = host.querySelectorAll('.bf-opt');
       function mark(m) {
         for (var i = 0; i < opts.length; i++)
@@ -293,6 +326,30 @@
     }
     toggleRow('#bfFxRow', 'bfLowFx', T2('fxFull', 'Все эффекты'), T2('fxLow', 'Слабый ПК: без частиц и тряски'));
     toggleRow('#bfCbRow', 'bfColorblind', T2('cbOff', 'Обычные цвета'), T2('cbOn', 'Для дальтоников: яд в штриховку'));
+    // цензура мата (идея «Profanity filter»): включена по умолчанию, '0' — выключена
+    var cr = box.querySelector('#bfCensorRow');
+    if (cr) {
+      var con = ls('bfCensor') !== '0';
+      cr.innerHTML = '<div class="bf-opt' + (con ? ' on' : '') + '" data-v="1">' + T2('censorOn', 'Мат под звёздочки') + '</div>'
+        + '<div class="bf-opt' + (!con ? ' on' : '') + '" data-v="0">' + T2('censorOff', 'Показывать как есть') + '</div>';
+      Array.prototype.forEach.call(cr.querySelectorAll('.bf-opt'), function (el) {
+        el.onclick = function () {
+          ls('bfCensor', el.getAttribute('data-v'));
+          if (window.BFProfanity) BFProfanity.set(el.getAttribute('data-v') === '1');
+          drawGamePrefs();
+        };
+      });
+    }
+    // точный тик 120 Гц (идея «100 FPS render option for precise inputs»)
+    var tr = box.querySelector('#bfTickRow');
+    if (tr) {
+      var cur = ls('bfTickRate') || '60';
+      tr.innerHTML = '<div class="bf-opt' + (cur !== '120' ? ' on' : '') + '" data-v="60">' + T2('tick60', 'Обычный тик (60)') + '</div>'
+        + '<div class="bf-opt' + (cur === '120' ? ' on' : '') + '" data-v="120">' + T2('tick120', 'Точный тик (120)') + '</div>';
+      Array.prototype.forEach.call(tr.querySelectorAll('.bf-opt'), function (el) {
+        el.onclick = function () { ls('bfTickRate', el.getAttribute('data-v')); drawGamePrefs(); };
+      });
+    }
     // призрак лучшего забега включён по умолчанию: '0' — выключен
     var gr = box.querySelector('#bfGhostRow');
     if (gr) {
@@ -393,10 +450,14 @@
        + '<div class="bf-row" id="bfChatRow"></div>'
        + '<div class="bf-h">' + T('bubbleHint', 'Как выглядят реплики над головами в игре (видишь только ты).') + '</div>'
        + '<div class="bf-row" id="bfBubbleRow"></div>'
+       + '<div class="bf-h">' + T('censorHint', 'Мат в чужих репликах заменяется звёздочками. Свои сообщения отправляются как написаны.') + '</div>'
+       + '<div class="bf-row" id="bfCensorRow"></div>'
        + '<div class="bf-sec">' + T('gameSection', 'Игра') + '</div>'
        + '<div class="bf-row" id="bfFxRow"></div>'
        + '<div class="bf-row" id="bfCbRow"></div>'
        + '<div class="bf-row" id="bfGhostRow"></div>'
+       + '<div class="bf-h">' + T('tickHint', 'Точный тик удваивает частоту физики (120 вместо 60 шагов в секунду) — движения чуть точнее, нагрузка чуть выше.') + '</div>'
+       + '<div class="bf-row" id="bfTickRow"></div>'
        + '<div class="bf-h">' + T('padHint', 'Кнопки на телефоне: где прыжок и какого размера кнопки.') + '</div>'
        + '<div class="bf-row" id="bfPadSideRow"></div>'
        + '<div class="bf-row" id="bfPadSizeRow"></div>'
