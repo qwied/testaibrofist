@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AIBrofist — Arcade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="ui.css?v=240">
+<script src="offline.js?v=10"></script>
+<script src="offlineServer.js?v=12"></script>
+<script src="theme.js?v=240"></script>
+<script src="device.js?v=240"></script>
+<script src="sound.js?v=240"></script>
+<style>
+/* Страница Arcade: карточки игр на меню и одно игровое поле поверх.
+   Стили локальные — общие карточки уже есть в ui.css (.bfCard), здесь
+   нужен только свой рендер списка и оверлей результата. */
+.arGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin-top:14px}
+.arCard{border:2px solid var(--line);border-radius:12px;background:var(--panel);
+  padding:12px;display:flex;flex-direction:column;gap:7px;align-items:center;text-align:center}
+.arCard:hover{border-color:var(--blue)}
+.arIcon{display:block;margin:0 auto;image-rendering:auto}
+.arName{font-size:14.5px;font-weight:700;color:var(--ink)}
+.arHintText{font-size:12px;color:var(--muted);line-height:1.45;min-height:34px}
+.arBest{font-size:12px;color:var(--muted);min-height:16px}
+.arCard .bfBtn{width:100%;margin:0}
+.arNote{margin-top:14px;font-size:13px;color:var(--muted)}
+.arTop{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.arTop .bfBtn{margin:0;width:auto;padding:9px 16px}
+.arStatus{font-weight:700;color:var(--ink)}
+.arHint{font-size:12.5px;color:var(--muted)}
+.arCanvasWrap{position:relative;max-width:720px}
+#arCanvas{width:100%;display:block;border:2px solid var(--line);border-radius:12px;background:#0b1220;touch-action:none}
+#arOver{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;
+  gap:10px;background:rgba(2,6,23,.78);border-radius:12px;text-align:center;padding:18px}
+#arOverTitle{font-size:26px;font-weight:800;color:#f8fafc}
+#arOverScore{font-size:16px;color:#e2e8f0}
+#arOverCoins{font-size:14px;color:#fbbf24}
+.arOverBtns{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+.arOverBtns .bfBtn{width:auto;padding:11px 22px;margin:0}
+.arTouch{display:none;gap:10px;margin-top:12px;justify-content:center}
+.arTouch button{width:64px;height:52px;font-size:20px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);color:var(--ink);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (hover:none) and (pointer:coarse){ .arTouch{display:flex} }
+</style>
+        <link rel="icon" href="favicon.ico" sizes="any">
+        <link rel="icon" type="image/svg+xml" href="favicon.svg">
+        <link rel="apple-touch-icon" href="apple-touch-icon.png">
+        <link rel="manifest" href="site.webmanifest">
+        <meta name="theme-color" content="#111827">
+        <link rel="canonical" href="https://aibrofist.online/arcade">
+        <meta name="description" content="Arcade — eight mini-games and a daily tournament. Set records and earn coins.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="AIBrofist">
+        <meta property="og:title" content="AIBrofist — Arcade">
+        <meta property="og:description" content="Eight mini-games and a daily tournament. Set records and earn coins.">
+        <meta property="og:url" content="https://aibrofist.online/arcade">
+        <meta property="og:image" content="https://aibrofist.online/preview.png">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="https://aibrofist.online/preview.png">
+</head>
+<body>
+
+<div class="bfWrap">
+  <div class="bfTitle" data-i18n="arcadeTxt">Arcade</div>
+  <div class="bfSub" data-i18n="arcadeSub">Eight mini-games and a daily tournament. Set records and earn coins.</div>
+
+  <div id="arMenu">
+    <div class="arGrid" id="arGrid"></div>
+    <div class="arNote" data-i18n="arcadeKeysHint">Arrows or WASD to move, Space is the action key, P pauses, Esc returns here. On phones use the buttons under the game.</div>
+  </div>
+
+  <div id="arGame" style="display:none">
+    <div class="arTop">
+      <button class="bfBtn ghost" id="arBack" data-i18n="arcadeMenu">All games</button>
+      <span class="arStatus" id="arStatus"></span>
+      <span class="arHint" id="arHint"></span>
+    </div>
+    <div class="arCanvasWrap">
+      <canvas id="arCanvas" width="720" height="480"></canvas>
+      <div id="arOver">
+        <div id="arOverTitle"></div>
+        <div id="arOverScore"></div>
+        <div id="arOverCoins"></div>
+        <div class="arOverBtns">
+          <button class="bfBtn" id="arOverAgain" data-i18n="arcadeAgain">Play again</button>
+          <button class="bfBtn ghost" id="arOverMenu" data-i18n="arcadeMenu">All games</button>
+        </div>
+      </div>
+    </div>
+    <div class="arTouch">
+      <button data-key-em="ArrowLeft" aria-label="Left">&#9664;</button>
+      <button data-key-em="ArrowRight" aria-label="Right">&#9654;</button>
+      <button data-key-em="ArrowUp" aria-label="Up / jump">&#9650;</button>
+      <button data-key-em="ArrowDown" aria-label="Down / drop">&#9660;</button>
+      <button data-key-em="Space" aria-label="Action">A</button>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="mobile.css?v=240">
+<script src="i18n.js?v=241"></script>
+<script src="coin.js?v=240"></script>
+<script src="skinRender.js?v=240"></script>
+<script src="skinAvatar.js?v=240" defer></script>
+<script src="shell.js?v=241"></script>
+<script src="abuseShow.js?v=240" defer></script>
+<script src="account.js?v=240" defer></script>
+<script src="owner.js?v=240" defer></script>
+<script src="arcade.js?v=240"></script>
+</body>
+</html>

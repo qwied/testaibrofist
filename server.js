@@ -265,7 +265,7 @@ app.get('/favicon.ico', (req, res) => {
    есть, оба маршрута на неё вообще не смотрят. Сам редирект нужен
    раньше express.static (см. ниже) — иначе static успеет отдать файл
    первым, до того как маршрут до него доберётся. */
-const PAGE_FILES = ['avatar', 'clans', 'daily', 'editor', 'game', 'hide-and-seek',
+const PAGE_FILES = ['arcade', 'avatar', 'clans', 'daily', 'editor', 'game', 'hide-and-seek',
   'leaderboard', 'logs', 'mapsBrowser', 'messages', 'quests', 'race', 'servers', 'story', 'users'];
 /* Превью ссылки на профиль (идея «og-meta профиля»): в мессенджерах и Discord ссылка
    users?name=… показывает ник игрока, а не общий заголовок сайта. */
@@ -381,6 +381,7 @@ require('./progress.js').register(app, accounts);   // уровень, знач�
 require('./cosmShop.js').register(app, accounts);  // косметика за монеты: шляпы, плащи, след, питомец
 require('./social.js').register(app, accounts);    // репутация, статус, зал славы, общий чат на главной
 require('./story.js').register(app, accounts);
+require('./arcadeServer.js').register(app, accounts); // мини-игры Arcade: рекорды и монеты за них
 
 // адреса, на которые ссылается шапка сайта
 // автоподбор комнаты: та, где сейчас больше всего игроков этого режима

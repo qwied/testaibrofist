@@ -184,6 +184,10 @@
     {
       "title": "Autosaved drafts and a shop cart",
       "text": "The map editor now autosaves your map while you build: if the tab closes by accident or the browser crashes, the editor offers to restore the draft with one click when you come back. The accessories shop has a cart: mark items with the plus button and buy them all at once."
+    },
+    {
+      "title": "Arcade with eight mini-games",
+      "text": "New Arcade page: Tetris, Match 3, Fist Frenzy, Bomberman, Maze, Dropper, Floor is Lava and a Tournament against bots. Set records and earn coins from your scores - each game pays out up to its own daily limit."
     }
   ]
 }

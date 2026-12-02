@@ -45,6 +45,7 @@
     { key: 'mapsBrowser', href: 'mapsBrowser', txt: 'Maps Browser' },
     { key: 'quests',      href: 'quests',      txt: 'Quests' },
     { key: 'daily',       href: 'daily',       txt: 'Daily Reward' },
+    { key: 'arcade',      href: 'arcade',      txt: 'Arcade' },
     { key: 'story',       href: 'story',       txt: 'Story Mode' },
     { key: 'clans',       href: 'clans',       txt: 'Clans' },
     { key: 'logs',        href: 'logs',        txt: 'Logs' },

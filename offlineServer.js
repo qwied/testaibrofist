@@ -181,7 +181,8 @@
 
   /* ---------- модули сервера: исходники грузим разом, require — синхронно из кэша ---------- */
   var FILES = ['accounts', 'maps', 'ranks', 'quests', 'themes', 'extras', 'messages', 'notifications', 'clans',
-               'userSkins', 'skins', 'dailyRewards', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social'];
+               'userSkins', 'skins', 'dailyRewards', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social',
+               'arcadeServer'];
   var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'brotower', 'crystaldefense', 'broarena'];
   var src = {}, cache = {};
   function env() {
@@ -273,6 +274,7 @@
     req('extras').register(app, acc);
     req('dailyRewards').register(app, acc);
     req('quests').register(app, acc);
+    req('arcadeServer').register(app, acc);          // мини-игры Arcade: те же рекорды и монеты, что на сайте
     req('progress').register(app, acc);              // уровень, значки, промокоды, подарки монет
     req('cosmShop').register(app, acc);
     req('social').register(app, acc);
