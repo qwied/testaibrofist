@@ -127,6 +127,9 @@
     <div class="avCard">
       <div class="avCardTitle" data-i18n="cosmTitle">Accessories</div>
       <div class="avCosmHint" data-i18n="cosmHint">Hats, capes, wings, trails, pets and more — everyone in the game sees them.</div>
+      <!-- поиск по названию (идея #869 «Search in skins browser»): живёт вне
+           перерисовываемого списка, чтобы ввод не терял фокус -->
+      <input type="search" id="avCosmSearch" class="bfInput" style="margin:8px 0" data-i18n-placeholder="cosmSearchPh" placeholder="Search by name…">
       <div id="avCosmBox" class="avCosm"></div>
       <div class="avErr" id="avCosmErr"></div>
     </div>
@@ -237,6 +240,12 @@
   }
 
   function start() {
+    // поиск по косметике (идея #869): ввод фильтрует карточки на месте
+    var searchEl = document.getElementById('avCosmSearch');
+    if (searchEl) searchEl.addEventListener('input', function () {
+      cosmQuery = searchEl.value;
+      renderCosm(lastShop);
+    });
     get('/whoAmI', function (me) {
       if (!me || me.guest) {
         document.getElementById('avGuest').style.display = 'block';
@@ -273,7 +282,7 @@
   /* Категории магазина (идея «Skin categories in avatar page», адаптирована
      под косметику: скины игроков отключены). Три фильтра: всё / куплено /
      по карману — карточки пересобираются на месте, без повторного запроса. */
-  var cosmFilter = 'all', lastShop = null, mergePick = null;
+  var cosmFilter = 'all', lastShop = null, mergePick = null, cosmQuery = '';
   var FILTERS = [
     ['all', 'cosmFilterAll', 'All'],
     ['owned', 'cosmFilterOwned', 'Owned'],
@@ -308,6 +317,17 @@
       if (cosmFilter === 'can') return d.owned.indexOf(it.id) !== -1 || it.price <= (d.coins || 0);
       return true;
     };
+    /* поиск по названию (идея #869): фильтр применяется поверх чипов,
+       сравниваем с переводом, который реально видит игрок */
+    var labelOf = function (it) {
+      return it.merged ? (it.merged || []).map(function (pid) { return (window.BFCosm && BFCosm.NAMES[pid]) || pid; }).join(' + ')
+        : T('cosm_' + it.id, (window.BFCosm && BFCosm.NAMES[it.id]) || it.id);
+    };
+    var q = cosmQuery.trim().toLowerCase();
+    if (q) {
+      var baseVisible = visible;
+      visible = function (it) { return baseVisible(it) && labelOf(it).toLowerCase().indexOf(q) !== -1; };
+    }
     var mergeBar = cosmFilter === 'merge'
       ? '<div class="avFilter" style="margin-top:8px">'
         + (mergePick

@@ -204,6 +204,10 @@
     {
       "title": "Vote-kick, emoji smiles and smaller polish",
       "text": "Players can now vote to remove a rule-breaker from the room: the Vote out button is in the player list (Tab), a majority of the room decides, and the vote shows a live counter. Classic text smiles like :) :D <3 turn into emoji in chat bubbles. Leaderboard names now open player profiles. You can paste a HEX or rgb() color straight into any color picker in the map editor and on the avatar page."
+    },
+    {
+      "title": "Live player badges on the home page",
+      "text": "Mode cards on the home page now show how many players are in each mode right now, so you can see where the action is before joining."
     }
   ]
 }

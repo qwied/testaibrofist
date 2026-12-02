@@ -85,6 +85,11 @@ function get(port, p, cb) {
     ok(/secTile.*arcade/.test(idx) && /secTile.*clans/.test(idx), 'на главной плитки всех разделов');
     ok(/cardLabel/.test(idx), 'карточки режимов с цветными подписями');
     ok(/\/api\/online/.test(idx), 'счётчик берёт данные с /api/online');
+    ok(/cardOnline/.test(idx), 'на карточках режимов живой бейдж «N играют» (#1107)');
+    const av = read('avatar.html');
+    ok(/avCosmSearch/.test(av) && /cosmQuery/.test(av), 'в магазине косметики поиск по названию (#869)');
+    const i18 = read('i18n.js');
+    ok(/cosmSearchPh:\s*"Search/.test(i18) && /cosmSearchPh:\s*"Найти/.test(i18), 'подсказка поиска переведена (EN+RU)');
   }
 
   console.log('6. /stats и страницы:');

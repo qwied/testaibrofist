@@ -282,6 +282,21 @@ body{
 .card[data-mode="party"] .cardLabel{ background:#e0509a; }
 .card[data-mode="adventure"] .cardLabel{ background:#0f9d8f; }
 
+/* живой счётчик игроков прямо на карточке режима (идея #1107 «player
+   count next to rooms»): карточка отвечает сама, открывать не надо */
+.card .cardOnline{
+    position: absolute;
+    top: 10px; right: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15,23,42,.72);
+    color: #d1fae5;
+    font-size: 12px;
+    font-weight: 700;
+    backdrop-filter: blur(4px);
+}
+.card{ position: relative; }
+
 /* ---------- главный экран: приветственная шапка ---------- */
 .hero{
     max-width: 1000px;
@@ -797,7 +812,9 @@ body{
                 </div>
                 <script>
                 /* живой счётчик онлайна в приветственном блоке: тот же
-                   /api/online, что и у Discord-бота, — цифры совпадают */
+                   /api/online, что и у Discord-бота, — цифры совпадают.
+                   Заодно бейджи «N играют» прямо на карточках режимов
+                   (идея #1107) — видно, где сейчас людно. */
                 (function () {
                   var box = document.getElementById('heroLive');
                   if (!box) return;
@@ -807,6 +824,18 @@ body{
                     var el = document.getElementById('heroLiveText');
                     if (el) el.textContent = d.total + ' ' + T('heroOnline', 'players in the game right now');
                     box.style.display = '';
+                    var modes = d.modes || {};
+                    ['hideAndSeek', 'race'].forEach(function (m) {
+                      var rooms = modes[m] || {}, n = 0;
+                      Object.keys(rooms).forEach(function (r) { n += rooms[r].length; });
+                      if (!n) return;
+                      var card = document.querySelector('.card[data-mode="' + m + '"]');
+                      if (!card) return;
+                      var b = document.createElement('span');
+                      b.className = 'cardOnline';
+                      b.textContent = n + ' ▶';
+                      card.appendChild(b);
+                    });
                   }).catch(function () {});
                 })();
                 </script>
