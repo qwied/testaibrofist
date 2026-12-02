@@ -39,7 +39,7 @@
                 .lbAva{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);overflow:hidden;flex:0 0 auto}
                 .lbAva img{width:100%;display:block}
                 .lbName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-                        color:var(--ink);cursor:pointer}
+                        color:var(--ink);cursor:pointer;text-decoration:none;font-weight:inherit}
                 .lbName:hover{text-decoration:underline}
                 .lbCoins{font-weight:bold;color:#e2a600;flex:0 0 auto;display:flex;align-items:center;gap:6px}
                 .lbCoins.score{color:var(--blue)}
@@ -212,10 +212,12 @@
                         + (big ? esc(r) : esc(short)) + '</div>';
         }
         function rowHtml(u2, ranks, mine, place, big) {
+                /* кликабельные ники (идея #1950): каждая строка таблицы
+                   ведёт на профиль игрока — раньше имя было просто текстом */
                 return '<div class="lbRow' + (mine ? ' me' : '') + '">'
                         + '<div class="lbPlace">' + place + '</div>'
                         + '<div class="lbAva"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" data-bf-name="' + esc(u2.name) + '"></div>'
-                        + '<div class="lbName" data-n="' + esc(u2.name) + '">' + esc(u2.name) + '</div>'
+                        + '<a class="lbName" href="users?name=' + encodeURIComponent(u2.name) + '" data-n="' + esc(u2.name) + '">' + esc(u2.name) + '</a>'
                         + rankHtml(u2.name, ranks, big)
                         + (big ? '' : amountHtml(u2.amount)) + '</div>';
         }

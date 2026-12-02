@@ -1707,6 +1707,11 @@
       if (!name) return;
       if (t.dataset.pa === 'mute') { if (isMuted(name)) unmuteName(name); else muteName(name); }
       else if (t.dataset.pa === 'hide') toggleHiddenP(name);
+      else if (t.dataset.pa === 'vkick') {
+        // голос за изгнание (идея #979): результат придёт событием voteKickTally
+        if (socket) socket.emit('voteKick', { name: name });
+        plReportMsg = TR('vkSent', 'Голос отдан — ждём остальных');
+      }
       else if (t.dataset.pa === 'report') { plReport = name; plReportMsg = ''; }
       else if (t.dataset.pa === 'reportBack') { plReport = null; plReportMsg = ''; }
       else if (t.dataset.pa === 'reportGo') {
@@ -1753,6 +1758,7 @@
             + (fr ? ' <span style="color:#16a34a;font-size:11px">\u2605 ' + esc(TR('plFriend', 'друг')) + '</span>' : '') + '</span>'
             + '<button data-pa="mute" data-pn="' + esc(n) + '" style="' + (m ? on : btn) + '">' + esc(m ? TR('plUnmute', 'Вернуть чат') : TR('plMute', 'Заглушить')) + '</button>'
             + '<button data-pa="hide" data-pn="' + esc(n) + '" style="' + (h ? on : btn) + '">' + esc(h ? TR('plShow', 'Показать') : TR('plHide', 'Скрыть')) + '</button>'
+            + (ids.length >= 2 ? '<button data-pa="vkick" data-pn="' + esc(n) + '" style="' + btn + ';color:#dc2626;border-color:#f3c1c1">' + esc(TR('plVkick', 'Изгнать')) + '</button>' : '')
             + '<button data-pa="report" data-pn="' + esc(n) + '" style="' + btn + ';color:#dc2626;border-color:#f3c1c1">' + esc(TR('repBtn', 'Жалоба')) + '</button>'
             + (SPEC ? '<button data-specfollow="' + esc(id) + '" style="' + (specFollow === id ? on : btn) + '">' + esc(specFollow === id ? TR('specUnfollowBtn', 'Отпустить') : TR('specFollowBtn', 'Следить')) + '</button>' : '')
             ) + extra;
@@ -1811,6 +1817,7 @@
     if (!text) return;
     text = cleanSay(text);   // невидимые bidi-символы не переворачивают слова на экране
     if (window.BFProfanity) text = BFProfanity.clean(text);   // цензура мата (настройка в Settings)
+    text = emojify(text);    // классические текстовые смайлы превращаются в эмодзи (идея #991)
     var list = spoken[who] || (spoken[who] = []);
     list.push({ text: text, born: Date.now(), color: chatColors[who] || '' });
     /* Лишние не выкидываем разом: при частой отправке реплики пропадали
@@ -3190,6 +3197,23 @@
         speak(m.playerName, (m.spec ? '[S] ' : '') + histText);
         if (window.BFSound) BFSound.chat();
       }
+    });
+
+    /* Голосование за изгнание (см. voteKick на сервере): счёт показываем
+       всем в комнате, а цель при наборе большинства отключает сервер. */
+    socket.on('voteKickTally', function (d) {
+      if (!d || !d.name) return;
+      if (d.error === 'small') { log(TR('vkTooSmall', 'Для голосования нужно хотя бы 3 игрока в комнате')); return; }
+      if (d.done && d.kicked) log(TR('vkKicked', '{n} выгнали из комнаты голосованием').replace('{n}', '<b>' + esc(d.name) + '</b>'));
+      else log(TR('vkTally', 'Голосование против {n}: {a}/{b}').replace('{n}', '<b>' + esc(d.name) + '</b>').replace('{a}', d.n).replace('{b}', d.need));
+    });
+    /* Тебя выгнали голосованием (или владелец): показываем баннер и уводим
+       на главную — играть в этой комнате больше нельзя. */
+    socket.on('kicked', function () {
+      GAME.frozen = true;
+      bigBanner(TR('kickedYou', 'Вас выгнали из комнаты'), '#dc2626');
+      log(TR('kickedYou2', 'Выгнали из комнаты. Через пару секунд вернёшься на главную.'));
+      setTimeout(function () { location.href = window.BFHome ? BFHome() : './'; }, 2200);
     });
 
     // своя линия уже нарисована локально на pointerup — этот же ID
@@ -5585,6 +5609,41 @@
      живёт в экранных пикселях и от масштаба карты не меняется. */
   var BIDI_RE = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;  // невидимые символы-перевороты
   function cleanSay(t) { return String(t == null ? '' : t).replace(BIDI_RE, ''); }
+
+  /* Текстовые смайлы -> эмодзи (идея #991 «Convert text emoticons to emoji»):
+     «:)» и «:(» читаются в реплике как живые рожицы. Меняем только цельные
+     токены с границей по пробелу или знаку препинания — ссылки вида
+     «http://…» и слова с двоеточием внутри («22:30», «smile:)») не трогаем.
+     Строка дополняется пробелом слева, чтобы смайл в самом начале тоже
+     попал под общее правило «граница слева — пробел или начало». */
+  var EMOTES = [
+    [/:\)\)+/, '😄'], [/\s:-?\)(?=$|[\s.,!?])/g, ' 🙂'],
+    [/\s:-?\((?=$|[\s.,!?])/g, ' 🙁'],
+    [/\s:-?\(\((?=$|[\s.,!?])/g, ' 😢'],
+    [/\s;-?\)(?=$|[\s.,!?])/g, ' 😉'],
+    [/\s:-?[dD](?=$|[\s.,!?])/g, ' 😄'],
+    [/\s[xX][dD](?=$|[\s.,!?])/g, ' 😆'],
+    [/\s:-?[pP](?=$|[\s.,!?])/g, ' 😛'],
+    [/\s;-?[pP](?=$|[\s.,!?])/g, ' 😜'],
+    [/\s:-?[oO0](?=$|[\s.,!?])/g, ' 😮'],
+    [/\s:-?\/(?=$|[\s.,!?])/g, ' 🤨'],
+    [/\s:-?\|(?=$|[\s.,!?])/g, ' 😐'],
+    [/\s[oO]\.[oO](?=$|[\s.,!?])/g, ' 👀'],
+    [/\s\(_\((?=$|[\s.,!?])/g, ' 👀'],
+    [/\s<3(?=$|[\s.,!?])/g, ' ❤️'],
+    [/\s<\/3(?=$|[\s.,!?])/g, ' 💔'],
+    [/\s[bB]-?\)(?=$|[\s.,!?])/g, ' 😎'],
+    [/\s>:-?\((?=$|[\s.,!?])/g, ' 😠'],
+    [/\s[dD]:(?=$|[\s.,!?])/g, ' 😨'],
+    [/\s:-?\*(?=$|[\s.,!?])/g, ' 😗'],
+    [/\s¯\\_\(ツ\)_\/¯/g, ' 🤷']
+  ];
+  function emojify(t) {
+    var s = ' ' + String(t == null ? '' : t);
+    for (var i = 0; i < EMOTES.length; i++) s = s.replace(EMOTES[i][0], EMOTES[i][1]);
+    return s.slice(1);
+  }
+
 
   function wrapSay(text, maxChars) {
     var words = cleanSay(text).split(/\s+/).filter(Boolean);

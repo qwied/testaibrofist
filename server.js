@@ -1899,6 +1899,12 @@ const adventure = require('./adventure.js')({ io, gameState, hsMembers, sessionN
   credit: hsCreditAndNotify, creditScore: (acct) => accountsRef.creditHsScore(acct, HS_PTS_SURVIVE),
   endEarly: hsEndRoundEarly });
 
+/* Активные голосования за изгнание (идея #979 «Vote-kick system»):
+   room -> { target, name, votes:Set, ends }. Состояние общее на все
+   соединения — иначе голоса разных игроков попадали бы в разные
+   голосования и большинство никогда бы не собралось. */
+const kickVotes = new Map();
+
 // Инициализация
 // совместный редактор карт: только пересылка правок между участниками (см. coopEdit.js)
 require('./coopEdit.js').register(io, (s) => sessionName(s.handshake.headers.cookie));
@@ -2362,6 +2368,52 @@ io.on('connection', (socket) => {
     const messages = gameState.chatMessages.get(room) || [];
     socket.emit('chatHistory', messages);
   });
+
+  /* Голосование за изгнание (идея #979 «Vote-kick system»): игроки комнаты
+     сами убирают нарушителя, не дожидаясь владельца. Голосование объявляется
+     против одного конкретного игрока, у каждого один голос; для изгнания
+     нужно строго больше половины участников комнаты без самой цели.
+     Голосование живёт 20 секунд и одно на комнату; при выходе голосовавшего
+     или цели голосование снимается (см. disconnect ниже). */
+
+  socket.on('voteKick', (data) => {
+    const now = Date.now();
+    kickVotes.forEach((v, r) => { if (v.ends <= now) kickVotes.delete(r); });
+    const player = gameState.players.get(socket.id);
+    if (!player) return;
+    const room = player.room;
+    const set = gameState.rooms.get(room);
+    if (!set || set.size < 3) {
+      socket.emit('voteKickTally', { name: String(data && data.name || ''), error: 'small' });
+      return;
+    }
+    const name = String(data && data.name || '').trim().slice(0, 20);
+    let targetId = null;
+    set.forEach(id => {
+      const p = gameState.players.get(id);
+      if (p && p.name === name) targetId = id;
+    });
+    if (!targetId || targetId === socket.id) return;
+    let v = kickVotes.get(room);
+    if (!v || v.target !== targetId) {
+      v = { target: targetId, name: name, votes: new Set(), ends: now + 20000 };
+      kickVotes.set(room, v);
+    }
+    v.votes.add(socket.id);
+    const need = Math.floor((set.size - 1) / 2) + 1;
+    io.to(room).emit('voteKickTally', { name: name, n: v.votes.size, need: need });
+    if (v.votes.size >= need) {
+      kickVotes.delete(room);
+      const tSock = io.sockets.sockets.get(targetId);
+      io.to(room).emit('voteKickTally', { name: name, n: v.votes.size, need: need, done: true, kicked: true });
+      if (tSock) {
+        tSock.emit('kicked', { by: 'vote' });
+        setTimeout(() => { try { tSock.disconnect(true); } catch (e) {} }, 400);
+      }
+      console.log('[vote-kick] ' + name + ' kicked from ' + room + ' by ' + v.votes.size + ' votes');
+    }
+  });
+
 
   // прятки: искатель сообщил, что поймал всех — раунд можно заканчивать досрочно
   /* Голос за следующую карту (см. hsOpenVote). Только во время охоты и
@@ -2975,6 +3027,12 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    /* Активное голосование за изгнание: ушёл голосовавший — его голос
+       снимаем; ушела сама цель — голосование бессмысленно, снимаем его. */
+    kickVotes.forEach((v, r) => {
+      v.votes.delete(socket.id);
+      if (v.target === socket.id) kickVotes.delete(r);
+    });
     /* Наблюдатель отключился: убрать из списка и сказать остальным.
        Проверка раньше игрока — у наблюдателя записи в players нет. */
     const spec = gameState.spectators.get(socket.id);

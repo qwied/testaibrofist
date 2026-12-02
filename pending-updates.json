@@ -200,6 +200,10 @@
     {
       "title": "A fresh look for the whole site",
       "text": "The site has a new coat of paint: a bright punch-orange accent everywhere, a dark sidebar with icons for every section, a redesigned home page with a hero banner, live player count, colored mode cards and tiles linking to every section of the site. Servers joined the main menu."
+    },
+    {
+      "title": "Vote-kick, emoji smiles and smaller polish",
+      "text": "Players can now vote to remove a rule-breaker from the room: the Vote out button is in the player list (Tab), a majority of the room decides, and the vote shows a live counter. Classic text smiles like :) :D <3 turn into emoji in chat bubbles. Leaderboard names now open player profiles. You can paste a HEX or rgb() color straight into any color picker in the map editor and on the avatar page."
     }
   ]
 }
