@@ -3,10 +3,15 @@
 
 :root{
   --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --soft:#f6f8fa;
-  /* строгая монохромная гамма вместо голубого акцента — имя переменной
-     осталось прежним (--blue используется по всему сайту), значение
-     теперь чёрное. */
-  --blue:#111827; --green:#22a45d; --red:#e04141; --gold:#b8860b;
+  /* Брендовый акцент — «удар кулака»: тёплый оранжево-красный.
+     Имя переменной прежнее (--blue используется по всему сайту),
+     значение теперь живое игровое; topic.js подгоняет его под
+     выбранную игроком тему. */
+  --blue:#f4511e; --blue-deep:#d63c12; --green:#22a45d; --red:#e04141; --gold:#b8860b;
+  --grad: linear-gradient(135deg,#ff7a45 0%,#f4511e 60%,#d63c12 100%);
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06);
+  --shadow-md: 0 6px 18px -6px rgba(15,23,42,.18);
+  --shadow-lg: 0 16px 40px -14px rgba(15,23,42,.30);
   --hdr:56px; --sbw:248px;
   /* на телефоне сайдбар не прячется, а сужается — см. медиа-запрос ниже */
   --sbw-m:118px;
@@ -20,27 +25,26 @@
   --hover: rgba(17,24,39,.07);
 
   /* ---- боковая панель и плавающая обвязка ----
-     Раньше сайдбар был всегда тёмным независимо от темы: на светлой теме
-     получался тёмный столбец рядом со светлой страницей — две темы в одном
-     экране. Теперь это обычные токены: здесь светлый набор (тема по
-     умолчанию), тёмный — ниже, по html[data-bf-mode="dark"] (атрибут ставит
-     theme.js). Так тема всегда сквозная и ничего не смешивается. */
-  --sb-bg:#f4f6fa; --sb-bg2:#e8edf5; --sb-ink:#111827; --sb-muted:#6b7280;
-  --sb-line: rgba(17,24,39,.11); --sb-hover: rgba(17,24,39,.06);
-  --sb-brand:#111827;   /* логотип: тёмный на светлом, светлый на тёмном */
-  --sb-on2:#111827;     /* текст на --sb-bg2 (карточка награды, кнопка Messages) */
+     Панель — глубокий графит с тёплым отливом (как в Discord/Slack):
+     так навигация читается как «панель игры», а не как ещё одна страница,
+     а активный пункт с оранжевой подсветкой виден мгновенно. Токены
+     остались прежними по именам — тёмная тема ниже меняет их же. */
+  --sb-bg:#151a21; --sb-bg2:#1d242e; --sb-ink:#e8ecf3; --sb-muted:#94a0b3;
+  --sb-line: rgba(255,255,255,.09); --sb-hover: rgba(255,255,255,.07);
+  --sb-brand:#f7f9fc;   /* логотип: светлый на тёмной панели */
+  --sb-on2:#e8ecf3;     /* текст на --sb-bg2 (карточка награды, кнопка Messages) */
 }
 /* тёмная тема: оттенки из той же палитры, что и страница в theme.js
-   (DARK.head/raised/line/ink/muted) — иначе сайдбар «синеет» рядом с
-   графитовой страницей и опять выглядит чужеродным */
+   (DARK.head/raised/line/ink/muted) — сайдбар и так графитовый, здесь
+   только чуть глубже фон и светлее границы */
 html[data-bf-mode="dark"]{
-  --sb-bg:#1a1e26; --sb-bg2:#262b35; --sb-ink:#e7eaf0; --sb-muted:#98a1b0;
+  --sb-bg:#13161c; --sb-bg2:#1f252f; --sb-ink:#e7eaf0; --sb-muted:#98a1b0;
   --sb-line:#333a46; --sb-hover: rgba(255,255,255,.07);
   --sb-brand:#e7eaf0; --sb-on2:#e7eaf0;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  color:var(--ink);background:#fff;-webkit-text-size-adjust:100%}
+  color:var(--ink);background:#eef1f6;-webkit-text-size-adjust:100%}
 
 /* ---------- боковая панель (сайдбар) ---------- */
 /* На десктопе — неподвижная колонка слева во всю высоту; страница
@@ -48,34 +52,37 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,san
    мобильном превращается в выезжающую панель (см. медиа-запрос). */
 .bfHead{position:fixed;top:0;left:0;bottom:0;z-index:70;width:var(--sbw);
   background:var(--sb-bg);color:var(--sb-ink);border-right:1px solid var(--sb-line);
+  box-shadow:4px 0 24px -18px rgba(8,12,20,.9);
   display:flex !important;flex-direction:column;gap:1px;
   padding:12px 10px;box-sizing:border-box;overflow-y:auto}
 .bfHead > *{float:none !important}
 .bfBrand{display:flex !important;align-items:center;gap:8px;text-decoration:none;
   color:var(--sb-ink);flex:0 0 auto;white-space:nowrap;padding:4px 6px 10px}
-.bfBrand b{font-size:19px;letter-spacing:.5px;color:var(--sb-brand)}
+.bfBrand b{font-size:19px;letter-spacing:1.5px;color:var(--sb-brand);font-weight:800}
 .bfBrandMark{width:14px;height:32px;position:relative;flex:0 0 auto}
-.bfBrandMark i{position:absolute;left:0;background:var(--sb-brand);display:block}
+.bfBrandMark i{position:absolute;left:0;background:var(--grad,#f4511e);display:block}
 .bfBrandMark i:nth-child(1){top:0;width:14px;height:14px;border-radius:50%}
 .bfBrandMark i:nth-child(2){top:17px;width:14px;height:15px;border-radius:3px}
-.bfNav{display:flex !important;flex-direction:column !important;gap:1px;flex:0 0 auto}
+.bfNav{display:flex !important;flex-direction:column !important;gap:2px;flex:0 0 auto}
 .bfNavItem{display:flex !important;align-items:center;gap:11px;background:none;border:none;
-  font:inherit;color:var(--sb-ink);padding:7px 10px;border-radius:9px;cursor:pointer;
-  text-decoration:none;white-space:nowrap;font-size:14px}
+  font:inherit;color:var(--sb-ink);padding:8px 10px;border-radius:10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap;font-size:14px;font-weight:600;
+  transition:background .15s ease,color .15s ease}
 .bfNavItem.bfHidden{display:none !important}
-.bfNavItem svg{flex:0 0 auto;opacity:.85}
-/* Discord — единственная иконка, что осталась (см. shell.js);
-   мельче .85 её мелкие детали (глаза, лапки) смазываются */
+.bfNavItem svg{flex:0 0 auto;opacity:.8}
+/* Discord — единственная внешняя иконка; мельче .8 её мелкие детали
+   (глаза, лапки) смазываются */
 .bfSocial svg{opacity:1}
-.bfNavItem:hover{background:var(--sb-hover)}
-.bfNavItem.on{background:var(--blue);color:var(--on-brand,#fff)}
+.bfNavItem:hover{background:var(--sb-hover);color:#fff}
+.bfNavItem.on{background:var(--grad,#f4511e);color:#fff;
+  box-shadow:0 6px 16px -6px rgba(244,81,30,.55)}
 /* Красный кружок с числом у пункта меню: непрочитанные сообщения и новые
    карты друзей (см. shell.js). Он всегда есть в разметке и включается
    классом, поэтому появление счётчика не двигает сам пункт. */
 .bfNavDot{display:none;margin-left:auto;flex:0 0 auto;min-width:18px;height:18px;padding:0 5px;
   border-radius:9px;background:#ef4444;color:#fff;font:700 11px/18px sans-serif;text-align:center}
 .bfNavDot.on{display:block}
-.bfNavItem.on .bfNavDot{background:var(--on-brand,#fff);color:var(--blue)}
+.bfNavItem.on .bfNavDot{background:rgba(255,255,255,.92);color:#d63c12}
 .bfNavItem.on svg{opacity:1}
 .bfDailyCard{display:flex;align-items:center;gap:10px;margin:12px 2px;padding:10px 11px;
   border-radius:11px;background:var(--sb-bg2);text-decoration:none;color:var(--sb-ink)}
@@ -145,28 +152,37 @@ body.bfHasSidebar{padding-left:var(--sbw)}
 .bfTitle{font-size:24px;font-weight:800;margin:4px 0 2px}
 .bfSub{color:var(--muted);font-size:14px;margin-bottom:14px}
 
-.bfPanel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px}
-.bfBtn{display:block;width:100%;font-size:16px;padding:12px 0;border-radius:10px;
-  border:1px solid var(--blue);background:var(--panel);color:var(--blue);cursor:pointer;margin-bottom:9px}
-.bfBtn:hover{background:var(--blue);color:var(--on-brand,#fff)}
+.bfPanel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;
+  box-shadow:var(--shadow-sm)}
+.bfBtn{display:block;width:100%;font-size:16px;font-weight:700;padding:12px 0;border-radius:12px;
+  border:1px solid var(--blue);background:var(--panel);color:var(--blue);cursor:pointer;margin-bottom:9px;
+  transition:transform .12s ease,box-shadow .12s ease,background .15s ease,color .15s ease}
+.bfBtn:hover{background:var(--blue);color:var(--on-brand,#fff);
+  box-shadow:0 8px 18px -8px rgba(244,81,30,.55);transform:translateY(-1px)}
 .bfBtn.ghost{border-color:#cfd6de;color:var(--muted)}
-.bfBtn.ghost:hover{background:var(--hover);color:var(--ink)}
-.bfBtn.go{background:var(--blue);color:var(--on-brand,#fff)}
-.bfBtn.go:hover{background:#0d7fd4}
+.bfBtn.ghost:hover{background:var(--hover);color:var(--ink);box-shadow:none;transform:none}
+.bfBtn.go{background:var(--grad,#f4511e);color:var(--on-brand,#fff);border-color:transparent;
+  box-shadow:0 8px 20px -8px rgba(244,81,30,.6)}
+.bfBtn.go:hover{filter:brightness(1.06)}
 .bfInput,.bfSelect{width:100%;font-size:15px;padding:11px 12px;border:1px solid #cfd6de;
-  border-radius:10px;background:var(--panel);color:var(--ink);margin-bottom:9px}
+  border-radius:11px;background:var(--panel);color:var(--ink);margin-bottom:9px;
+  transition:border-color .15s ease,box-shadow .15s ease}
+.bfInput:focus,.bfSelect:focus{outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(244,81,30,.18)}
 .bfMsg{text-align:center;font-size:14px;min-height:19px;margin-top:4px}
 
 /* ---------- сетка карточек ---------- */
 .bfGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.bfCard{border:2px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;background:var(--panel)}
-.bfCard.on{border-color:var(--blue)}
+.bfCard{border:2px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;background:var(--panel);
+  transition:transform .12s ease,box-shadow .12s ease,border-color .15s ease}
+.bfCard:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.bfCard.on{border-color:var(--blue);box-shadow:0 0 0 3px rgba(244,81,30,.15)}
 .bfCard svg{display:block;margin:0 auto}
 .bfCardName{font-size:13px;color:#374151;margin:6px 0 2px;line-height:1.2;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bfCardMeta{font-size:12px;color:var(--muted);margin-bottom:6px}
-.bfMini{font-size:13px;padding:8px 0;border-radius:8px;border:1px solid var(--blue);
-  background:var(--panel);color:var(--blue);cursor:pointer;width:100%}
+.bfMini{font-size:13px;font-weight:700;padding:8px 0;border-radius:9px;border:1px solid var(--blue);
+  background:var(--panel);color:var(--blue);cursor:pointer;width:100%;transition:background .15s ease,color .15s ease}
 .bfMini:hover{background:var(--blue);color:var(--on-brand,#fff)}
 .bfMini.own{border-color:var(--green);color:var(--green)}
 .bfMini.own:hover{background:var(--green);color:#fff}
@@ -175,15 +191,17 @@ body.bfHasSidebar{padding-left:var(--sbw)}
 /* ---------- чипы-слоты ---------- */
 .bfChips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
 .bfChip{border:1px solid #d7dee6;border-radius:22px;padding:8px 16px;cursor:pointer;
-  font-size:14px;background:var(--panel);white-space:nowrap}
-.bfChip.on{background:var(--blue);border-color:var(--blue);color:var(--on-brand,#fff)}
+  font-size:14px;font-weight:600;background:var(--panel);white-space:nowrap;transition:background .15s ease,color .15s ease}
+.bfChip.on{background:var(--grad,#f4511e);border-color:transparent;color:var(--on-brand,#fff);
+  box-shadow:0 5px 14px -6px rgba(244,81,30,.55)}
 
 /* ---------- вкладки ---------- */
 .bfTabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto;
   scrollbar-width:none}
 .bfTabs::-webkit-scrollbar{display:none}
 .bfTab{padding:11px 18px;cursor:pointer;font-weight:700;color:#8b93a1;
-  border-bottom:3px solid transparent;white-space:nowrap}
+  border-bottom:3px solid transparent;white-space:nowrap;transition:color .15s ease}
+.bfTab:hover{color:var(--ink)}
 .bfTab.on{color:var(--ink);border-bottom-color:var(--blue)}
 
 /* ---------- оценки ---------- */
@@ -196,7 +214,8 @@ body.bfHasSidebar{padding-left:var(--sbw)}
 .bfHint{color:#8b93a1;font-size:14px;text-align:center;padding:30px 10px}
 .bfPager{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 4px}
 .bfPager button{width:42px;height:42px;border-radius:50%;border:1px solid var(--blue);
-  background:var(--panel);color:var(--blue);font-size:17px;cursor:pointer}
+  background:var(--panel);color:var(--blue);font-size:17px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.bfPager button:hover:not([disabled]){background:var(--blue);color:var(--on-brand,#fff)}
 .bfPager button[disabled]{border-color:#dbe1e8;color:#cbd5e1;cursor:default}
 
 /* ---------- телефон ---------- */
@@ -216,7 +235,7 @@ body.bfHasSidebar{padding-left:var(--sbw)}
    профиля (Мой профиль/Настройки/Выйти), открывается кликом по строке
    с ником внизу сайдбара — рядом с ней и всплывает. */
 .bfDrop{position:fixed;left:12px;bottom:78px;min-width:210px;background:var(--panel);
-  border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,.28);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);
   padding:5px 0;z-index:95;display:none;max-height:calc(100vh - 100px);overflow-y:auto}
 .bfDrop.open{display:block}
 .bfDropItem{display:block;padding:12px 18px;color:var(--ink);text-decoration:none;

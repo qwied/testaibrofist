@@ -13,6 +13,10 @@
 
   var D = {
     /* ---------- шапка и навигация ---------- */
+    heroTitle: "Punch in. Hide or race. Win together.",
+    heroSub: "Free multiplayer platformer: eight modes, thousands of player-made maps, mini-games, clans and daily rewards.",
+    heroOnline: "players in the game right now",
+    exploreAll: "Everything on the site",
     leaderboard: "Leaderboard",
     editor: "Editor",
     browser: "Browser",
@@ -22,6 +26,8 @@
     skinsBrowser: "Skins Browser",
     avatar: "Avatar",
     shop: "Shop",
+    servers: "Servers",
+    stats: "Stats",
     quests: "Quests",
     questsTxt: "Quests",
     questsSub: "Complete a quest, get a reward. Quests refresh once a day.",
@@ -1589,6 +1595,10 @@
   /* Русский. Ключи один в один как в D: чего тут нет, то покажется
      по-английски, а не пустой строкой (см. t() ниже). */
   var RU = {
+    heroTitle: "Заходи. Прячься или гоняй. Побеждай вместе.",
+    heroSub: "Бесплатный мультиплеерный платформер: восемь режимов, тысячи карт от игроков, мини-игры, кланы и награды каждый день.",
+    heroOnline: "игроков в игре прямо сейчас",
+    exploreAll: "Все разделы сайта",
     leaderboard: "Таблица лидеров",
     editor: "Редактор",
     browser: "Обзор",
@@ -1598,6 +1608,8 @@
     skinsBrowser: "Обзор скинов",
     avatar: "Аватар",
     shop: "Магазин",
+    servers: "Серверы",
+    stats: "Статистика",
     quests: "Задания",
     questsTxt: "Задания",
     questsSub: "Выполняй задания и получай награды. Задания обновляются раз в сутки.",

@@ -196,6 +196,10 @@
     {
       "title": "Achievements, reports, custom themes and cleaner chat",
       "text": "Profiles now show achievements - 12 milestones with one-time coin rewards. You can report a player from their profile or from the player list (Tab), and the owner sees reports in the owner panel. Settings gain a swearing censor, a precise 120 tick option and your own theme colors for the light theme. The cosmetics shop has All / Owned / Affordable filters."
+    },
+    {
+      "title": "A fresh look for the whole site",
+      "text": "The site has a new coat of paint: a bright punch-orange accent everywhere, a dark sidebar with icons for every section, a redesigned home page with a hero banner, live player count, colored mode cards and tiles linking to every section of the site. Servers joined the main menu."
     }
   ]
 }

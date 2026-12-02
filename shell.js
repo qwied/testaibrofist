@@ -27,9 +27,25 @@
       + paths + '</svg>';
   }
 
-  // иконка — только у Discord (внешняя ссылка на соцсеть, не эмодзи);
-  // у пунктов меню и карточки награды иконок больше нет, просто подписи
+  // иконки у каждого пункта (см. NAV ниже) — тонкие 18px, в одном стиле
+  // с уже жившей здесь Discord-иконкой; подпись остаётся рядом, так что
+  // иконка ускоряет поиск раздела взглядом, а не заменяет текст.
+  function icon(paths) { return svg(paths); }
   var ICONS = {
+    trophy:  icon('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>'),
+    editor:  icon('<path d="M3 21l4-1 12-12-3-3L4 17Z"/><path d="M14 6l3 3M3 21h8"/>'),
+    compass: icon('<circle cx="12" cy="12" r="9"/><path d="m15 9-2 6-4 2 2-6Z"/>'),
+    target:  icon('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>'),
+    gift:    icon('<path d="M4 10h16v11H4Z"/><path d="M12 10v11M4 10l2-3h12l2 3M12 7c-2 0-4-1-4-3 2 0 4 1 4 3Zm0 0c2 0 4-1 4-3-2 0-4 1-4 3Z"/>'),
+    gamepad: icon('<path d="M6 9h4M8 7v4"/><circle cx="15.5" cy="8.5" r=".9"/><circle cx="17.5" cy="10.5" r=".9"/><path d="M17 5H7a5 5 0 0 0-5 5.5C2 13.5 4 15 6 15c1.5 0 2.5-1 3-2h6c.5 1 1.5 2 3 2 2 0 4-1.5 4-4.5A5 5 0 0 0 17 5Z"/>'),
+    book:    icon('<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2Z"/><path d="M4 17a2 2 0 0 1 2-2h13"/>'),
+    shield:  icon('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6Z"/><path d="m9 12 2 2 4-4"/>'),
+    list:    icon('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'),
+    chat:    icon('<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M9 12h.01M13 12h.01"/>'),
+    user:    icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>'),
+    gear:    icon('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
+    server:  icon('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>'),
+    chart:   icon('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'),
     // официальный знак Discord (заливка, не обводка) — узнаваемый «блоб»
     // с лапками и глазами, а не абстрактная фигура, как раньше
     // мелкая деталировка (глаза/лапки) смазывается при 18px — иконке нужно
@@ -40,24 +56,25 @@
   };
 
   var NAV = [
-    { key: 'leaderboard', href: 'leaderboard', txt: 'Leaderboard' },
-    { key: 'mapEditor',   href: 'editor',      txt: 'Map Editor' },
-    { key: 'mapsBrowser', href: 'mapsBrowser', txt: 'Maps Browser' },
-    { key: 'quests',      href: 'quests',      txt: 'Quests' },
-    { key: 'daily',       href: 'daily',       txt: 'Daily Reward' },
-    { key: 'arcade',      href: 'arcade',      txt: 'Arcade' },
-    { key: 'story',       href: 'story',       txt: 'Story Mode' },
-    { key: 'clans',       href: 'clans',       txt: 'Clans' },
-    { key: 'logs',        href: 'logs',        txt: 'Logs' },
-    { key: 'messages',    href: 'messages',    txt: 'Messages' },
-    { key: 'avatar',      href: 'avatar',      txt: 'Avatar' },
+    { key: 'leaderboard', href: 'leaderboard', txt: 'Leaderboard', icon: ICONS.trophy },
+    { key: 'mapEditor',   href: 'editor',      txt: 'Map Editor',   icon: ICONS.editor },
+    { key: 'mapsBrowser', href: 'mapsBrowser', txt: 'Maps Browser', icon: ICONS.compass },
+    { key: 'servers',     href: 'servers',     txt: 'Servers',      icon: ICONS.server },
+    { key: 'quests',      href: 'quests',      txt: 'Quests',       icon: ICONS.target },
+    { key: 'daily',       href: 'daily',       txt: 'Daily Reward', icon: ICONS.gift },
+    { key: 'arcade',      href: 'arcade',      txt: 'Arcade',       icon: ICONS.gamepad },
+    { key: 'story',       href: 'story',       txt: 'Story Mode',   icon: ICONS.book },
+    { key: 'clans',       href: 'clans',       txt: 'Clans',        icon: ICONS.shield },
+    { key: 'logs',        href: 'logs',        txt: 'Logs',         icon: ICONS.list },
+    { key: 'messages',    href: 'messages',    txt: 'Messages',     icon: ICONS.chat },
+    { key: 'avatar',      href: 'avatar',      txt: 'Avatar',       icon: ICONS.user },
     /* Настройки раньше открывались только через клик по аватару внизу —
        незаметно и не на своём месте среди остальных разделов. Теперь это
        обычный пункт бокового меню; сама модалка (account.js) не менялась,
        просто у неё появился второй, более заметный, вход — открытие
        модалки помечено action, а не href, поэтому navItem() не пытается
        на неё "перейти" и подсвечивать активной её тоже незачем. */
-    { key: 'settings',    action: 'settings',       txt: 'Settings' }
+    { key: 'settings',    action: 'settings',  txt: 'Settings',     icon: ICONS.gear }
   ];
 
   var SOCIAL = [

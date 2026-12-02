@@ -120,9 +120,9 @@ function call(route, req) {
   const missing = enKeys.filter(k => !new RegExp('\\b' + k + ':\\s*"').test(ruPart));
   ok(missing.length === 0, 'у всех английских arcade-ключей есть русские', missing.slice(0, 5).join(','));
 
-  // shell.js: пункт меню Arcade
+  // shell.js: пункт меню Arcade (после редизайна у пункта есть и иконка)
   const shell = fs.readFileSync(path.join(__dirname, 'shell.js'), 'utf8');
-  ok(/\{ key: 'arcade',\s*href: 'arcade',\s*txt: 'Arcade' \}/.test(shell), 'Arcade добавлен в боковое меню shell.js');
+  ok(/\{ key: 'arcade',\s*href: 'arcade',\s*txt: 'Arcade'/.test(shell), 'Arcade добавлен в боковое меню shell.js');
 
   console.log(fail ? ('\n' + fail + ' ошибок') : '\nвсё чисто');
   process.exit(fail ? 1 : 0);

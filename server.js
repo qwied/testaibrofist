@@ -315,6 +315,15 @@ app.get(VARIANT_PAGES.map(p => '/' + p), (req, res) => {
   res.sendFile(path.join(__dirname, 'variant.html'));
 });
 
+/* Страница Stats (stats.html) — сводная статистика игры. Файл лежал в
+   репозитории, но маршрута у него не было, и адрес /stats отдавал 404,
+   поэтому в меню он не добавляли. Раздел теперь в боковой панели и на
+   главной — маршрут нужен. */
+app.get('/stats', (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'stats.html'));
+});
+
 /* Режимов Two Player Adventure и Sandbox в игре нет: страницы удалены,
    остались только Hide and Seek и Race. Старые ссылки и закладки уводим
    на главную, чтобы вместо них не выпадала 404. */

@@ -169,12 +169,12 @@ body{
 .cards{
     width: 100%;
     max-width: 1000px;
-    margin: 24px auto 0;
+    margin: 10px auto 0;
     padding: 0 6px;
     box-sizing: border-box;
     /* все режимы — одной строкой, которую листают ползунком под ней, стрелками по бокам, колесом
        мыши и пальцем; строка стоит по центру свободной высоты (min-height, а не height) */
-    min-height: calc(100vh - 170px);
+    min-height: calc(100vh - 260px);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -232,17 +232,19 @@ body{
 .card{
     text-decoration: none;
     display: block;
-    border: 2px solid #e4e4e4;
-    border-radius: 5px;
-    color: #191919;
-    box-shadow: 0px 9px 11px -6px #ccc;
+    border: none;
+    border-radius: 16px;
+    color: #0f172a;
+    background: var(--panel,#fff);
+    box-shadow: 0 1px 2px rgba(15,23,42,.08), 0 10px 26px -12px rgba(15,23,42,.35);
+    overflow: hidden;
     transition: transform .15s ease, box-shadow .15s ease, color .15s ease;
 }
 
 .card:hover{
-    color:#6f6f6f;
-    transform: translateY(-3px);
-    box-shadow: 0px 16px 20px -8px #bbb;
+    color:#0f172a;
+    transform: translateY(-4px);
+    box-shadow: 0 4px 10px rgba(15,23,42,.10), 0 22px 40px -14px rgba(15,23,42,.42);
 }
 
 /* Обложки режимов нарисованы с чуть разными пропорциями (800x723 и
@@ -260,6 +262,134 @@ body{
     padding: 4px 0px;
     font-size: 16px;
     font-weight: 600;
+}
+
+/* подпись режима — цветная планка внизу карточки; у каждого режима свой
+   цвет, как на обложках mode-*.png */
+.card .cardLabel{
+    padding: 11px 8px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    color: #fff;
+    background: var(--blue,#f4511e);
+}
+.card[data-mode="hideAndSeek"] .cardLabel{ background:#0ea472; }
+.card[data-mode="race"] .cardLabel{ background:#2f6df6; }
+.card[data-mode="murder"] .cardLabel{ background:#e0344a; }
+.card[data-mode="team"] .cardLabel{ background:#7c5cf0; }
+.card[data-mode="war"] .cardLabel{ background:#d9930d; }
+.card[data-mode="party"] .cardLabel{ background:#e0509a; }
+.card[data-mode="adventure"] .cardLabel{ background:#0f9d8f; }
+
+/* ---------- главный экран: приветственная шапка ---------- */
+.hero{
+    max-width: 1000px;
+    margin: 22px auto 0;
+    padding: 26px 24px 22px;
+    border-radius: 20px;
+    background: linear-gradient(140deg,#1d2430 0%,#141922 70%);
+    color: #f4f6fb;
+    box-shadow: 0 20px 44px -18px rgba(10,14,22,.55);
+    position: relative;
+    overflow: hidden;
+}
+.hero::after{
+    content: "";
+    position: absolute;
+    inset: -60% auto auto -10%;
+    width: 420px; height: 420px;
+    background: radial-gradient(circle at 35% 35%, rgba(244,81,30,.45), rgba(244,81,30,0) 62%);
+    pointer-events: none;
+}
+.heroBadge{
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(244,81,30,.18);
+    color: #ffb597;
+    border: 1px solid rgba(244,81,30,.45);
+}
+.heroTitle{
+    margin: 12px 0 6px;
+    font-size: 34px;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: .4px;
+}
+.heroTitle b{ color: #ff8a5c; }
+.heroSub{
+    margin: 0;
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #b9c2d0;
+}
+.heroLive{
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #d7dde8;
+}
+.heroLive i{
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 4px rgba(52,211,153,.18);
+    animation: heroPulse 2s ease-in-out infinite;
+}
+@keyframes heroPulse{ 0%,100%{opacity:1} 50%{opacity:.45} }
+@media (max-width:640px){
+    .hero{ margin: 14px 10px 0; padding: 20px 16px 18px; }
+    .heroTitle{ font-size: 25px; }
+    .heroSub{ font-size: 14px; }
+}
+
+/* ---------- все разделы сайта на одном экране ---------- */
+.sections{ max-width: 1000px; margin: 26px auto 0; padding: 0 10px 26px; }
+.secTitle{
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #8a93a5;
+    margin: 0 0 10px 4px;
+}
+.secGrid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+    gap: 10px;
+}
+.secTile{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: var(--panel,#fff);
+    border: 1px solid #e6e9f0;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05);
+    text-decoration: none;
+    color: #1c2431;
+    font-weight: 700;
+    font-size: 14px;
+    transition: transform .13s ease, box-shadow .13s ease, border-color .15s ease;
+}
+.secTile:hover{ transform: translateY(-2px); box-shadow: var(--shadow-md,0 6px 18px -6px rgba(15,23,42,.18)); border-color: #c9d2e0; }
+.secTile svg{ flex: 0 0 auto; }
+.secTile .si{ display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+    border-radius: 10px; background: rgba(244,81,30,.12); color: #f4511e; }
+.secTile span{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width:640px){
+    .sections{ padding: 0 10px 20px; }
+    .secGrid{ grid-template-columns: repeat(2,1fr); }
+    .secTile{ font-size: 13px; padding: 11px 10px; }
 }
 
 
@@ -458,11 +588,12 @@ body{
 #menuButton{display:block !important;}
 #menuButton:hover{color:#111827;}
 
-.weekTop{max-width:880px;margin:18px auto 0;padding:0 16px}
+.weekTop{max-width:1000px;margin:16px auto 0;padding:0 10px}
 .weekTopT{font-weight:800;font-size:15px;margin-bottom:8px}
 .weekTopL{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.weekTopI{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;color:#111827;text-decoration:none}
-.weekTopI b{font-size:20px;color:#f59e0b;width:20px;text-align:center}
+.weekTopI{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid #e6e9f0;background:var(--panel,#fff);color:#1c2431;text-decoration:none;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .13s ease,box-shadow .13s ease}
+.weekTopI:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(15,23,42,.25)}
+.weekTopI b{font-size:20px;color:#f59e0b;width:22px;text-align:center}
 .weekTopI span{display:flex;flex-direction:column;font-weight:700;font-size:14px;min-width:0}
 .weekTopI i{font-style:normal;font-weight:500;font-size:12px;color:#6b7280}
 </style>
@@ -471,8 +602,8 @@ body{
 <script src="device.js?v=240"></script>
         <script src="sound.js?v=240"></script>
         <link rel="stylesheet" type="text/css" href="mobile.css?v=240">
-        <link rel="stylesheet" href="ui.css?v=240">
-        <script src="theme.js?v=241"></script>
+        <link rel="stylesheet" href="ui.css?v=241">
+        <script src="theme.js?v=242"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -566,6 +697,15 @@ body{
                         </div>
                 </div>
 
+                <!-- Приветственный блок: что это за игра и кто сейчас онлайн
+                     (идея #4 «показывать на главной живую активность») -->
+                <div class="hero">
+                        <span class="heroBadge">AIBROFIST</span>
+                        <h1 class="heroTitle" data-i18n="heroTitle">Punch in. <b>Hide or race.</b> Win together.</h1>
+                        <p class="heroSub" data-i18n="heroSub">Free multiplayer platformer: eight modes, thousands of player-made maps, mini-games, clans and daily rewards.</p>
+                        <div class="heroLive" id="heroLive" style="display:none"><i></i><span id="heroLiveText"></span></div>
+                </div>
+
                 <!-- Game mode cards: все режимы одной строкой с обычной полосой прокрутки; листаются ещё стрелками, колесом и пальцем -->
                 <div class="cards">
                     <div class="cardsStrip">
@@ -574,43 +714,43 @@ body{
                         <div class="cardContainer">
                                 <a href="#" class="card" data-mode="hideAndSeek">
                                         <img src="mode-hide.png?v=106" alt="Hide and Seek">
-                                        <div data-i18n="hideAndSeek">Hide and Seek</div>
+                                        <div class="cardLabel" data-i18n="hideAndSeek">Hide and Seek</div>
                                 </a>
                         </div>
                         <div class="cardContainer">
                                 <a href="#" class="card" data-mode="race">
                                         <img src="mode-race.png?v=106" alt="Race">
-                                        <div data-i18n="race">Race</div>
+                                        <div class="cardLabel" data-i18n="race">Race</div>
                                 </a>
                         </div>
                         <div class="cardContainer">
                                 <a href="#" class="card" data-mode="murder">
                                         <img src="mode-murder.png?v=2" alt="Murder Mystery">
-                                        <div data-i18n="modeMurder">Murder Mystery</div>
+                                        <div class="cardLabel" data-i18n="modeMurder">Murder Mystery</div>
                                 </a>
                         </div>
                         <div class="cardContainer">
                                 <a href="#" class="card" data-mode="team">
                                         <img src="mode-team.png?v=2" alt="Team Battle">
-                                        <div data-i18n="modeTeam">Team Battle</div>
+                                        <div class="cardLabel" data-i18n="modeTeam">Team Battle</div>
                                 </a>
                         </div>
                         <div class="cardContainer">
                                 <a href="#" class="card" data-mode="war">
                                         <img src="mode-war.png?v=2" alt="War">
-                                        <div data-i18n="modeWar">War</div>
+                                        <div class="cardLabel" data-i18n="modeWar">War</div>
                                 </a>
                         </div>
                         <div class="cardContainer">
                                 <a href="#" class="card" data-mode="party">
                                         <img src="mode-party.png?v=2" alt="Party">
-                                        <div data-i18n="modeParty">Party</div>
+                                        <div class="cardLabel" data-i18n="modeParty">Party</div>
                                 </a>
                         </div>
                         <div class="cardContainer">
                                 <a href="#" class="card" data-mode="adventure">
                                         <img src="mode-adventure.png?v=2" alt="Adventure">
-                                        <div data-i18n="modeAdventure">Adventure</div>
+                                        <div class="cardLabel" data-i18n="modeAdventure">Adventure</div>
                                 </a>
                         </div>
                     </div>
@@ -632,6 +772,40 @@ body{
                           return '<a class="weekTopI" href="game?mode=' + encodeURIComponent(m.mapType === 'race' ? 'race' : 'hideAndSeek') + '&view=' + encodeURIComponent(m.mapName) + '&author=' + encodeURIComponent(m.author) + '">'
                             + '<b>' + (i + 1) + '</b><span>' + esc(m.mapName) + '<i>' + esc(m.author) + ' · \u25B6 ' + m.plays + '</i></span></a>';
                         }).join('') + '</div>';
+                    box.style.display = '';
+                  }).catch(function () {});
+                })();
+                </script>
+                <!-- все разделы сайта на одном экране (идея #304 «поиск/видимость
+                     разделов в меню»): двенадцать плиток с иконками, ведущих на
+                     каждую страницу сайта — больше ничего не спрятано -->
+                <div class="sections" id="homeSections">
+                  <div class="secTitle" data-i18n="exploreAll">Everything on the site</div>
+                  <div class="secGrid">
+                        <a class="secTile" href="arcade"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h4M8 7v4"/><circle cx="15.5" cy="8.5" r=".9"/><circle cx="17.5" cy="10.5" r=".9"/><path d="M17 5H7a5 5 0 0 0-5 5.5C2 13.5 4 15 6 15c1.5 0 2.5-1 3-2h6c.5 1 1.5 2 3 2 2 0 4-1.5 4-4.5A5 5 0 0 0 17 5Z"/></svg></span><span data-i18n="arcade">Arcade</span></a>
+                        <a class="secTile" href="daily"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v11H4Z"/><path d="M12 10v11M4 10l2-3h12l2 3M12 7c-2 0-4-1-4-3 2 0 4 1 4 3Zm0 0c2 0 4-1 4-3-2 0-4 1-4 3Z"/></svg></span><span data-i18n="daily">Daily Reward</span></a>
+                        <a class="secTile" href="quests"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span data-i18n="quests">Quests</span></a>
+                        <a class="secTile" href="story"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2Z"/><path d="M4 17a2 2 0 0 1 2-2h13"/></svg></span><span data-i18n="story">Story Mode</span></a>
+                        <a class="secTile" href="clans"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><span data-i18n="clans">Clans</span></a>
+                        <a class="secTile" href="leaderboard"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></span><span data-i18n="leaderboard">Leaderboard</span></a>
+                        <a class="secTile" href="servers"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span><span data-i18n="servers">Servers</span></a>
+                        <a class="secTile" href="editor"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l4-1 12-12-3-3L4 17Z"/><path d="M14 6l3 3M3 21h8"/></svg></span><span data-i18n="mapEditor">Map Editor</span></a>
+                        <a class="secTile" href="mapsBrowser"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 6-4 2 2-6Z"/></svg></span><span data-i18n="mapsBrowser">Maps Browser</span></a>
+                        <a class="secTile" href="messages"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M9 12h.01M13 12h.01"/></svg></span><span data-i18n="messages">Messages</span></a>
+                        <a class="secTile" href="avatar"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span><span data-i18n="avatar">Avatar</span></a>
+                  </div>
+                </div>
+                <script>
+                /* живой счётчик онлайна в приветственном блоке: тот же
+                   /api/online, что и у Discord-бота, — цифры совпадают */
+                (function () {
+                  var box = document.getElementById('heroLive');
+                  if (!box) return;
+                  function T(k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; }
+                  fetch('/api/online', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+                    if (!d || !d.total) return;
+                    var el = document.getElementById('heroLiveText');
+                    if (el) el.textContent = d.total + ' ' + T('heroOnline', 'players in the game right now');
                     box.style.display = '';
                   }).catch(function () {});
                 })();
@@ -729,12 +903,12 @@ body{
 </script>
 <script src="nav.js?v=240" defer></script>
         <script src="account.js?v=241" defer></script>
-        <script src="i18n.js?v=241"></script>
+        <script src="i18n.js?v=242"></script>
         <script src="owner.js?v=241" defer></script>
         <script src="coin.js?v=240"></script>
         <script src="skinRender.js?v=240"></script>
         <script src="skinAvatar.js?v=240" defer></script>
-        <script src="shell.js?v=241"></script>
+        <script src="shell.js?v=242"></script>
         <script src="profanity.js?v=240"></script>
         <script src="lobbyChat.js?v=241" defer></script>
 <script src="abuseShow.js?v=240" defer></script>
