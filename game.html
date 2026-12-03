@@ -269,7 +269,7 @@ body{background:#eef2f8;overflow:hidden}
         <script src="coin.js?v=240"></script>
         <script src="liveText.js?v=240"></script>
         <link rel="stylesheet" type="text/css" href="mobile.css?v=240">
-        <script src="theme.js?v=242"></script>
+        <script src="theme.js?v=243"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -626,7 +626,10 @@ var PAINT = {
     ctx.font = "800 " + Math.max(9,o.h) + "px " + ((FONTS[o.font] || FONTS.sans).css);
     ctx.textBaseline = "top";
     // {online}, {rooms}, {room1}… — живые данные о серверах, см. liveText.js
-    ctx.fillText(window.BFLive ? BFLive.fill(o.text || "Text") : (o.text || "Text"), 0, 0);
+    // многострочный текст (#466): строки разделяются переводом строки — и в игре, и в редакторе
+    var t = window.BFLive ? BFLive.fill(o.text || "Text") : (o.text || "Text");
+    var lines = String(t).split("\n");
+    for(var li=0; li<lines.length; li++) ctx.fillText(lines[li], 0, li * Math.max(9,o.h));
   },
   spawn: function(o){ figure(o.w,o.h, o.fill || C.ink, true, (BRIDGE && BRIDGE.mySkin) || null); },
   seeker: function(o){
@@ -1186,6 +1189,37 @@ var PAINT = {
     ctx.fillText(NOTE_NAME(o.note) || "♪", cx, cy + R*0.9);
     ctx.restore();
   },
+  /* Зелье размера (#1027): пузырь с plus/minus — растит или уменьшает игрока. */
+  potion: function(o){
+    var grow = +o.big >= 0;
+    var hot = o._potAt && playing && (timeMs - o._potAt) < 300;
+    var R = Math.min(o.w, o.h)/2, cx = o.w/2, cy = o.h/2;
+    ctx.save();
+    if(hot){ ctx.shadowColor = grow ? "#fb923c" : "#60a5fa"; ctx.shadowBlur = 15; }
+    ctx.fillStyle = grow ? "rgba(251,146,60,0.92)" : "rgba(96,165,250,0.92)";
+    ctx.beginPath(); ctx.arc(cx, cy + R*0.14, R*0.72, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.fillRect(cx - R*0.24, cy - R*0.78, R*0.48, R*0.28);       // горлышко
+    ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = Math.max(1, R*0.09);
+    ctx.beginPath(); ctx.moveTo(cx - R*0.14, cy - R*0.02); ctx.lineTo(cx + R*0.14, cy - R*0.02);
+    if(grow){ ctx.moveTo(cx, cy - R*0.16); ctx.lineTo(cx, cy + R*0.14); }
+    ctx.stroke();
+    ctx.restore();
+  },
+  /* Портал гравитации (#1947): кольцо со стрелками вверх/вниз — переворот гравитации. */
+  gportal: function(o){
+    var hot = o._gpAt && playing && (timeMs - o._gpAt) < 300;
+    var R = Math.min(o.w, o.h)/2, cx = o.w/2, cy = o.h/2;
+    ctx.save();
+    if(hot){ ctx.shadowColor = "#c084fc"; ctx.shadowBlur = 18; }
+    ctx.strokeStyle = hot ? "#e9d5ff" : "#a855f7"; ctx.lineWidth = Math.max(2, R*0.16);
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.72, 0, 6.2832); ctx.stroke();
+    ctx.fillStyle = hot ? "#e9d5ff" : "#a855f7";
+    var a = anim*0.04;
+    ctx.beginPath(); ctx.moveTo(cx - R*0.34, cy - R*0.2 + Math.sin(a)*2); ctx.lineTo(cx, cy - R*0.55 + Math.sin(a)*2); ctx.lineTo(cx + R*0.34, cy - R*0.2 + Math.sin(a)*2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - R*0.34, cy + R*0.2 + Math.sin(a)*2); ctx.lineTo(cx, cy + R*0.55 + Math.sin(a)*2); ctx.lineTo(cx + R*0.34, cy + R*0.2 + Math.sin(a)*2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  },
   checkpoint: function(o){
     var pole = Math.max(2.5, o.w*0.15);
     ctx.fillStyle = C.stone2; rr(0,0,pole,o.h,1); ctx.fill();
@@ -1557,6 +1591,11 @@ var TOOLS = [
   /* Нота (идеи #463/#714 «Note blocks»): блок-нота — кто коснулся, та нота и звучит.
      Какая именно — в свойствах (C4…B5); музыка строится расстановкой нот. */
   {t:"note",       n:"Нота",        k:"toolNote",       m:ALL},
+  /* Зелье размера (#1027): коснулся — вырос или уменьшился на заданное время. */
+  {t:"potion",     n:"Зелье",        k:"toolPotion",    m:ALL},
+  /* Портал гравитации (#1947/#115): коснулся — гравитация перевернулась, ходишь по потолку,
+     пока не наткнёшься на следующий портал. */
+  {t:"gportal",    n:"Портал гравитации", k:"toolGPortal", m:ALL},
   /* Зона гравитации и ветра (идеи «невесомость», «смена гравитации», «ветер»): пока игрок
      внутри, на него действует своя сила тяжести (0 — невесомость, 2 — вдвое тяжелее) и ветер. */
   {t:"gravzone",   n:"Зона гравитации", k:"toolGravZone", m:ALL},
@@ -1655,6 +1694,7 @@ var SIZES = {
   seekerSpot:[30,100],              // тоже впритык как у игрока
   checkpoint:[40,104], finishline:[52,126], spawn:[30,100], star:[44,44], key:[36,36], gravzone:[160,160], trigger:[120,120], zipline:[320,120], heli:[160,90],
   note:[44,44],                    // нота — квадратик-плитка, растягивается как хочется
+  potion:[40,40], gportal:[56,56],  // зелье и портал гравитации — квадратики, растягиваются
   teleport:[30,100],                // тоже впритык как у игрока — по прямой просьбе
   cannon:[72,44],                   // у всех пушек одна дальность — и размер один
   camera:[36,26], spyFlag:[34,64], enemy:[40,64], crystal:[90,120],
@@ -2121,6 +2161,16 @@ function restartRun(){
   stat(); starHud(); respawn();
 }
 
+/* Зелье размера (#1027): рост/уменьшение от ног; прежний размер запоминаем,
+   чтобы возврат был ровно к нему (а не к последнему зелью). Вызов — из тача
+   и из step (срок вышел); респаун снимает эффект целиком (см. respawn). */
+function applyPotion(mul, ms){
+  if(!pl.potW){ pl.potW = pl.w; pl.potH = pl.h; }
+  var nw = Math.max(8, Math.min(160, pl.potW * mul)), nh = Math.max(12, Math.min(280, pl.potH * mul));
+  pl.y += pl.h - nh;
+  pl.w = nw; pl.h = nh;
+  pl.potUntil = timeMs + ms;
+}
 function respawn(){
   var p = (practiceMode && mode === "race") ? lastSafePos : spawnPt;
   // флаг шпиона: не сохранённый на чекпоинте возвращается на место (в практике — остаётся у игрока)
@@ -2128,6 +2178,9 @@ function respawn(){
     if(pl.flag && !pl.cpFlag) spyNote("lost");
     pl.flag = !!pl.cpFlag;
   }
+  // зелье размера и переворот гравитации после смерти снимаются — как и все временные эффекты
+  if(pl.potW){ pl.potW = 0; pl.potUntil = 0; }
+  pl.flip = false;
   pl.x = p.x; pl.y = p.y; pl.vx = 0; pl.vy = 0; pl.dead = false; coy = 0; buf = 0; pl.airTop = undefined; pl.dj = false; pl.zip = null; pl.hook = null;
   if(pl.crouch){ pl.crouch = false; pl.h = SIZES.spawn[1]; }
   pl.rideOn = null; pl.grab = null; grabCd = 0; pl.kick = 0; pl.climb = null; pl.jumpLock = false;
@@ -2749,6 +2802,11 @@ function liftOffset(o, k){
 
 function step(){
   anim++;
+  // срок зелья размера вышел — вернуться к обычному росту (от ног)
+  if(pl.potW && pl.potUntil && timeMs >= pl.potUntil){
+    pl.y += pl.h - pl.potH;
+    pl.w = pl.potW; pl.h = pl.potH; pl.potW = 0; pl.potUntil = 0;
+  }
   // Trials: шипы ловкача живут несколько секунд (см. BRIDGE.trialTrap)
   if(trialTrapN){ var tn = Date.now(), tl = objects.length; objects = objects.filter(function(o){ return !(o._trialUntil && o._trialUntil < tn); }); if(objects.length !== tl){ trialTrapN = objects.filter(function(o){ return o._trialUntil; }).length; markDirty(); } }
   /* Кто из движущихся объектов на самом деле привязан к кнопке/рычагу —
@@ -2950,6 +3008,8 @@ function step(){
     zoneG = near[i].gmul === undefined ? 0.35 : Math.max(-1.5, Math.min(2, +near[i].gmul));
     zoneW = Math.max(-5, Math.min(5, +near[i].wind || 0)) * windSign(near[i]);
   }
+  // персональный переворот от портала гравитации (#1947) — знак меняется целиком
+  if(pl.flip) zoneG = -zoneG;
   // гравитация меньше нуля — перевёрнутая: тянет вверх, ходим по потолку (идея «gravity switch»)
   pl.gflip = zoneG < 0; var GF = pl.gflip ? -1 : 1;
   // лёд: под ногами скользкий блок — разгон и торможение плавные
@@ -3488,6 +3548,12 @@ function step(){
           var rids = o.targetIds.split(",").map(function(x){ return x.trim(); }).filter(Boolean), pick = rids[Math.floor(Math.random()*rids.length)];
           objects.forEach(function(t){ if(t.customId && rids.indexOf(t.customId) !== -1) t._act = t.customId === pick; });
         }
+        else if(o.fx === "sound" && timeMs >= (pl.noteCd || 0)){
+          // звуковой триггер (#1530): играет выбранную ноту синтезатором noteblocks.js (sound.js не трогаем)
+          pl.noteCd = timeMs + 300; o._noteAt = timeMs;
+          if(window.BFNotes) BFNotes.play(o.note || "C4");
+          burst(o.x+o.w/2, o.y+o.h/2, 6, "#a78bfa", 2, 18);
+        }
         else if((o.fx || "shake") === "shake") shake = Math.max(shake, 16);
         else if(o.fx === "flash") flashA = 0.85;
         else if(o.fx === "msg" && o.text){
@@ -3518,6 +3584,24 @@ function step(){
       o._noteAt = timeMs;
       if(window.BFNotes) BFNotes.play(o.note || "C4");
       burst(o.x+o.w/2, o.y+o.h/2, 7, "#a78bfa", 2.2, 22);
+    }
+    /* Зелье размера (#1027): коснулся — вырос (big=1) или уменьшился (big=-1)
+       на sec секунд; рост от ног, обратная перемена тоже от ног. Кулдаун на
+       игроке — как у ноты. */
+    if(o.type === "potion" && !pl.dead && timeMs >= (pl.potCd || 0)){
+      pl.potCd = timeMs + 700;
+      applyPotion(+o.big >= 0 ? 1.4 : 0.68, (+o.sec > 0 ? +o.sec : 6) * 1000);
+      o._potAt = timeMs;
+      burst(o.x+o.w/2, o.y+o.h/2, 12, +o.big >= 0 ? "#fb923c" : "#60a5fa", 2.6, 26);
+    }
+    /* Портал гравитации (#1947/#115): коснулся — персональный переворот гравитации.
+       Действует до следующего портала или респауна; зоны гравитации (gravzone)
+       работают поверх — их знак перемножается (см. zoneG ниже). */
+    if(o.type === "gportal" && !pl.dead && timeMs >= (pl.gpCd || 0)){
+      pl.gpCd = timeMs + 700;
+      pl.flip = !pl.flip;
+      o._gpAt = timeMs;
+      burst(o.x+o.w/2, o.y+o.h/2, 14, "#c084fc", 3, 30);
     }
     if(o.type === "checkpoint" && !o._reached){
       o._reached = true; spawnPt = {x:o.x, y:o.y+o.h-pl.h}; lastSafePos = {x:spawnPt.x, y:spawnPt.y};
@@ -4250,6 +4334,78 @@ var bgGrad = null, bgH = 0;
    без немедленной перерисовки один кадр показывался бы пустым (мигание
    при входе в режим на слабых телефонах, когда надзор за FPS снижает
    качество). */
+/* Battle Royale (#84): зона рисуется поверх мира — затемнение за кругом,
+   яркая граница круга. Состояние приходит из game.js (hsPhase d.br / brZone)
+   через BRIDGE.brZone; в соло-режимах зоны нет и ничего не рисуется. */
+function drawBrZone(){
+  var z = BRIDGE && BRIDGE.brZone;
+  if(!z || !playing) return;
+  var w2sx = function(x){ return (x * view.s + view.x) * DPR; };
+  var w2sy = function(y){ return (y * view.s + view.y) * DPR; };
+  var cx = w2sx(z.cx), cy = w2sy(z.cy), r = Math.max(10, z.r * view.s * DPR);
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  // затемнение вне круга: четыре прямоугольника вокруг круга
+  ctx.fillStyle = "rgba(124,58,237,0.16)";
+  ctx.fillRect(0, 0, ctx.canvas.width, Math.max(0, cy - r));
+  ctx.fillRect(0, cy + r, ctx.canvas.width, Math.max(0, ctx.canvas.height - cy - r));
+  ctx.fillRect(0, Math.max(0, cy - r), Math.max(0, cx - r), ctx.canvas.height - 2 * Math.max(0, cy - r) * (cy - r > 0 ? 1 : 0));
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, 6.2832);
+  ctx.rect(ctx.canvas.width, 0, -ctx.canvas.width, ctx.canvas.height);
+  ctx.fillStyle = "rgba(124,58,237,0.16)";
+  ctx.fill();
+  // граница
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, 6.2832);
+  ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 2.5 * DPR;
+  ctx.setLineDash([10 * DPR, 8 * DPR]);
+  ctx.stroke();
+  ctx.restore();
+}
+/* Мини-карта (#85): уголок с планом уровня и точками игроков. Выключается
+   настройкой bfMinimap (Settings → Игра). Рисуем упрощённо: твёрдые блоки
+   серым, финиш — зелёным, игрок — акцентным цветом, остальные — точками. */
+var mmPref = null;
+function minimapOn(){
+  if(mmPref === null){ try { mmPref = localStorage.getItem('bfMinimap') !== '0'; } catch(e){ mmPref = true; } }
+  return mmPref;
+}
+setInterval(function(){ try { mmPref = localStorage.getItem('bfMinimap') !== '0'; } catch(e){} }, 1000);
+function drawMinimap(){
+  if(!playing || !minimapOn() || !objects.length) return;
+  var W = 148, H = 96, pad = 10;
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, i, o, b;
+  for(i=0;i<objects.length;i++){
+    o = objects[i]; if(o.parallax || o.type === "text") continue;
+    b = bbox(o); x0 = Math.min(x0,b[0]); y0 = Math.min(y0,b[1]); x1 = Math.max(x1,b[2]); y1 = Math.max(y1,b[3]);
+  }
+  if(x1 <= x0 || y1 <= y0) return;
+  var sw = Math.min(W/(x1-x0), H/(y1-y0)), ox = (x0+x1)/2, oy = (y0+y1)/2;
+  var mx = function(x){ return VW() - W - pad + (x-ox)*sw + W/2; };
+  var my = function(y){ return VH() - H - pad + (y-oy)*sw + H/2; };
+  ctx.save();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = "rgba(15,23,42,0.55)";
+  rr(VW()-W-pad-4, VH()-H-pad-4, W+8, H+8, 10); ctx.fill();
+  for(i=0;i<objects.length;i++){
+    o = objects[i]; if(o.parallax || o.type === "text") continue;
+    b = bbox(o);
+    ctx.fillStyle = o.type === "finishline" ? "#22c55e" : o.type === "spawn" ? "#facc15" : solid(o) ? "rgba(226,232,240,0.75)" : "rgba(148,163,184,0.4)";
+    if(solid(o) || o.type === "finishline" || o.type === "spawn")
+      ctx.fillRect(mx(b[0]), my(b[1]), Math.max(1.5,(b[2]-b[0])*sw), Math.max(1.5,(b[3]-b[1])*sw));
+  }
+  var ot = BRIDGE && BRIDGE.others ? (BRIDGE.others() || []) : [];
+  ctx.fillStyle = "rgba(96,165,250,0.9)";
+  for(i=0;i<ot.length;i++){
+    var q = ot[i]; if(!q || q.gone) continue;
+    ctx.beginPath(); ctx.arc(mx(q.x + (q.w||22)/2), my(q.y + (q.h||60)/2), 2.2, 0, 6.2832); ctx.fill();
+  }
+  ctx.fillStyle = "#f4511e";
+  ctx.beginPath(); ctx.arc(mx(pl.x + pl.w/2), my(pl.y + pl.h/2), 3.2, 0, 6.2832); ctx.fill();
+  ctx.restore();
+}
 function paintFrame(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   /* Холст всегда светлый, независимо от темы сайта: карта — это
@@ -4405,6 +4561,8 @@ function paintFrame(){
   }
   if(BRIDGE && BRIDGE.onDraw){ BRIDGE.viewScale = view.s; BRIDGE.onDraw(ctx); }
   drawParts();
+  drawBrZone();
+  drawMinimap();
   drawAtmo();
   if(!playing) anim++;
 }
@@ -5828,7 +5986,7 @@ requestAnimationFrame(loop);
 <script src="noteblocks.js?v=1"></script>
 <script src="voice.js?v=1"></script>
 <script src="game.js?v=243"></script>
-        <script src="i18n.js?v=242"></script>
+        <script src="i18n.js?v=243"></script>
         <script src="skinAvatar.js?v=240" defer></script>
 </body>
 </html>

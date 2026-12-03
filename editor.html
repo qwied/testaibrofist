@@ -382,7 +382,7 @@ body.mob #hint{display:none}
         <script src="gifPlayer.js?v=240"></script>
         <script src="coin.js?v=240"></script>
         <link rel="stylesheet" type="text/css" href="mobile.css?v=240">
-        <script src="theme.js?v=242"></script>
+        <script src="theme.js?v=243"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -755,7 +755,9 @@ var PAINT = {
     ctx.fillStyle = o.fill || C.ink;
     ctx.font = "800 " + Math.max(9,o.h) + "px " + ((FONTS[o.font] || FONTS.sans).css);
     ctx.textBaseline = "top";
-    ctx.fillText(o.text || "Text", 0, 0);
+    // многострочный текст (#466): строки разделяются переводом строки
+    var tl = String(o.text || "Text").split("\n");
+    for(var ti2=0; ti2<tl.length; ti2++) ctx.fillText(tl[ti2], 0, ti2 * Math.max(9,o.h));
   },
   spawn: function(o){ figure(o.w,o.h, o.fill || C.ink, true, (BRIDGE && BRIDGE.mySkin) || null); },
   seeker: function(o){
@@ -1313,6 +1315,37 @@ var PAINT = {
     ctx.fillText(NOTE_NAME(o.note) || "♪", cx, cy + R*0.9);
     ctx.restore();
   },
+  /* Зелье размера (#1027): пузырь с плюс/минус — растит или уменьшает игрока. */
+  potion: function(o){
+    var grow = +o.big >= 0;
+    var hot = o._potAt && playing && (timeMs - o._potAt) < 300;
+    var R = Math.min(o.w, o.h)/2, cx = o.w/2, cy = o.h/2;
+    ctx.save();
+    if(hot){ ctx.shadowColor = grow ? "#fb923c" : "#60a5fa"; ctx.shadowBlur = 15; }
+    ctx.fillStyle = grow ? "rgba(251,146,60,0.92)" : "rgba(96,165,250,0.92)";
+    ctx.beginPath(); ctx.arc(cx, cy + R*0.14, R*0.72, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.fillRect(cx - R*0.24, cy - R*0.78, R*0.48, R*0.28);
+    ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = Math.max(1, R*0.09);
+    ctx.beginPath(); ctx.moveTo(cx - R*0.14, cy - R*0.02); ctx.lineTo(cx + R*0.14, cy - R*0.02);
+    if(grow){ ctx.moveTo(cx, cy - R*0.16); ctx.lineTo(cx, cy + R*0.14); }
+    ctx.stroke();
+    ctx.restore();
+  },
+  /* Портал гравитации (#1947): кольцо со стрелками вверх/вниз — переворот гравитации. */
+  gportal: function(o){
+    var hot = o._gpAt && playing && (timeMs - o._gpAt) < 300;
+    var R = Math.min(o.w, o.h)/2, cx = o.w/2, cy = o.h/2;
+    ctx.save();
+    if(hot){ ctx.shadowColor = "#c084fc"; ctx.shadowBlur = 18; }
+    ctx.strokeStyle = hot ? "#e9d5ff" : "#a855f7"; ctx.lineWidth = Math.max(2, R*0.16);
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.72, 0, 6.2832); ctx.stroke();
+    ctx.fillStyle = hot ? "#e9d5ff" : "#a855f7";
+    var a = anim*0.04;
+    ctx.beginPath(); ctx.moveTo(cx - R*0.34, cy - R*0.2 + Math.sin(a)*2); ctx.lineTo(cx, cy - R*0.55 + Math.sin(a)*2); ctx.lineTo(cx + R*0.34, cy - R*0.2 + Math.sin(a)*2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - R*0.34, cy + R*0.2 + Math.sin(a)*2); ctx.lineTo(cx, cy + R*0.55 + Math.sin(a)*2); ctx.lineTo(cx + R*0.34, cy + R*0.2 + Math.sin(a)*2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  },
   checkpoint: function(o){
     var pole = Math.max(2.5, o.w*0.15);
     ctx.fillStyle = C.stone2; rr(0,0,pole,o.h,1); ctx.fill();
@@ -1585,6 +1618,9 @@ var TOOLS = [
   /* Нота (идеи #463/#714 «Note blocks»): блок-нота — кто коснулся, та нота и звучит.
      Какая именно — в свойствах (C4…B5); музыка строится расстановкой нот. */
   {t:"note",       n:"Нота",        k:"toolNote",       m:ALL},
+  /* Зелье размера (#1027) и портал гравитации (#1947) — как в игре. */
+  {t:"potion",     n:"Зелье",        k:"toolPotion",    m:ALL},
+  {t:"gportal",    n:"Портал гравитации", k:"toolGPortal", m:ALL},
   /* Зона гравитации и ветра (идеи «невесомость», «смена гравитации», «ветер»): пока игрок
      внутри, на него действует своя сила тяжести (0 — невесомость, 2 — вдвое тяжелее) и ветер. */
   {t:"gravzone",   n:"Зона гравитации", k:"toolGravZone", m:ALL},
@@ -1693,6 +1729,7 @@ var SIZES = {
   seekerSpot:[30,100],              // тоже впритык как у игрока
   checkpoint:[40,104], finishline:[52,126], spawn:[30,100], star:[44,44], key:[36,36], gravzone:[160,160], trigger:[120,120], zipline:[320,120], heli:[160,90],
   note:[44,44],                    // нота — квадратик-плитка, растягивается как хочется
+  potion:[40,40], gportal:[56,56],  // зелье и портал гравитации
   teleport:[30,100],                // тоже впритык как у игрока — по прямой просьбе,
                                      // растягивать/сжимать нельзя (см. gripAt/num ниже)
   cannon:[72,44],                   // у всех пушек одна дальность — и размер один
@@ -2197,6 +2234,14 @@ function restartRun(){
   stat(); starHud(); respawn();
 }
 
+/* Зелье размера (#1027) — та же механика, что в игре (см. game.html). */
+function applyPotion(mul, ms){
+  if(!pl.potW){ pl.potW = pl.w; pl.potH = pl.h; }
+  var nw = Math.max(8, Math.min(160, pl.potW * mul)), nh = Math.max(12, Math.min(280, pl.potH * mul));
+  pl.y += pl.h - nh;
+  pl.w = nw; pl.h = nh;
+  pl.potUntil = timeMs + ms;
+}
 function respawn(){
   var p = (practiceMode && mode === "race") ? lastSafePos : spawnPt;
   // флаг шпиона: не сохранённый на чекпоинте возвращается на место (в практике — остаётся у игрока)
@@ -2204,6 +2249,9 @@ function respawn(){
     if(pl.flag && !pl.cpFlag) spyNote("lost");
     pl.flag = !!pl.cpFlag;
   }
+  // зелье размера и переворот гравитации снимаются на респауне — как в игре
+  if(pl.potW){ pl.potW = 0; pl.potUntil = 0; }
+  pl.flip = false;
   pl.x = p.x; pl.y = p.y; pl.vx = 0; pl.vy = 0; pl.dead = false; coy = 0; buf = 0; pl.airTop = undefined; pl.dj = false; pl.zip = null; pl.hook = null;
   if(pl.crouch){ pl.crouch = false; pl.h = SIZES.spawn[1]; }
   pl.rideOn = null; pl.grab = null; grabCd = 0; pl.kick = 0; pl.climb = null; pl.jumpLock = false;
@@ -2807,6 +2855,11 @@ function liftOffset(o, k){
 
 function step(){
   anim++;
+  // срок зелья размера вышел — вернуться к обычному росту (от ног)
+  if(pl.potW && pl.potUntil && timeMs >= pl.potUntil){
+    pl.y += pl.h - pl.potH;
+    pl.w = pl.potW; pl.h = pl.potH; pl.potW = 0; pl.potUntil = 0;
+  }
   /* Кто из движущихся объектов на самом деле привязан к кнопке/рычагу —
      ID любой цели из ЧЬЕГО-ЛИБО targetIds. Только у таких платформа
      стоит на месте, пока её не «держат» (button/lever._act) — обычная
@@ -3007,6 +3060,8 @@ function step(){
     zoneG = near[i].gmul === undefined ? 0.35 : Math.max(-1.5, Math.min(2, +near[i].gmul));
     zoneW = Math.max(-5, Math.min(5, +near[i].wind || 0)) * windSign(near[i]);
   }
+  // персональный переворот от портала гравитации (#1947) — как в игре
+  if(pl.flip) zoneG = -zoneG;
   // гравитация меньше нуля — перевёрнутая: тянет вверх, ходим по потолку (идея «gravity switch»)
   pl.gflip = zoneG < 0; var GF = pl.gflip ? -1 : 1;
   // лёд: под ногами скользкий блок — разгон и торможение плавные
@@ -3544,6 +3599,12 @@ function step(){
           var rids = o.targetIds.split(",").map(function(x){ return x.trim(); }).filter(Boolean), pick = rids[Math.floor(Math.random()*rids.length)];
           objects.forEach(function(t){ if(t.customId && rids.indexOf(t.customId) !== -1) t._act = t.customId === pick; });
         }
+        else if(o.fx === "sound" && timeMs >= (pl.noteCd || 0)){
+          // звуковой триггер (#1530): в тесте редактора звучит, как в игре
+          pl.noteCd = timeMs + 300; o._noteAt = timeMs;
+          if(window.BFNotes) BFNotes.play(o.note || "C4");
+          burst(o.x+o.w/2, o.y+o.h/2, 6, "#a78bfa", 2, 18);
+        }
         else if((o.fx || "shake") === "shake") shake = Math.max(shake, 16);
         else if(o.fx === "flash") flashA = 0.85;
         else if(o.fx === "msg" && o.text){
@@ -3572,6 +3633,19 @@ function step(){
       o._noteAt = timeMs;
       if(window.BFNotes) BFNotes.play(o.note || "C4");
       burst(o.x+o.w/2, o.y+o.h/2, 7, "#a78bfa", 2.2, 22);
+    }
+    /* Зелье (#1027) и портал гравитации (#1947): в тесте редактора работают, как в игре. */
+    if(o.type === "potion" && !pl.dead && timeMs >= (pl.potCd || 0)){
+      pl.potCd = timeMs + 700;
+      applyPotion(+o.big >= 0 ? 1.4 : 0.68, (+o.sec > 0 ? +o.sec : 6) * 1000);
+      o._potAt = timeMs;
+      burst(o.x+o.w/2, o.y+o.h/2, 12, +o.big >= 0 ? "#fb923c" : "#60a5fa", 2.6, 26);
+    }
+    if(o.type === "gportal" && !pl.dead && timeMs >= (pl.gpCd || 0)){
+      pl.gpCd = timeMs + 700;
+      pl.flip = !pl.flip;
+      o._gpAt = timeMs;
+      burst(o.x+o.w/2, o.y+o.h/2, 14, "#c084fc", 3, 30);
     }
     if(o.type === "checkpoint" && !o._reached){
       o._reached = true; spawnPt = {x:o.x, y:o.y+o.h-pl.h}; lastSafePos = {x:spawnPt.x, y:spawnPt.y};
@@ -4465,6 +4539,20 @@ function paintFrame(){
     ctx.setLineDash([]);
     ctx.restore();
   }
+  /* Призрачное превью (#1980): пока не играем и выбран инструмент-фигура,
+     под курсором рисуется полупрозрачный объект в размер по умолчанию —
+     видно, что именно ляжет по клику. Выключается кнопкой bGhostPrev.
+     Рука/выбор/кисть/многоугольник/лифт-маршрут — без превью. */
+  if(!playing && ghostPrev() && mouseW && PLACE_TOOLS.indexOf(tool) !== -1 && !cutMode && !routeDraw){
+    var gs = SIZES[tool] || [40,40];
+    var gpx = grid ? Math.round(mouseW.x / GRID)*GRID : mouseW.x;
+    var gpy = grid ? Math.round(mouseW.y / GRID)*GRID : mouseW.y;
+    var gobj = { type: tool, x: gpx - gs[0]/2, y: gpy - gs[1]/2, w: gs[0], h: gs[1], fill: COLORS[tool] === undefined ? "" : COLORS[tool], rot: 0, deadly: DEADLY_BY_DEFAULT.indexOf(tool) !== -1 };
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    paint(gobj, false);
+    ctx.restore();
+  }
   if(!playing) anim++;
 }
 /* Маршрут выделенного лифта: пунктир от места установки по точкам,
@@ -4679,9 +4767,21 @@ document.getElementById("bGhost").addEventListener("click", function(){
     godMode = ghostMode; flyMode = ghostMode;
   }
 });
+/* Превью инструмента под курсором (#1980): включён по умолчанию, кнопка выключает. */
+sceneEl.appendChild(sBtn("bGhostPrev",'<path d="M12 4a8 8 0 0 0-8 8v8l2.7-1.8L9 20l3-2 3 2 2.3-1.8L20 20v-8a8 8 0 0 0-8-8z" stroke-dasharray="3 2" fill="none" stroke="currentColor" stroke-width="1.6"/>',"btnGhostPrevTip","Превью инструмента под курсором"));
+document.getElementById("bGhostPrev").classList.toggle("on", ghostPrev());
+document.getElementById("bGhostPrev").addEventListener("click", function(){
+  var on = ghostPrev();
+  try { localStorage.setItem("edGhostPrev", on ? "0" : "1"); } catch(e){}
+  this.classList.toggle("on", !on);
+});
 sceneEl.appendChild(Object.assign(document.createElement("div"),{className:"sep"}));
 sceneEl.appendChild(sBtn("bPublish",SVG.publish,"publishBtnTip","Опубликовать в Maps Browser"));
 document.getElementById("bGrid").classList.add("on");
+/* Призрачное превью (#1980): включено по умолчанию, кнопка bGhostPrev переключает.
+   Список инструментов, которые ставят объект по клику, — для превью под курсором. */
+var PLACE_TOOLS = ["rect","circle","triangle","diamond","oval","semicircle","text","coin","gate","spawn","finishline","button","lever","water","teleport","star","key","note","potion","gportal","gravzone","trigger","zipline","heli","cover","crusher","bridge","grass","bush","rock","fern","vine","thorn","hill","ring","arc","cannon","camera","spyFlag","enemy","crystal","checkpoint"];
+function ghostPrev(){ try { return localStorage.getItem("edGhostPrev") !== "0"; } catch(e){ return true; } }
 
 (function(){
   var box = document.getElementById("modes");
@@ -5760,6 +5860,13 @@ document.addEventListener("keydown", function(e){
   if(e.code === "KeyB" && toolOK("brush")) setTool("brush");
   if(e.code === "KeyP" && toolOK("poly")) setTool("poly");
   if(e.code === "KeyL") cycleLayer();
+  /* Цифры 1..9 — быстрый выбор инструмента из палитры (#1689): порядок — как в самой палитре. */
+  (function(){
+    var dm = /^Digit([1-9])$/.exec(e.code);
+    if(!dm || mod) return;
+    var tt = TOOLS[+dm[1] - 1];
+    if(tt && toolOK(tt.t)) setTool(tt.t);
+  })();
   if(sel && (e.code === "BracketLeft" || e.code === "BracketRight")){
     commit();
     objects = objects.filter(function(o){ return o !== sel; });
@@ -6738,6 +6845,35 @@ function inspect(){
   }
   if(!activeEl.querySelector(".pRow, .lnkChips, .lnkAdd"))
     hint(TR("activeEmptyHint","У этого объекта нет активных свойств."));
+  /* Применить ко всем (#488): текущие «внешность/поведение» (цвет, вид, скругление,
+     невидимость, яд, текстура, прыжок) — на все объекты того же типа. Геометрию
+     (x/y/w/h/rot) и связи не трогаем: это у каждого своё. */
+  if(sel && (activeEl.querySelector(".pRow") || activeEl.querySelector(".lnkChips"))){
+    (function(){
+      var rowA = document.createElement("div"); rowA.className = "pRow";
+      var bA = document.createElement("button");
+      bA.type = "button"; bA.className = "lnkAdd"; bA.style.textAlign = "center";
+      bA.textContent = TR("applyAllBtn", "Применить вид ко всем") + ": " + TR("tool_" + sel.type, sel.type);
+      bA.addEventListener("click", function(){
+        commit();
+        var PROPS = ["fill","look","tex","radius","inv","deadly","bounce","ice","sand","speedMul","jumpMul","pulse","pulseMin","crumble","hideSpot","oneWay","ricochet","solid","ghost","font","radius","shape","note","sec","big","gmul","wind","windFlip"];
+        var src = {};
+        PROPS.forEach(function(p){ if(sel[p] !== undefined) src[p] = sel[p]; });
+        var n = 0;
+        objects.forEach(function(o){
+          if(o === sel || o.type !== sel.type) return;
+          Object.keys(src).forEach(function(p){ o[p] = src[p]; });
+          n++;
+        });
+        markDirty();
+        hint(TR("applyAllDone","Применено к объектам: ") + n);
+      });
+      rowA.appendChild(bA);
+      activeEl.appendChild(rowA);
+    })();
+  }
+  if(!activeEl.querySelector(".pRow, .lnkChips, .lnkAdd"))
+    hint(TR("activeEmptyHint","У этого объекта нет активных свойств."));
 
   /* ---------- вкладка Automatic: правила окружения — не анимация самого
      объекта, а то, как он действует на игрока по умолчанию ---------- */
@@ -6788,7 +6924,8 @@ function inspect(){
     var fs = document.createElement("select");
     [["shake", TR("fxShake","Тряска экрана")], ["flash", TR("fxFlash","Вспышка")], ["msg", TR("fxMsg","Надпись на экране")],
      ["toggle", TR("fxToggle","Переключить цели (как рычаг)")], ["random", TR("fxRandom","Открыть случайную цель")],
-     ["color", TR("fxColor","Перекрасить цели")], ["death", TR("fxDeath","При смерти игрока — переключить цели")]].forEach(function(p){
+     ["color", TR("fxColor","Перекрасить цели")], ["death", TR("fxDeath","При смерти игрока — переключить цели")],
+     ["sound", TR("fxSound","Звук: сыграть ноту")]].forEach(function(p){
       var op = document.createElement("option"); op.value = p[0]; op.textContent = p[1];
       if((sel.fx || "shake") === p[0]) op.selected = true; fs.appendChild(op);
     });
@@ -6796,6 +6933,15 @@ function inspect(){
     fs.addEventListener("change", function(){ sel.fx = fs.value; inspect(); });
     fr.appendChild(fl); fr.appendChild(fs);
     if(sel.fx === "msg") txt(TR("lblFxText","Текст надписи"), sel.text || "", function(v){ sel.text = String(v).slice(0, 120); });
+    if(sel.fx === "sound"){
+      // звуковой триггер (#1530): какую ноту играть — та же октава, что у нот (C4…B5)
+      var sn = pr(); sn.innerHTML = "<label>" + TR("lblFxNote","Нота") + "</label>";
+      var ss = document.createElement("select");
+      NOTE_PITCHES.forEach(function(np){ var o2 = document.createElement("option"); o2.value = np; o2.textContent = np; if((sel.note || "C4") === np) o2.selected = true; ss.appendChild(o2); });
+      ss.addEventListener("focus", commit); ss.addEventListener("change", function(){ sel.note = ss.value; });
+      sn.appendChild(ss);
+      hint(TR("fxSoundHint","Звучит синтезатором нот (noteblocks.js) — та же нота, что у нот-блоков."));
+    }
     if(sel.fx === "color"){
       var fcr = pr(); fcr.innerHTML = "<label>" + TR("lblFxColor","Новый цвет") + "</label>";
       var fci = document.createElement("input"); fci.type = "color"; fci.value = /^#[0-9a-f]{6}$/i.test(sel.color || "") ? sel.color : "#ef4444";
@@ -6804,6 +6950,16 @@ function inspect(){
     }
     chk(TR("chkOnce","Только один раз за забег"), !!sel.once, function(v){ if(v) sel.once = true; else delete sel.once; });
     hint(TR("triggerHint","Невидимая в игре зона: игрок вошёл — срабатывает эффект. Только у того, кто вошёл."));
+  }
+  if(sel.type === "potion"){
+    // зелье размера (#1027): big=1 — вырос, big=-1 — уменьшился; sec — сколько секунд длится
+    sel.big = sel.big === undefined ? 1 : sel.big;
+    chk(TR("lblPotionGrow","Зелье роста (иначе — уменьшения)"), +sel.big >= 0, function(v){ cur.big = v ? 1 : -1; });
+    rng(TR("lblPotionSec","Длительность, секунд"), +sel.sec || 6, 1, 30, 1, function(v){ cur.sec = v; });
+    hint(TR("potionHint","Коснулся — фигура растёт (или уменьшается) на это время. Смерть снимает эффект. Размер меняет и прыжок, и проходы в узкие места."));
+  }
+  if(sel.type === "gportal"){
+    hint(TR("gportalHint","Коснулся — гравитация перевернулась: ходишь по потолку. Коснулся снова (или другого портала) — перевернулась обратно. Смерть возвращает обычную гравитацию."));
   }
   if(sel.type === "gravzone"){
     rng(TR("lblGravMul","Гравитация в зоне"), sel.gmul === undefined ? 0.35 : +sel.gmul, -1.5, 2, 0.05, function(v){ cur.gmul = v; });
@@ -7439,12 +7595,12 @@ requestAnimationFrame(loop);
    обычными HTTP-запросами — realtime соединение редактору не нужно. */
 
 </script>
-<script src="i18n.js?v=242"></script>
+<script src="i18n.js?v=243"></script>
 <script src="noteblocks.js?v=1"></script>
 <script src="abuseShow.js?v=240" defer></script>
 <script src="editorHelp.js?v=240"></script>
 <script src="editorAI.js?v=240" defer></script>
-<script src="account.js?v=241" defer></script>
+<script src="account.js?v=243" defer></script>
 <script src="owner.js?v=241" defer></script>
 
 <script>

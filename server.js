@@ -77,7 +77,8 @@ const PUBLIC_JS = new Set([
   'gifplayer.js', 'gifuct.bundle.js', 'i18n.js', 'nav.js', 'owner.js',
   'roomlist.js', 'shell.js', 'skinavatar.js', 'skincanvas.js', 'skinrender.js',
   'sound.js', 'theme.js', 'livetext.js', 'cosmdraw.js', 'lobbychat.js',
-  'noteblocks.js', 'voice.js'   // ноты-блоки редактора и голосовой чат — клиентские скрипты
+  'noteblocks.js', 'voice.js',   // ноты-блоки редактора и голосовой чат — клиентские скрипты
+  'menumusic.js'                 // музыка меню (#1479) — клиентский генеративный модуль
 ]);
 // owner.js и adminAbuse.js разрешены здесь только затем, чтобы запрос дошёл
 // до своих маршрутов выше — там они проверяют права владельца отдельно.
@@ -1040,6 +1041,31 @@ function hsCreditMapBest(acct, mapKey, role, ms) {
   });
 }
 
+/* Battle Royale (#84): раз в секунду считаем текущий радиус зоны и выталкиваем
+   наружу всех, кто за границей, — как пойманных (hsDoInfect). Радиус линейно
+   падает от r0 к rMin за shrinkMs; координаты — те же серверные position, что
+   и у поимки, так что «поймать границей» подделать нельзя. */
+function hsBrTick(io, room, st) {
+  if (st.phase !== 'round' || st.caughtSent || !st.brZone) return;
+  const z = st.brZone;
+  const t = Math.min(1, Math.max(0, (Date.now() - (z.ms || Date.now())) / (z.shrinkMs || 75000)));
+  z.r = Math.max(z.rMin || 300, Math.round(z.r0 - (z.r0 - (z.rMin || 300)) * t));
+  io.to(room).emit('brZone', { cx: z.cx, cy: z.cy, r: z.r, r0: z.r0, rMin: z.rMin });
+  (st.roundMembers || []).forEach((m) => {
+    if (st.caughtSet.has(m.id) || (st.rescued && st.rescued.has(m.id))) return;
+    const p = gameState.players.get(m.id);
+    if (!p || !p.position) return;
+    if (Math.hypot(p.position.x - z.cx, p.position.y - z.cy) > z.r) hsDoInfect(io, room, st, m.id, p, 'zone');
+  });
+}
+
+/* Tag (#1283): каждые полсекунды всем текущим ловящим капает время «с меткой».
+   В конце раунда побеждает тот, у кого его меньше всего (см. hsAwardRoundEnd). */
+function hsTagTick(room, st) {
+  if (st.phase !== 'round' || st.caughtSent || st.variant !== 'tag' || !st.tagMs) return;
+  (st.seekerIds || new Set()).forEach((id) => { if (st.tagMs.has(id)) st.tagMs.set(id, st.tagMs.get(id) + 500); });
+}
+
 function hsAwardRoundEnd(io, room, st) {
   if (st.variant === 'wait') return;          // ожидание игроков — не раунд, наград нет
   const members = st.roundMembers || [];
@@ -1069,6 +1095,28 @@ function hsAwardRoundEnd(io, room, st) {
     });
     return;
   }
+  /* Tag (#1283): победитель — тот, кто был ловящим меньше всех (ничего не поймавшие — 0).
+     Награда только ему; остальным — ничего, как выбывшим в обычных прятках. */
+  if (st.variant === 'tag' && st.tagMs) {
+    let winId = null, best = Infinity;
+    members.forEach((m) => {
+      if (!st.tagMs.has(m.id)) return;
+      const p = gameState.players.get(m.id);
+      if (!p || (p.odo || 0) - (m.odo || 0) < HS_MIN_DIST) return;
+      const t = st.tagMs.get(m.id) || 0;
+      if (t < best) { best = t; winId = m.id; }
+    });
+    if (winId) {
+      const sock = io.sockets.sockets.get(winId), p = gameState.players.get(winId);
+      const acct = sock && sessionName(sock.handshake.headers.cookie);
+      if (sock && acct && p) {
+        hsCreditAndNotify(sock, acct, 3 + Math.floor(Math.random() * 4), 'hsWin');
+        accountsRef.creditHsScore(acct, HS_PTS_SURVIVE);
+        io.to(room).emit('tagWinner', { name: p.name });
+      }
+    }
+    return;
+  }
   const caught = st.caughtSet || new Set();
   const mapKey = st.map ? (st.map.author + '|' + st.map.mapName) : null;
   /* Hot Trap: искатель поймал норму — монеты ему; не поймал — «сгорел», и все уцелевшие получают
@@ -1094,6 +1142,12 @@ function hsAwardRoundEnd(io, room, st) {
     const acct = sessionName(sock.handshake.headers.cookie);
     if (!acct) return;                    // гость
     hsCreditAndNotify(sock, acct, 1 + Math.floor(Math.random() * 5), 'hsWin');
+    /* Last Bro Standing / Battle Royale: выживший в конце — «последний Бро»,
+       повышенная награда поверх обычной (см. hsDoInfect, где он объявлен). */
+    if (st.variant === 'lbs' || st.variant === 'br') {
+      const left = (st.roundMembers || []).filter(x => !caught.has(x.id));
+      if (left.length === 1 && left[0].id === m.id) hsCreditAndNotify(sock, acct, 4 + Math.floor(Math.random() * 5), 'hsWin');
+    }
     require('./quests.js').track(acct, 'hs_survive_hider');
     /* Челлендж «пережди 2 раунда хайдером» (см. dailyChallenge.js): дожил
        до конца раунда, двигаясь всё раунд — тот же честный критерий, что
@@ -1333,7 +1387,16 @@ function hsPickVariant(st, n) {
   if (st.apoc) return 'zombie';
   if (st.storyMap || n < 2) return 'classic';
   if (st.cfg && st.cfg.variant) return st.cfg.variant;
-  if (forced === 'classic' || forced === 'cops' || forced === 'hottrap' || forced === 'ninja' || forced === 'medic') return forced;
+  if (['classic', 'cops', 'hottrap', 'ninja', 'medic', 'tag', 'lbs', 'br'].indexOf(forced) !== -1) return forced;
+  /* Tag (#1283): «пятнашки» — пойманный сам становится ловящим, метка передаётся по цепочке.
+     Побеждает в конце тот, кто побывал ловящим меньше всех (никогда не пойманные — по нулю). */
+  if (n >= 3 && st.variant !== 'tag' && Math.random() < 0.12) return 'tag';
+  /* Last Bro Standing (#81/#881): пойманный выбывает, раунд кончается, когда остаётся один —
+     он и есть последний Бро, с повышенной наградой (см. hsAwardRoundEnd). */
+  if (n >= 3 && st.variant !== 'lbs' && Math.random() < 0.15) return 'lbs';
+  /* Battle Royale (#84): круговая зона сжимается весь раунд (см. hsBrTick), кто вне круга —
+     выбывает, как пойманный. Побеждает последний выживший. */
+  if (n >= 4 && st.variant !== 'br' && Math.random() < 0.12) return 'br';
   // Медик (идея #761): один из прячущихся может один раз за раунд вернуть пойманного в игру
   if (n >= 3 && st.variant !== 'medic' && Math.random() < 0.12) return 'medic';
   // Ninja (идея игроков): обычные прятки, но каждый видит других только рядом с собой
@@ -1578,7 +1641,7 @@ function hsMurdererCaught(io, room, st) {
 function hsStartLobby(io, room, st) {
   if (st.phase === 'storyEnd') return;   // лимит Story уже вышел — новый раунд не начинаем
   if (st.phase === 'round') { hsAwardRoundEnd(io, room, st); hsRevealRound(io, room, st); }
-  clearInterval(st.domTimer); clearInterval(st.socTimer);
+  clearInterval(st.domTimer); clearInterval(st.socTimer); clearInterval(st.brTimer); st.brZone = null; st.tagMs = null;
   st.ctf = null; st.dom = null; st.soc = null; st.teams = null;
   war.lobby(st, room);
   party.lobby(st, room);
@@ -1649,6 +1712,27 @@ function hsStartRound(io, room, st) {
   // Медик — случайный из прячущихся; спасти может один раз за раунд (см. hsFree)
   st.medicId = st.variant === 'medic' && st.roundMembers.length ? st.roundMembers[Math.floor(Math.random() * st.roundMembers.length)].id : null;
   st.medicUsed = false;
+  /* Tag (#1283): таблица «сколько каждый был ловящим» — тикает в hsTagTick.
+     Пойманные в других вариантах выбывают, в tag — меняются ролями, поэтому
+     таблица ведётся по всем игрокам раунда, а ловящих видно по st.seekerIds. */
+  st.tagMs = st.variant === 'tag' ? new Map(hsMembers(room).map(m => [m.id, 0])) : null;
+  /* Battle Royale (#84): круг сжимается от стартового радиуса к минимальному.
+     Центр — средняя точка стартовых позиций, радиус — половина максимального
+     разлёта игроков плюс запас, чтобы на старте никого не «выжало» границей. */
+  if (st.variant === 'br') {
+    const mem = hsMembers(room).map(m => gameState.players.get(m.id)).filter(Boolean);
+    const pos = mem.map(p => p.position).filter(Boolean);
+    const cx = pos.length ? Math.round(pos.reduce((a, p) => a + (p.x || 0), 0) / pos.length) : 0;
+    const cy = pos.length ? Math.round(pos.reduce((a, p) => a + (p.y || 0), 0) / pos.length) : 0;
+    let r0 = 900;
+    for (const p of pos) {
+      const d = Math.hypot((p.x || 0) - cx, (p.y || 0) - cy);
+      if (d > r0 - 320) r0 = d + 320;
+    }
+    st.brZone = { cx, cy, r0, rMin: 300, r: r0, ms: Date.now(), shrinkMs: 75000 };
+    clearInterval(st.brTimer);
+    st.brTimer = setInterval(() => hsBrTick(io, room, st), 1000);
+  } else { clearInterval(st.brTimer); st.brZone = null; }
   /* От этой отметки в hsCatch считается, сколько искатель реально
      пробежал за раунд. Без неё хватало одного честного шага за всю
      сессию, чтобы дальше ловить телепортом в каждом следующем раунде.
@@ -1682,6 +1766,9 @@ function hsStartRound(io, room, st) {
   st.dom = teamVar && (st.variant === 'dom' || st.variant === 'cp') ? { points: st.domPoints.map(() => ({ owner: null, prog: 0, by: null })), score: perTeam(0) } : null;
   clearInterval(st.domTimer);
   if (st.dom) st.domTimer = setInterval(() => hsDomTick(io, room, st), 1000);
+  // Tag (#1283): полусекундный тик времени «с меткой» у ловящих (см. hsTagTick)
+  clearInterval(st.tagTimer);
+  if (st.variant === 'tag') st.tagTimer = setInterval(() => hsTagTick(room, st), 500);
   // футбол: мяч на середине между воротами, такт физики ~30 раз в секунду
   clearInterval(st.socTimer); st.soc = null;
   if (teamVar && st.variant === 'soccer') {
@@ -1723,6 +1810,7 @@ function hsStartRound(io, room, st) {
     teams: teamVar ? hsTeamsObj(st) : null, bases: teamVar ? st.bases : null, points: st.domPoints || null,
     ctf: st.ctf ? hsCtfState(st) : null, dom: st.dom ? hsDomState(st) : null,
     bw: st.beds ? hsBwState(st) : null,
+    br: st.brZone ? Object.assign({}, st.brZone) : null,
     grace: secret ? HS_MURDER_GRACE_MS : 0, war: war.state(st), adv: adventure.state(st),
     medic: st.medicId || null,
     trap: st.variant === 'hottrap' ? (st.trapQuota = Math.max(1, Math.ceil(st.roundMembers.length * HS_TRAP_SHARE))) : 0 });
@@ -1770,6 +1858,21 @@ function hsDoInfect(io, room, st, targetId, target, how) {
     // сколько прожил хайдером на ЭТОЙ карте до поимки — медаль за время (см. ranks.js)
     hsCreditMapBest(tAcct, mapKey, 'hider', Date.now() - roundStartedAt);
   })();
+  if (st.variant === 'tag') {
+    /* Tag (#1283): пойманный не выбывает и не заражается — метка ловящего
+       передаётся ему, а ловивший сам становится прячущимся. Путь нового
+       ловящего считаем с этого момента (та же защита от телепорт-ловли,
+       что и у заражения). caughtSet в tag не растёт — роли передаются. */
+    const from = st.seekerId;
+    st.seekerIds.delete(from);
+    st.seekerIds.add(targetId);
+    if (!st.seekerOdo) st.seekerOdo = new Map();
+    st.seekerOdo.set(targetId, target.odo || 0);
+    st.seekerId = targetId;
+    st.seekerName = target.name;
+    io.to(room).emit('hsTagged', { id: targetId, name: target.name, from: from ? (gameState.players.get(from) || {}).name : '' });
+    return;
+  }
   if (st.apoc) {
     /* Цепное заражение: пойманный сам становится охотником и дальше ловит
        остальных вместе со всеми, кто уже заражён. Отметку одометра снимаем
@@ -1785,7 +1888,13 @@ function hsDoInfect(io, room, st, targetId, target, how) {
     io.to(room).emit('hsOut', { id: targetId, name: target.name, jail: st.variant === 'cops' });
   }
   // прячущихся не осталось — раунд можно заканчивать, не дожидаясь таймера
-  const stillHiding = (st.roundMembers || []).some(m => !st.caughtSet.has(m.id) && !(st.rescued && st.rescued.has(m.id)));
+  // Last Bro Standing и Battle Royale кончаются раньше: остался один — он последний Бро (см. hsLastOne)
+  const alive = (st.roundMembers || []).filter(m => !st.caughtSet.has(m.id) && !(st.rescued && st.rescued.has(m.id)));
+  if (alive.length === 1 && (st.variant === 'lbs' || st.variant === 'br')) {
+    const w = gameState.players.get(alive[0].id);
+    io.to(room).emit('hsLastOne', { name: w ? w.name : '', id: alive[0].id });
+  }
+  const stillHiding = alive.length > 0 && !((st.variant === 'lbs' || st.variant === 'br') && alive.length === 1);
   if (!stillHiding) {
     /* Зачистка всей карты — медаль за скорость искателю. Только живому
        охотнику, выбранному рулеткой: в apoc-раунде ловит зомби без
@@ -1839,6 +1948,7 @@ function hsOnLeave(io, room, leftId) {
     clearTimeout(st.storyTimer);
     clearInterval(st.domTimer);           // иначе такт Domination тикал бы в пустую комнату вечно
     clearInterval(st.socTimer);           // и такт мяча футбола
+    clearInterval(st.tagTimer); clearInterval(st.brTimer);   // тики Tag и зоны Battle Royale
     hsRooms.delete(room);
     return;
   }
@@ -1855,6 +1965,13 @@ function cleanText(v, max) {
 }
 function cleanName(v) {
   return cleanText(v, 20).replace(/[<>"'&]/g, '').trim();
+}
+/* Фильтр плохих ников (#1216): мат в нике заменяем звёздочками — как цензура
+   чата (см. profanity.js на клиенте), только серверно и без настроек: ник
+   видят все, «выключить цензуру» для него не даём. */
+const NICK_BAD = /(fuck|shit|bitch|whore|slut|cunt|dick|pussy|nigg|fagg|rape|пидор|пидар|хуй|хуе|хуё|бля|сука|шлюх|мудак|гандон|гондон|еба|ёба|еба|заеб|выеб|уеб|пизд|сперм|дроч)/gi;
+function nickFilter(v) {
+  return String(v || '').replace(NICK_BAD, m => '*'.repeat(Math.max(1, m.length)));
 }
 function sessionName(cookieHeader) {
   try {
@@ -1966,7 +2083,7 @@ io.on('connection', (socket) => {
       socket.emit('joinDenied', { reason: 'roomFull' });
       return;
     }
-    let name = cleanName(data.playerName);
+    let name = nickFilter(cleanName(data.playerName));   // мат в нике — под звёзды (#1216)
     if (account) {
       name = account;                            // сессия сильнее присланного имени
     } else if (name && accountsRef.nameIsTaken(name)) {
@@ -2481,7 +2598,7 @@ io.on('connection', (socket) => {
     const player = gameState.players.get(socket.id);
     if (!player || String(player.room).indexOf('hideAndSeek:') !== 0) return;
     const st = hsRooms.get(player.room);
-    if (!st || st.phase !== 'round' || !st.seekerIds || st.caughtSent || hsNoHunt(st.variant) || st.variant === 'cops' || hsTeamVariant(st.variant)) return;
+    if (!st || st.phase !== 'round' || !st.seekerIds || st.caughtSent || hsNoHunt(st.variant) || st.variant === 'cops' || st.variant === 'tag' || hsTeamVariant(st.variant)) return;
     if (st.seekerIds.has(socket.id) || (st.caughtSet && st.caughtSet.has(socket.id))) return;
     if (!(st.roundMembers || []).some(m => m.id === socket.id)) return;
     if (!st.caughtSet) st.caughtSet = new Set();
@@ -3180,6 +3297,35 @@ setInterval(() => {
     console.log('убран зависший игрок', p.name);
   });
 }, 20000);
+
+/* AFK-кикер (#1161): игрок, который в активном раунде (прятки или гонка)
+   не присылал движение AFK_KICK_MS — выбывает по-честному, как если бы
+   сдался, и получает баннер «простаивал». Наблюдатели (их нет в
+   gameState.players) и лобби не трогаются. Достаточно 4 минут тишины. */
+const AFK_KICK_MS = Number(process.env.AFK_KICK_MS) || 240000;
+setInterval(() => {
+  const now = Date.now();
+  gameState.players.forEach((p, id) => {
+    if (!p.room || now - (p.seen || p.joinedAt) < AFK_KICK_MS) return;
+    const sock = io.sockets.sockets.get(id);
+    if (!sock) return;
+    if (String(p.room).indexOf('hideAndSeek:') === 0) {
+      const st = hsRooms.get(p.room);
+      if (!st || st.phase !== 'round' || st.caughtSent || hsNoHunt(st.variant) || (st.caughtSet && st.caughtSet.has(id))) return;
+      if (st.variant !== 'tag' && !(st.seekerIds && st.seekerIds.has(id))) {
+        if (!st.caughtSet) st.caughtSet = new Set();
+        sock.emit('afkKick', { ms: AFK_KICK_MS });
+        hsDoInfect(io, p.room, st, id, p, 'afk');
+      }
+    } else if (String(p.room).indexOf('race:') === 0) {
+      const rst = raceRooms.get(p.room);
+      if (!rst || rst.phase !== 'round' || rst.out.has(id) || rst.finished.some(f => f.id === id)) return;
+      rst.out.add(id);
+      io.to(p.room).emit('raceOut', { id, name: p.name });
+      sock.emit('afkKick', { ms: AFK_KICK_MS });
+    }
+  });
+}, 30000);
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {

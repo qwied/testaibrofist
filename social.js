@@ -38,6 +38,46 @@ function register(app, acc) {
     res.json({ status: 'success', statusText: me.status, link: me.link });
   });
 
+  /* ---------- Комментарии в профиле (#459) ---------- */
+  /* Короткие записи на странице игрока: кто оставил, текст и когда.
+     Себе писать можно (заметка «обо мне»), удалять — автор или владелец
+     профиля; антиспам — одна запись на профиль в 30 секунд. */
+  app.get('/profile/comments', (req, res) => {
+    const u = userOf(req.query.name);
+    if (!u) return res.json({ status: 'error', message: 'No such player' });
+    const list = (u.comments || []).slice(-40).reverse();
+    res.json({ status: 'success', list });
+  });
+  app.post('/profile/comment', (req, res) => {
+    const me = acc.currentUser(req);
+    if (!me) return res.json({ status: 'error', message: 'Sign in first' });
+    const u = userOf(req.body.name);
+    if (!u) return res.json({ status: 'error', message: 'No such player' });
+    const text = clean(req.body.text, 200);
+    if (!text) return res.json({ status: 'error', message: 'Empty comment' });
+    if (!u.comments) u.comments = [];
+    const last = u.comments[u.comments.length - 1];
+    if (last && low(last.from) === low(me.name) && Date.now() - (last.at || 0) < 30000)
+      return res.json({ status: 'error', message: 'Too fast' });
+    if (u.comments.length >= 200) u.comments = u.comments.slice(-100);
+    const item = { from: me.name, text, at: Date.now() };
+    u.comments.push(item);
+    acc.save();
+    res.json({ status: 'success', item });
+  });
+  app.post('/profile/comment/del', (req, res) => {
+    const me = acc.currentUser(req);
+    if (!me) return res.json({ status: 'error', message: 'Sign in first' });
+    const u = userOf(req.body.name);
+    if (!u || !Array.isArray(u.comments)) return res.json({ status: 'error', message: 'No such player' });
+    const at = parseInt(req.body.at) || 0, from = low(req.body.from || '');
+    const before = u.comments.length;
+    u.comments = u.comments.filter(c => !(c.at === at && (low(c.from) === from || low(c.from) === low(me.name) || !!me.owner)));
+    if (u.comments.length === before) return res.json({ status: 'error', message: 'Not allowed' });
+    acc.save();
+    res.json({ status: 'success', left: u.comments.length });
+  });
+
   // ---------- Зал славы ----------
   app.get('/hallOfFame', (req, res) => {
     const users = Object.values(acc.getDb().users || {});

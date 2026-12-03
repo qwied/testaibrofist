@@ -914,7 +914,7 @@
   var hostInfo = null, hostMaps = null;
   function hostCfgText(c) {
     if (!c) return TR('hostDefault', 'обычные');
-    var V = { '': TR('hostAuto', 'Авто'), classic: TR('modeClassic', 'Classic'), cops: TR('modeCops', 'Cops & Robbers'), hottrap: TR('modeHotTrap', 'Hot Trap'), ninja: TR('modeNinja', 'Ниндзя'), medic: TR('modeMedic', 'Медик') };
+    var V = { '': TR('hostAuto', 'Авто'), classic: TR('modeClassic', 'Classic'), cops: TR('modeCops', 'Cops & Robbers'), hottrap: TR('modeHotTrap', 'Hot Trap'), ninja: TR('modeNinja', 'Ниндзя'), medic: TR('modeMedic', 'Медик'), tag: TR('modeTag', 'Пятнашки'), lbs: TR('modeLbs', 'Last Bro Standing'), br: TR('modeBr', 'Battle Royale') };
     return TR('hostHide', 'Прятки') + ' ' + c.hideS + 's · ' + TR('hostHunt', 'Охота') + ' ' + c.roundS + 's · ' + TR('hostSeekers', 'Искателей') + ' ' + c.seekers
       + ' · ' + TR('hostLimit', 'Мест') + ' ' + c.limit + ' · ' + V[c.variant || ''] + (c.map ? ' · ' + c.map.mapName : '');
   }
@@ -940,7 +940,7 @@
       + row(TR('hostHuntL', 'Время охоты, сек'), num('hcHunt', c.roundS, 30, 600))
       + row(TR('hostSeekersL', 'Искателей'), num('hcSeek', c.seekers, 1, 3))
       + row(TR('hostLimitL', 'Мест в комнате'), num('hcLim', c.limit, 2, 40))
-      + row(TR('hostModeL', 'Режим'), '<select id="hcVar" style="' + sel + '">' + ['', 'classic', 'cops', 'hottrap', 'ninja', 'medic'].map(function (v) {
+      + row(TR('hostModeL', 'Режим'), '<select id="hcVar" style="' + sel + '">' + ['', 'classic', 'cops', 'hottrap', 'ninja', 'medic', 'tag', 'lbs', 'br'].map(function (v) {
           return '<option value="' + v + '"' + ((c.variant || '') === v ? ' selected' : '') + '>' + esc(v ? variantName(v) : TR('hostAuto', 'Авто')) + '</option>'; }).join('') + '</select>')
       + row(TR('hostMapL', 'Карта'), '<select id="hcMap" style="' + sel + '"><option value="">' + esc(TR('hostMapAny', 'Случайная / голосование')) + '</option></select>')
       + '<div style="color:#6b7280;font-size:12px">' + esc(TR('hostHint', 'Применится со следующего раунда.')) + '</div>'
@@ -1704,6 +1704,7 @@
         plRender(); return;
       }
       var name = t.dataset && t.dataset.pn;
+      if (t.dataset && t.dataset.pcosm) { cosmDialog(); return; }
       if (!name) return;
       if (t.dataset.pa === 'mute') { if (isMuted(name)) unmuteName(name); else muteName(name); }
       else if (t.dataset.pa === 'hide') toggleHiddenP(name);
@@ -1742,6 +1743,7 @@
       + '<button data-pall="1" style="' + (hideAllP ? on : btn) + '">' + esc(hideAllP ? TR('plShowAll', 'Показать всех') : TR('plHideAll', 'Скрыть всех')) + '</button>'
       + '<button data-plx="1" style="' + btn + '">&times;</button></div>'
       + row('<span style="flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(me.name || '') + '</span>'
+            + '<button data-pcosm="1" style="' + btn + '">' + esc(TR('plCosm', 'Косметика')) + '</button>'
             + '<span style="color:#6b7280">' + esc(TR('plYou', 'ты')) + '</span>')
       + ids.map(function (id) {
           var n = others[id].name, m = isMuted(n), h = isHiddenP(n), fr = myFriends[String(n).toLowerCase()];
@@ -1807,6 +1809,130 @@
     sp.addEventListener('click', function () { plToggle(); });
   })();
 
+  /* ---------- экран загрузки карты (#940 «map loading screen») ----------
+     Показывается, пока карта едет по сети: название, автор и полоса
+     прогресса. Прячется в showMap() — как только карта готова. */
+  function loadScreen(on, m) {
+    var el = $('gLoadScr');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'gLoadScr';
+      el.style.cssText = 'position:fixed;inset:0;z-index:64;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.5)';
+      el.innerHTML = '<div style="background:rgba(255,255,255,.97);color:#111827;border-radius:16px;padding:22px 34px;text-align:center;font:600 15px sans-serif;box-shadow:0 20px 50px -20px rgba(15,23,42,.6)">'
+        + '<div style="font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em">' + esc(TR('loadTitle', 'Загрузка карты')) + '</div>'
+        + '<div id="gLoadName" style="font-size:19px;margin-top:6px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>'
+        + '<div id="gLoadBy" style="font-size:12.5px;color:#6b7280;margin-top:3px"></div>'
+        + '<div style="margin:14px auto 0;width:130px;height:4px;border-radius:4px;background:#e5e7eb;overflow:hidden"><i id="gLoadBar" style="display:block;height:100%;width:35%;background:#f4511e;border-radius:4px"></i></div>'
+        + '</div>';
+      var st = document.createElement('style');
+      st.textContent = '@keyframes bfLoadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}'
+        + '#gLoadBar{animation:bfLoadSlide 1.05s infinite linear}';
+      document.head.appendChild(st);
+      document.body.appendChild(el);
+    }
+    el.style.display = on ? 'flex' : 'none';
+    if (on && m) {
+      $('gLoadName').textContent = m.mapName || '';
+      $('gLoadBy').textContent = m.author ? (TR('mapBy', 'автор: ') + m.author) : '';
+    }
+  }
+
+  /* ---------- быстрые эмоции (#1258 «look emoticon button») ----------
+     Ряд смайлов у кнопки чата: один клик — реплика с эмодзи у фигурки.
+     Не требует открытия поля ввода, работает и на телефоне. */
+  (function () {
+    if (VIEW) return;
+    var bar = document.createElement('div');
+    bar.id = 'gEmoteBar';
+    bar.style.cssText = 'position:fixed;right:14px;bottom:214px;z-index:60;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:220px';
+    var EM = ['🙂', '😄', '😉', '😮', '😢', '😎', '🤔', '❤️'];
+    EM.forEach(function (em) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = em;
+      b.style.cssText = 'width:34px;height:34px;border-radius:10px;border:1px solid #d7dee7;background:rgba(255,255,255,.92);'
+        + 'font-size:17px;line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 12px -6px rgba(15,23,42,.35);touch-action:manipulation';
+      b.addEventListener('click', function () {
+        var v = em;
+        speak(me.name, v);
+        if (socket) socket.emit('sendChat', { text: v });
+      });
+      bar.appendChild(b);
+    });
+    document.body.appendChild(bar);
+  })();
+
+  /* ---------- косметика прямо в игре (#463 «change skin mid-game») ----------
+     Кнопка в меню игрока открывает список своих вещей из магазина: надел —
+     сразу видно на своей фигурке, перезаходить не нужно (см. loadMyCosm). */
+  function cosmDialog() {
+    var old = $('gCosmBox');
+    if (old) { old.remove(); return; }
+    var box = document.createElement('div');
+    box.id = 'gCosmBox';
+    box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:71;display:block;'
+      + 'width:360px;max-width:calc(100vw - 24px);max-height:min(72vh,540px);overflow:auto;background:rgba(255,255,255,.97);'
+      + 'color:#111827;border:1px solid #d7dee7;border-radius:14px;box-shadow:0 20px 50px -20px rgba(15,23,42,.6);'
+      + 'padding:12px 14px;font:13px sans-serif';
+    box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:15px">'
+      + esc(TR('cosmTitle', 'Косметика')) + '</b><button data-cx="1" style="padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#f9fafb;cursor:pointer">&times;</button></div>'
+      + '<div id="gCosmList" style="color:#6b7280">' + esc(TR('loadTitle', 'Загрузка')) + '…</div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', function (e) {
+      if (e.target.dataset && e.target.dataset.cx) { box.remove(); return; }
+      var t = e.target.closest ? e.target.closest('[data-cw]') : null;
+      if (!t) return;
+      fetch('/cosm/equip', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'slot=' + encodeURIComponent(t.dataset.cs) + '&id=' + encodeURIComponent(t.dataset.cw === '-' ? '' : t.dataset.cw)
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.status === 'success') { loadMyCosm(); cosmFill(); }
+      }).catch(function () {});
+    });
+    function cosmFill() {
+      fetch('/cosm/shop', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+        var list = $('gCosmList');
+        if (!list) return;
+        if (!d || !d.signed) { list.textContent = TR('cosmSignIn', 'Войди в аккаунт, чтобы носить косметику.'); return; }
+        var owned = (d.items || []).filter(function (it) { return (d.owned || []).indexOf(it.id) !== -1; });
+        var bySlot = {};
+        owned.forEach(function (it) { (bySlot[it.slot] = bySlot[it.slot] || []).push(it); });
+        var SLOTN = { hat: TR('slotHat', 'Шляпы'), back: TR('slotBack', 'Спина'), trail: TR('slotTrail', 'След'), pet: TR('slotPet', 'Питомцы'), death: TR('slotDeath', 'Смерть'), glow: TR('slotGlow', 'Свечение'), nick: TR('slotNick', 'Ник') };
+        var html = '';
+        Object.keys(SLOTN).forEach(function (s) {
+          var items = bySlot[s];
+          if (!items || !items.length) return;
+          html += '<div style="font-weight:700;margin:9px 0 4px">' + esc(SLOTN[s]) + '</div>' + items.map(function (it) {
+            var worn = d.equipped && d.equipped[s] === it.id;
+            return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #eef0f3">'
+              + '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(String(it.id).replace(/^(hat_|cape_|trail_|pet_|death_|glow_|nick_)/, '').replace(/_/g, ' ')) + '</span>'
+              + (worn ? '<button data-cw="-" data-cs="' + s + '" style="padding:4px 9px;border-radius:8px;border:1px solid #111827;background:#111827;color:#fff;cursor:pointer">' + esc(TR('slotOff', 'Снять')) + '</button>'
+                     : '<button data-cw="' + esc(it.id) + '" data-cs="' + s + '" style="padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#f9fafb;cursor:pointer">' + esc(TR('slotWear', 'Надеть')) + '</button>')
+              + '</div>';
+          }).join('');
+        });
+        list.innerHTML = html || esc(TR('cosmEmpty', 'Пока ничего нет — загляни в магазин косметики.'));
+      }).catch(function () {
+        var list = $('gCosmList'); if (list) list.textContent = TR('cosmErr', 'Магазин недоступен.');
+      });
+    }
+    cosmFill();
+  }
+
+  /* ---------- без таймера (#1558 «no-timer option») ----------
+     Настройка bfNoTimer прячет оставшееся время раунда — для тех, кто
+     играет спокойнее без тикающих часов. Читается раз в секунду. */
+  setInterval(function () {
+    var tb = $('gTimeBox');
+    if (!tb) return;
+    var off = false;
+    try { off = localStorage.getItem('bfNoTimer') === '1'; } catch (e) {}
+    if (off && MODE === 'hideAndSeek') tb.style.display = 'none';
+    else if (off && MODE === 'race' && !raceSync) tb.style.display = 'none';
+    else tb.style.display = '';
+  }, 1000);
+
   // мост для автотестов — тем же приёмом, что window.GAME в game.html
   // (см. hideBridge() там): реплики рисуются на canvas, без него снаружи
   // нечем проверить, что заглушённый действительно не долетает до экрана
@@ -1857,6 +1983,7 @@
   // ---------- загрузка карт ----------
   function showMap(m) {
     currentMap = m;
+    loadScreen(false);                       // карта готова — экран загрузки больше не нужен
     if (!m) {
       $('gMapName').textContent = TR('noMapsYet', 'Карт пока нет');
       $('gMapAuthor').textContent = TR('publishHint', 'Опубликуй карту в Map Editor');
@@ -2193,6 +2320,9 @@
     if (hsVariant === 'medic') return hsMedic === (socket && socket.id) ? TR('hintMedicMe', 'Ты медик! Коснись пойманного — он вернётся в игру. Только один раз за раунд.')
       : TR('hintMedic', 'Медик: {n} может один раз вернуть пойманного в игру.').replace('{n}', esc(nameOfId(hsMedic) || '?'));
     if (hsVariant === 'ninja') return TR('hintNinja', 'Ниндзя: других игроков видно только рядом с тобой. Двигайся тихо!');
+    if (hsVariant === 'tag') return TR('hintTag', 'Пятнашки: кого коснулись — тот ловит. Побеждает тот, кто был с меткой меньше всех!');
+    if (hsVariant === 'lbs') return TR('hintLbs', 'Last Bro Standing: поймал — выбыл. Останься последним невыловленным!');
+    if (hsVariant === 'br') return TR('hintBr', 'Battle Royale: фиолетовый круг сжимается. Кто за кругом — выбыл. Останься последним!');
     if (hsVariant === 'cops') return me.role === 'seeker' ? TR('hintCop', 'Лови грабителей — пойманные замирают на месте.')
       : TR('hintRobber', 'Прячься от копов и касанием освобождай пойманных.');
     return hsSecret === 'murderer' ? TR('hintMurderer', 'Касанием выбивай игроков. Берегись шерифа — его касание тебя поймает!')
@@ -2404,7 +2534,7 @@
   /* Рулетка режима крутит только то, что бывает в этой комнате: в прятках — Classic, Zombie
      Apocalypse и Cops & Robbers, в Team Battle — Capture the Flag и Domination, в Murder
      Mystery — он сам (пока игроков мало — «Ждём игроков», wait: без искателя и поимок, см. hsFixedWait в server.js). */
-  var VARIANTS = { hs: ['classic', 'zombie', 'cops', 'hottrap', 'ninja', 'medic'], murder: ['wait', 'murder'], team: ['wait', 'ctf', 'dom', 'soccer'],
+  var VARIANTS = { hs: ['classic', 'zombie', 'cops', 'hottrap', 'ninja', 'medic', 'tag', 'lbs', 'br'], murder: ['wait', 'murder'], team: ['wait', 'ctf', 'dom', 'soccer'],
                    war: ['wait', 'ffa', 'tdm', 'hunger', 'cp', 'bro', 'pirate'],
                    party: ['wait', 'quiz', 'guess', 'build', 'ffa', 'murder', 'zombie', 'cops'],
                    adventure: ['quest', 'defense'] };
@@ -2416,6 +2546,7 @@
       : v === 'war' ? TR('modeWar', 'War') : v === 'ffa' ? TR('modeFfa', 'Free for All') : v === 'tdm' ? TR('modeTdm', 'Team War')
       : v === 'hunger' ? TR('modeHunger', 'Hunger Games') : v === 'cp' ? TR('modeCp', 'Control Points') : v === 'bro' ? TR('modeBro', 'Bro RED')
       : v === 'pirate' ? TR('modePirate', 'Pirate War') : v === 'hottrap' ? TR('modeHotTrap', 'Hot Trap') : v === 'ninja' ? TR('modeNinja', 'Ниндзя') : v === 'medic' ? TR('modeMedic', 'Медик') : v === 'soccer' ? TR('modeSoccer', 'Футбол')
+      : v === 'tag' ? TR('modeTag', 'Пятнашки') : v === 'lbs' ? TR('modeLbs', 'Last Bro Standing') : v === 'br' ? TR('modeBr', 'Battle Royale')
       : v === 'party' ? TR('modeParty', 'Вечеринка') : v === 'quiz' ? TR('modeQuiz', 'Викторина')
       : v === 'guess' ? TR('modeGuess', 'Угадай слово') : v === 'build' ? TR('modeBuild', 'Строительная битва')
       : v === 'adventure' ? TR('modeAdventure', 'Приключение') : v === 'quest' ? TR('modeQuest', 'Башня')
@@ -2650,8 +2781,9 @@
     /* Карты режима на сервере может не быть вовсе (владелец ни одной не
        добавил в игру). Показываем то же «нет карты», что показывал
        nextMap() раньше, а не оставляем вечное «Loading map…». */
-    if (!m || !m.mapName) { if (!currentMap) showMap(null); if (cb) cb(); return; }
-    if (currentMap && currentMap.mapName === m.mapName && currentMap.author === m.author) { if (cb) cb(); return; }
+    if (!m || !m.mapName) { loadScreen(false); if (!currentMap) showMap(null); if (cb) cb(); return; }
+    if (currentMap && currentMap.mapName === m.mapName && currentMap.author === m.author) { loadScreen(false); if (cb) cb(); return; }
+    loadScreen(true, m);                     // экран загрузки (#940): название и автор карты
     fetch('/getMapData?author=' + encodeURIComponent(m.author || '')
         + '&mapName=' + encodeURIComponent(m.mapName))
       .then(function (r) { return r.json(); })
@@ -2661,7 +2793,7 @@
                     + TR('byWord', ' от ') + esc(m.author), 's');
         if (cb) cb();
       })
-      .catch(function () { if (cb) cb(); });
+      .catch(function () { loadScreen(false); if (cb) cb(); });
   }
 
   function loadStoryMap() {
@@ -3277,6 +3409,45 @@
       if (MODE !== 'hideAndSeek' || !d || !d.id) return;
       applyOut(d.id, d.name, d);
     });
+    /* Пятнашки (#1283): метка ловящего перешла к другому — роли обновляем
+       на месте (сервер шлёт только hsTagged, без полного hsPhase):
+       ловит теперь один d.id, все остальные прячутся. */
+    socket.on('hsTagged', function (d) {
+      if (MODE !== 'hideAndSeek' || !d || !d.name) return;
+      hsSeekerIds = {};
+      if (d.id) hsSeekerIds[d.id] = true;
+      if (d.id === (socket && socket.id)) {
+        setRole('seeker');
+        if (window.BFSound) BFSound.death();
+        bigBanner(TR('bigYouIt', 'ТЕПЕРЬ ТЫ ЛОВИШЬ!'), '#2563eb');
+      } else if (me.role === 'seeker') {
+        setRole('hider');
+      }
+      if (hsWinnerId) hsWinnerId = d.id;
+      log(TR('tagNow', '{n} — теперь ловит!').replace('{n}', '<b>' + esc(d.name) + '</b>'));
+    });
+    /* Last Bro Standing / Battle Royale (#81/#84): остался один — объявление. */
+    socket.on('hsLastOne', function (d) {
+      if (MODE !== 'hideAndSeek' || !d || !d.name) return;
+      log(TR('lastOneNow', 'Последний Бро: {n}!').replace('{n}', '<b>' + esc(d.name) + '</b>'));
+      if (d.name === me.name) bigBanner(TR('bigLastOne', 'ТЫ ПОСЛЕДНИЙ БРО!'), '#7c3aed');
+    });
+    /* Пятнашки: раунд кончился — победил самый незаметный. */
+    socket.on('tagWinner', function (d) {
+      if (MODE !== 'hideAndSeek' || !d || !d.name) return;
+      log(TR('tagWin', 'Меньше всех с меткой: {n} — победа!').replace('{n}', '<b>' + esc(d.name) + '</b>'));
+    });
+    /* Battle Royale (#84): сервер раз в секунду шлёт текущий круг зоны.
+       Рисует его движок (см. drawBrZone в game.html), состояние живёт в BRIDGE. */
+    socket.on('brZone', function (d) {
+      if (MODE !== 'hideAndSeek' || !d) return;
+      GAME.brZone = d;
+    });
+    /* AFK-кикер (#1161): сервер вывел из раунда за простой — баннер и выход в меню. */
+    socket.on('afkKick', function (d) {
+      log(TR('afkKicked', 'Ты простаивал {m} мин в раунде — выбыл. Шевелись!').replace('{m}', String(Math.round(((d && d.ms) || 240000) / 60000))));
+      bigBanner(TR('afkBig', 'AFK — ТЫ ВЫБЫЛ'), '#dc2626');
+    });
 
     /* ---------- прятки: серверные события ---------- */
 
@@ -3574,6 +3745,8 @@
         if (d.variant) hsVariant = d.variant;
         trapQuota = d.trap || 0;
         hsMedic = d.medic || null; hsMedicUsed = false;
+        // Battle Royale (#84): состояние сжимающейся зоны приходит с фазой раунда
+        GAME.brZone = d.br || null;
         warSet(isWarV(hsVariant) ? d.war : null);
         advSet(advV(hsVariant) ? d.adv : null);
         if (war && war.bro) broId = war.bro;
@@ -3643,6 +3816,7 @@
            опять получал бы ярлык обычного искателя вместо зомби. */
         hsApocRound = !!d.apoc;
         if (d.variant) hsVariant = d.variant;
+        GAME.brZone = null;                 // лобби — зона Battle Royale исчезает
         resetTeams();
         setRole('hider');
         $('gRoleBox').style.display = 'none';

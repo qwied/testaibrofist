@@ -358,6 +358,38 @@
         + '<div class="bf-opt' + (!gon ? ' on' : '') + '" data-v="0">' + T2('ghostOff', 'Без призрака') + '</div>';
       Array.prototype.forEach.call(gr.querySelectorAll('.bf-opt'), function (el) { el.onclick = function () { ls('bfGhost', el.getAttribute('data-v')); drawGamePrefs(); }; });
     }
+    // мини-карта (#85): план уровня и точки игроков в углу экрана
+    var mm = box.querySelector('#bfMinimapRow');
+    if (mm) {
+      var mon = ls('bfMinimap') !== '0';
+      mm.innerHTML = '<div class="bf-opt' + (mon ? ' on' : '') + '" data-v="1">' + T2('minimapOn', 'Мини-карта в углу') + '</div>'
+        + '<div class="bf-opt' + (!mon ? ' on' : '') + '" data-v="0">' + T2('minimapOff', 'Без мини-карты') + '</div>';
+      Array.prototype.forEach.call(mm.querySelectorAll('.bf-opt'), function (el) { el.onclick = function () { ls('bfMinimap', el.getAttribute('data-v')); drawGamePrefs(); }; });
+    }
+    // без таймера (#1558): спрятать оставшееся время раунда
+    var nt = box.querySelector('#bfNoTimerRow');
+    if (nt) {
+      var non = ls('bfNoTimer') === '1';
+      nt.innerHTML = '<div class="bf-opt' + (!non ? ' on' : '') + '" data-v="0">' + T2('timerShow', 'Показывать таймер') + '</div>'
+        + '<div class="bf-opt' + (non ? ' on' : '') + '" data-v="1">' + T2('timerHide', 'Без таймера') + '</div>';
+      Array.prototype.forEach.call(nt.querySelectorAll('.bf-opt'), function (el) { el.onclick = function () { ls('bfNoTimer', el.getAttribute('data-v')); drawGamePrefs(); }; });
+    }
+    // сезонная тема (#1529/#1712): зимний акцент и снег в декабре, тыквенный — в конце октября
+    var sn = box.querySelector('#bfSeasonRow');
+    if (sn) {
+      var son = ls('bfSeason') !== '0';
+      sn.innerHTML = '<div class="bf-opt' + (son ? ' on' : '') + '" data-v="1">' + T2('seasonOn', 'Сезонная тема') + '</div>'
+        + '<div class="bf-opt' + (!son ? ' on' : '') + '" data-v="0">' + T2('seasonOff', 'Без сезона') + '</div>';
+      Array.prototype.forEach.call(sn.querySelectorAll('.bf-opt'), function (el) {
+        el.onclick = function () {
+          ls('bfSeason', el.getAttribute('data-v'));
+          drawGamePrefs();
+          // перекрасить сразу: с текущим режимом и (если были) цветами игрока
+          if (window.BFTheme && window.BFTheme.apply && window.BFTheme.state)
+            window.BFTheme.apply(window.BFTheme.state.mode, window.BFTheme.state.colors);
+        };
+      });
+    }
     toggleRow('#bfPadSideRow', 'bfPadSwap', T2('padRight', 'Прыжок справа'), T2('padLeft', 'Прыжок слева'));
     var pz = box.querySelector('#bfPadSizeRow');
     if (pz) {
@@ -456,6 +488,9 @@
        + '<div class="bf-row" id="bfFxRow"></div>'
        + '<div class="bf-row" id="bfCbRow"></div>'
        + '<div class="bf-row" id="bfGhostRow"></div>'
+       + '<div class="bf-row" id="bfMinimapRow"></div>'
+       + '<div class="bf-row" id="bfNoTimerRow"></div>'
+       + '<div class="bf-row" id="bfSeasonRow"></div>'
        + '<div class="bf-h">' + T('tickHint', 'Точный тик удваивает частоту физики (120 вместо 60 шагов в секунду) — движения чуть точнее, нагрузка чуть выше.') + '</div>'
        + '<div class="bf-row" id="bfTickRow"></div>'
        + '<div class="bf-h">' + T('padHint', 'Кнопки на телефоне: где прыжок и какого размера кнопки.') + '</div>'

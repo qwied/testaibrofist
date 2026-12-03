@@ -383,6 +383,69 @@
      этом цвете читались подписи, а fitOn() подгоняет его под фон. */
   var BASE = ['#f4511e'];          // акцент по умолчанию, если цвета не выбраны
 
+  /* Сезонные темы (идеи #1529 «new year theme», #1712 «halloween event»):
+     в декабре — зимний ледяной акцент и падающий снег на главных страницах,
+     в конце октября — тыквенно-оранжевый «Halloween» акцент. Сезон видно
+     только пока у игрока СВОЯ тема не выбрана: свой выбор всегда сильнее. */
+  function season() {
+    var d = new Date(), m = d.getMonth(), day = d.getDate();
+    if (m === 11) return 'winter';                       // весь декабрь — Новый год
+    if (m === 9 && day >= 24) return 'halloween';        // конец октября — Хэллоуин
+    return '';
+  }
+  var SEASON_BASE = { winter: '#2f7dd1', halloween: '#c2410c' };
+  var seasonOn = null;
+  function seasonActive() {
+    if (seasonOn === null) { try { seasonOn = localStorage.getItem('bfSeason') !== '0'; } catch (e) { seasonOn = true; } }
+    return seasonOn ? season() : '';
+  }
+  function seasonBase() {
+    var s = seasonActive();
+    return s && SEASON_BASE[s] ? [SEASON_BASE[s]] : BASE;
+  }
+  /* Снег (декабрь): лёгкие снежинки поверх страницы, без canvas и без
+     нагрузки — немного div, качающихся CSS-анимацией. Кнопка «сезон»
+     в меню темы ставит bfSeason=0 — снег и сезонный акцент убираются. */
+  var snowEl = null;
+  function snow(on) {
+    var s = seasonActive();
+    if (!on || !s || s !== 'winter' || skipPage()) { if (snowEl) { snowEl.remove(); snowEl = null; } return; }
+    if (snowEl) return;
+    snowEl = document.createElement('div');
+    snowEl.id = 'bfSnow';
+    snowEl.setAttribute('aria-hidden', 'true');
+    snowEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483000;overflow:hidden';
+    var flake = '';
+    for (var i = 0; i < 26; i++) {
+      var size = 3 + Math.round(Math.random() * 4), left = Math.round(Math.random() * 100);
+      var dur = 9 + Math.round(Math.random() * 12), delay = -Math.round(Math.random() * 20);
+      var drift = Math.round((Math.random() * 2 - 1) * 40);
+      flake += '<i style="position:absolute;top:-12px;left:' + left + '%;width:' + size + 'px;height:' + size + 'px;border-radius:50%;'
+        + 'background:rgba(224,238,255,.85);opacity:' + (0.5 + Math.random() * 0.4).toFixed(2) + ';'
+        + 'animation:bfSnowFall ' + dur + 's linear ' + delay + 's infinite, bfSnowSway ' + (4 + Math.round(Math.random() * 4)) + 's ease-in-out ' + delay + 's infinite alternate;'
+        + '--bf-drift:' + drift + 'px"></i>';
+    }
+    snowEl.innerHTML = flake;
+    document.body.appendChild(snowEl);
+  }
+  /* Стиль и подписка на события — в try/catch: theme.js исполняется и в
+     тестовой песочнице без DOM (см. test-ideas2.js), там эти вызовы невозможны. */
+  try {
+    if (!document.getElementById('bfSnowStyle')) {
+      var snowSt = document.createElement('style');
+      snowSt.id = 'bfSnowStyle';
+      snowSt.textContent = '@keyframes bfSnowFall{to{transform:translateY(110vh)}}'
+        + '@keyframes bfSnowSway{from{margin-left:0}to{margin-left:var(--bf-drift,20px)}}';
+      document.head.appendChild(snowSt);
+    }
+  } catch (e) {}
+  try {
+    window.addEventListener('bf-theme', function (e) {
+      // снег только на дефолтной/сезонной теме — свою тему игрок украшает сам
+      snow(!(e && e.detail && e.detail.colors && e.detail.colors.length));
+    });
+  } catch (e) {}
+
   /* Редактор карт и игровой экран тема не трогает: карта — это
      содержимое игры, и выглядеть она должна у всех одинаково,
      иначе объекты и фон менялись бы от настроек игрока. */
@@ -403,8 +466,9 @@
       return;
     }
     var p = null;
-    if (mode === 'dark') p = palette(BASE);
+    if (mode === 'dark') p = palette(seasonBase());
     else if (colors && colors.length) p = palette(colors);
+    else if (seasonBase() !== BASE) p = palette(seasonBase());   // сезонный акцент в светлой теме
 
     if (!styleEl) {
       styleEl = document.createElement('style');

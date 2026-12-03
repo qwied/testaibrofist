@@ -60,6 +60,7 @@ const TOOL_MODES = {
   hill:null, ring:null, arc:null,   // крупная природа: холм, травяное кольцо, травяная арка
   crusher:null, bridge:null,        // пресс (падает и давит) и верёвочный мост (провисает) — во всех режимах
   note:null,                        // нота-блок (идеи «Note blocks»): звучит при касании — во всех режимах
+  potion:null, gportal:null,        // зелье размера (#1027) и портал гравитации (#1947) — во всех режимах
   // устаревшие типы — принимаем, но в палитре их больше нет
   poison:null, spike:null, bounce:null, platform:null, rotator:null,
   door:null, seeker:null, liquid:null, box:null, superGate:null
@@ -818,6 +819,17 @@ function register(app, getUser, acc, cleanText) {
     save();
     res.json({ status: 'success', rating: t.rating, likes: t.likes, dislikes: t.dislikes,
                myVote: m.votes[low(u.name)] || 0 });
+  });
+
+  // ---------- кто лайкнул карту (#1311) ----------
+  app.get('/map/likes', (req, res) => {
+    const m = maps.find(x => low(x.author) === low(req.query.author) &&
+                             low(x.mapName) === low(req.query.mapName));
+    if (!m) return res.json({ status: 'error', message: 'Map not found' });
+    const votes = m.votes || {};
+    const likedBy = Object.keys(votes).filter(k => votes[k] > 0).slice(0, 100);
+    const dislikedBy = Object.keys(votes).filter(k => votes[k] < 0).slice(0, 100);
+    res.json({ status: 'success', likedBy, dislikedBy, likes: likedBy.length, dislikes: dislikedBy.length });
   });
 
   // ---------- комментарии под картой ----------
