@@ -264,6 +264,9 @@ const BUILTIN = [
   { file: 'crystaldefense.json', mapName: 'Crystal Defense', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
   // общая арена отдельных режимов: без неё в пустой копии сайта Murder Mystery, Team Battle и «Вечеринка» стоят «No maps yet»
   { file: 'broarena.json', mapName: 'Bro Arena', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: ['murder', 'team', 'party'] },
+  // «Towerfall» (идея из сообщений: коллаб-карта пряток по мотивах карты Towerfall из Minecraft Murder Mystery, в 2d):
+  // пять башен с мостами и ящиками-укрытиями, в центре — бассейн с водой (в ней можно плыть, см. воду в step())
+  { file: 'towerfall.json', mapName: 'Towerfall', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
   // Training (страница /training с фото): 12 прогрессивных карт гонки — C → C+ → B → B+, по три в уровне
   { file: 'training-c1.json', mapName: 'Training (C)', author: 'qwied', mapType: 'race', ver: 1, play: true },
   { file: 'training-c2.json', mapName: 'Training (C) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },

@@ -2,6 +2,10 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Towerfall map and locked objects",
+   "text": "A new hide and seek map joins the pool: Towerfall, a 2D take on the Minecraft Murder Mystery classic - five towers with bridges and wooden crates to hide behind, and a swimming pool in the middle. In the editor every object now has a Lock in place checkbox: locked shapes show a small red padlock, cannot be dragged, nudged with arrows or deleted by accident, and batch delete skips them until you untick."
+  },
+  {
    "title": "Water you can swim in",
    "text": "Water is back as a real object: place it anywhere in the editor and it renders as translucent blue with a running wave. Inside water you float - gravity is soft, movement is smooth and holding jump swims upward. While your head is under the surface an air bar drains above your head (it turns red when low); run out and you drown, pop up and it refills. Legacy maps with the old liquid object load it as working water, in both the game and the editor test-play."
   },
