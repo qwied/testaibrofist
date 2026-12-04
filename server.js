@@ -2199,6 +2199,10 @@ io.on('connection', (socket) => {
       room: room,
       position: { x: Math.random() * 800, y: Math.random() * 600 },
       joinedAt: Date.now(),
+      /* Часы в игре (см. accounts.js addPlayed): у вошедшего в аккаунт —
+         его ник и метка, от которой копим проведённое в сети время. */
+      acct: account || null,
+      playT: Date.now(),
       chatColor: account ? accountsRef.chatColorOf(account) : '',   // купленный цвет реплик, см. accounts.js
       nickColor: account ? accountsRef.nickColorOf(account) : '',   // купленный цвет ника под фигурой
       clanTag: clan ? clan.tag : '',       // тег и цвет клана рядом с ником, см. clans.js
@@ -3134,6 +3138,19 @@ io.on('connection', (socket) => {
     // рекорды карты: 10 лучших времён — попал в них, скажем игроку место
     const recPlace = require('./maps.js').addRecord(author, mapName, account, elapsedMs);
     if (recPlace) socket.emit('mapRecord', { place: recPlace, ms: elapsedMs });
+    /* Таблица рекордов финишеру (идея GreenMatter): топ-10 карты и его
+       личный рекорд — клиент добавит их в панель анализа спидрана.
+       Гостям тоже отправляем: у них рекорд по имени гостя не хранится,
+       но топ карты увидеть можно. */
+    try {
+      const M = require('./maps.js'), mm = M.find(author, mapName);
+      if (mm && Array.isArray(mm.records)) {
+        const top10 = mm.records.map(r => ({ name: r.name, ms: r.ms }));
+        const mine = account ? mm.records.find(r => accountsRef.key(r.name) === accountsRef.key(account)) : null;
+        socket.emit('raceRecords', { key: rs.key, top: top10,
+                                     best: mine ? { ms: mine.ms, at: mine.at || 0 } : null });
+      }
+    } catch (e) { /* рекорды — украшение: не дали упасть финишу */ }
     // карта дня: первый финиш за сутки — бонус и серия дней подряд
     try {
       const M = require('./maps.js'), dm = M.dailyMap();
@@ -3183,6 +3200,11 @@ io.on('connection', (socket) => {
         if (gameState.activeAccounts.get(acctKey) === socket.id) {
           gameState.activeAccounts.delete(acctKey);
         }
+        /* Часы в игре: остаток сессии начисляем при отключении (каждые
+           10 минут их уже списывает свип ниже), кап от сбойных часов —
+           не больше 12 часов за раз. */
+        const playedLeft = Date.now() - (player.playT || Date.now());
+        if (playedLeft > 0 && playedLeft < 12 * 60 * 60 * 1000) accountsRef.addPlayed(account, playedLeft);
       }
 
       const roomPlayers = gameState.rooms.get(room);
@@ -3240,6 +3262,19 @@ text-decoration:none;font-size:16px;cursor:pointer}</style></head><body>
 const SNAP_MS = 33;
 const KEY_EVERY = 30;            // раз в секунду — опорный кадр
 let snapTick = 0;
+/* Часы в игре (см. accounts.js addPlayed): раз в 10 минут списываем всем
+   вошедшим в аккаунт время, проведённое в сети с прошлой отметки, — чтобы
+   долгая сессия не потерялась, если сервер перезапустится до disconnect. */
+setInterval(() => {
+  const now = Date.now();
+  gameState.players.forEach((p) => {
+    if (!p.acct) return;
+    const ms = now - (p.playT || now);
+    if (ms < 60000) return;      // меньше минуты не считаем
+    accountsRef.addPlayed(p.acct, ms);
+    p.playT = now;
+  });
+}, 10 * 60 * 1000).unref();
 setInterval(() => {
   /* Обычный кадр несёт только изменившихся и уходит volatile — его
      не жалко потерять. Но если потерялся последний кадр перед тем, как

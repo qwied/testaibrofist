@@ -799,6 +799,22 @@ function register(app, getUser, acc, cleanText) {
     const m = find(req.query.author, req.query.mapName);
     res.json({ records: m && Array.isArray(m.records) ? m.records.map(r => ({ name: r.name, ms: r.ms })) : [], plays: m ? m.plays || 0 : 0 });
   });
+  /* Рекорды одного игрока на все его карты (идея GreenMatter: «в профиле
+     видеть статистику времени прохождения для каждой карты»): сканируем
+     топ-10 каждой карты на упоминание ника — список в памяти, так что это
+     дёшево. Отдаём по возрастанию времени (лучшие — сверху). */
+  app.get('/getPlayerRecords', (req, res) => {
+    const who = low(req.query.name);
+    if (!who) return res.json({ list: [] });
+    const list = [];
+    for (const m of allMaps()) {
+      if (!Array.isArray(m.records)) continue;
+      const r = m.records.find(x => low(x.name) === who);
+      if (r) list.push({ author: m.author, mapName: m.mapName, ms: r.ms, at: r.at || 0, place: m.records.indexOf(r) + 1 });
+    }
+    list.sort((a, b) => a.ms - b.ms);
+    res.json({ list: list.slice(0, 50) });
+  });
   app.get('/getDailyMap', (req, res) => {
     const m = dailyMap();
     const u = getUser(req);
@@ -1052,11 +1068,11 @@ function register(app, getUser, acc, cleanText) {
     res.json({ status: 'success', excluded: !!m.excluded });
   });
 
-  // ---------- Турнирные карты (вкладка «Tournament maps» с ✓/✗ с фото) ----------
+  // ---------- Турнирные карты (вкладка «Tournament maps» с галочкой и крестиком, с фото) ----------
   /* Игрок номинирует СВОЮ карту: она попадает в очередь на рассмотрение
      (tournament: 'pending'). Владелец в Maps Browser на вкладке Tournament
-     видит очередь и решает: ✓ — одобрить (карта получает трофей и видна
-     всем во вкладке Tournament), ✗ — отклонить (метка снимается). */
+     видит очередь и решает: галочка — одобрить (карта получает трофей и видна
+     всем во вкладке Tournament), крестик — отклонить (метка снимается). */
   app.post('/maps/tournament/nominate', (req, res) => {
     const u = getUser(req);
     if (!u) return res.json({ status: 'error', message: 'Sign in first' });

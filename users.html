@@ -197,7 +197,7 @@
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=240">
-<script src="i18n.js?v=248"></script>
+<script src="i18n.js?v=249"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
@@ -233,10 +233,14 @@
       var box = $('upExtra');
       if (!box || !x) return;
       var canVote = me && !me.guest && !isMe;
+      /* Кнопки репутации — линейные SVG-иконки (без эмодзи: иконки выглядят
+         одинаково на всех устройствах и не выпадают из строгого стиля). */
+      var REP_UP = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
+      var REP_DN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>';
       box.innerHTML = (x.status ? '<div class="upStatus">' + esc(x.status) + '</div>' : '')
         + (x.link ? '<a class="upLink" href="' + esc(x.link) + '" target="_blank" rel="noopener nofollow ugc">' + esc(x.link.replace(/^https?:\/\//, '').slice(0, 40)) + '</a>' : '')
         + '<div class="upRep"><span>' + esc(T('repLbl', 'Репутация')) + ': <b>' + (x.rep > 0 ? '+' : '') + x.rep + '</b></span>'
-        + (canVote ? '<button data-rep="1" class="' + (x.myVote > 0 ? 'on' : '') + '">\uD83D\uDC4D</button><button data-rep="-1" class="' + (x.myVote < 0 ? 'on' : '') + '">\uD83D\uDC4E</button>' : '')
+        + (canVote ? '<button data-rep="1" class="' + (x.myVote > 0 ? 'on' : '') + '" title="+1" aria-label="+1">' + REP_UP + '</button><button data-rep="-1" class="' + (x.myVote < 0 ? 'on' : '') + '" title="-1" aria-label="-1">' + REP_DN + '</button>' : '')
         + (isMe ? '<button id="upEditStatus">' + esc(T('statusEdit', 'Статус и ссылка')) + '</button>' : '') + '</div>';
       Array.prototype.forEach.call(box.querySelectorAll('[data-rep]'), function (b) {
         b.onclick = function () { var v = +b.dataset.rep; post('/rep', { name: who, v: x.myVote === v ? 0 : v }).then(drawExtra); };
@@ -294,6 +298,15 @@
     return isNaN(d.getTime()) ? '' : d.toLocaleDateString(ru ? 'ru-RU' : 'en-US',
       { day: 'numeric', month: 'long', year: 'numeric' });
   }
+  /* Часы в игре (идея ashh #15): «Bro played 1488 hours» — на профиле
+     видно проведённое в сети время аккаунта. Часы отдельно, минуты —
+     только когда их меньше 10, чтобы строка не дышала каждую секунду. */
+  function playedTxt(ms) {
+    var m = Math.floor((Number(ms) || 0) / 60000);
+    var h = Math.floor(m / 60), mm = m % 60;
+    if (h <= 0) return mm + ' ' + T('playedMin', 'min');
+    return h + ' ' + T('playedH', 'h') + (mm < 10 ? ' ' + mm + ' ' + T('playedMin', 'min') : '');
+  }
 
   /* ---------- шапка профиля ---------- */
   /* Ранги навыка по режимам (см. ranks.js). Пока сыграно мало для формулы
@@ -344,6 +357,7 @@
       + '<div class="upInfo">'
       +   '<div class="upName">' + esc(who) + '</div>'
       +   '<div class="upMeta">' + T('joinDate', 'Дата регистрации') + ': ' + when(d.joined) + '</div>'
+      +   (s.played > 0 ? '<div class="upMeta">' + T('playedLbl', 'В игре') + ': ' + playedTxt(s.played) + '</div>' : '')
       +   '<div class="upClan" id="upClan"></div>'
       +   '<div class="upStats" id="upStats" data-coins-day="' + (s.coinsDay || 0) + '" data-coins-week="' + (s.coinsWeek || 0) + '" data-coins-all="' + (s.coins || 0) + '"'
       +     ' data-score-day="' + (s.scoreDay || 0) + '" data-score-week="' + (s.scoreWeek || 0) + '" data-score-all="' + (s.score || 0) + '">'
@@ -379,6 +393,7 @@
       +   (isMe ? '<div class="bfTab" data-tab="requests">' + T('requestsTxt', 'Заявки') + '</div>'
                 + '<div class="bfTab" data-tab="pending">' + T('pendingTxt', 'Отправленные') + '</div>' : '')
       +   '<div class="bfTab" data-tab="maps">' + T('mapsTxt', 'Карты') + '</div>'
+      +   '<div class="bfTab" data-tab="records">' + T('recTab', 'Рекорды') + '</div>'
       +   '<div class="bfTab" data-tab="comments">' + T('commentsTxt', 'Комментарии') + '</div>'
       + '</div>'
       + '<div id="upTabBody"></div>';
@@ -526,7 +541,34 @@
     });
     if (t === 'maps') drawMaps();
     else if (t === 'comments') drawComments();
+    else if (t === 'records') drawRecords();
     else drawFriends(t);
+  }
+
+  /* ---------- рекорды профиля (идея GreenMatter) ----------
+     Каждая карта, где игрок стоит в топ-10 лучших времён: карта, время,
+     место. Клик по строке открывает карту в Maps Browser. */
+  function drawRecords() {
+    var box = $('upTabBody');
+    box.innerHTML = '<div class="bfHint">' + T('loading', 'Загрузка…') + '</div>';
+    get('/getPlayerRecords?name=' + encodeURIComponent(who)).then(function (d) {
+      var list = (d && d.list) || [];
+      if (!list.length) {
+        box.innerHTML = '<div class="bfHint">' + T('recEmpty', 'Пока нет рекордов: финишируй на картах Race — лучшие 10 времён попадают в таблицу карты.') + '</div>';
+        return;
+      }
+      var medals = ['#d4a017', '#9aa5b1', '#b07d3a'];   // золото, серебро, бронза — строгие тона, без эмодзи
+      box.innerHTML = list.map(function (r) {
+        var pl = r.place <= 3 ? '<b style="color:' + medals[r.place - 1] + '">#' + r.place + '</b>' : '<span style="color:var(--muted)">#' + r.place + '</span>';
+        return '<div class="upRow"><div class="who">'
+          + '<a href="mapsBrowser?author=' + encodeURIComponent(r.author) + '&mapName=' + encodeURIComponent(r.mapName) + '">' + esc(r.mapName) + '</a>'
+          + '<span>' + esc(r.author) + (r.at ? ' · ' + when(r.at) : '') + '</span></div>'
+          + '<div style="margin-left:auto;display:flex;gap:10px;align-items:baseline">' + pl
+          + '<b>' + (r.ms / 1000).toFixed(2) + ' s</b></div></div>';
+      }).join('');
+    }).catch(function () {
+      box.innerHTML = '<div class="bfHint">' + T('serverDown', 'Сервер недоступен') + '</div>';
+    });
   }
 
   /* ---------- комментарии в профиле (#459) ---------- */

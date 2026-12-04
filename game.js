@@ -3002,6 +3002,7 @@
      песочнице, и на сервере: всё считается из времени забега и локальной
      записи призрака. */
   var srPanel = null, srPanelT = null;
+  var lastRaceRecords = null;   // топ-10 и личный рекорд карты (см. raceRecords ниже)
   function speedrunPanel() {
     if (!currentMap) return;
     var t = GAME.timeMs || 0;
@@ -3017,6 +3018,15 @@
          ты бежал рядом. Нет рекорда — альтернатива совпадает с этим забегом. */
       [TR('srAlt', 'Alternative way'), fmt(pb || t) + (pb != null ? ' (' + TR('srGhostTag', 'ghost') + ')' : ''), '#6b7280']
     ];
+    /* Рекорды карты с сервера (идея GreenMatter): кто держит карту и твой
+       личный лучший результат. Оффлайн их просто нет — сервер не отвечает. */
+    var recKey = currentMap.author + '|' + currentMap.mapName;
+    if (lastRaceRecords && lastRaceRecords.key === recKey) {
+      var rTop = lastRaceRecords.top || [];
+      if (rTop.length) rows.push([TR('srMapRec', 'Map record'), fmt(rTop[0].ms) + ' \u2014 ' + (rTop[0].name || ''), '#ca8a04']);
+      if (lastRaceRecords.best && lastRaceRecords.best.ms > 0)
+        rows.push([TR('srYourBest', 'Your best'), fmt(lastRaceRecords.best.ms), '#111827']);
+    }
     /* Приёмы забега: клиент запоминает моменты G1/EJ (см. физику прыжка в game.html),
        здесь из них собирается строка «Techniques: G1 corner jump, E1 edge jump». */
     var techs = [];
@@ -3629,6 +3639,15 @@
       if (!d || !d.place) return;
       log(TR('mapRecordMsg', 'Рекорд! Ты {p}-й в таблице лучших времён этой карты ({t} с).').replace('{p}', d.place).replace('{t}', (d.ms / 1000).toFixed(2)));
       if (d.place === 1) bigBanner(TR('mapRecordBig', 'Рекорд карты!'), '#ca8a04');
+    });
+    /* Топ-10 времён карты и личный рекорд (идея GreenMatter «статистика
+       кто за сколько прошёл карту»): приходит от сервера сразу после
+       финиша, добавляется строками в панель анализа спидрана. */
+    socket.on('raceRecords', function (d) {
+      if (!d || !d.key) return;
+      lastRaceRecords = d;
+      // панель ещё видна — перерисуем её с новыми строками рекордов
+      if (srPanel && srPanel.style.display === 'block') speedrunPanel();
     });
     // дуэль 1 на 1 (комната duel-N): счёт серии и ожидание соперника
     socket.on('duelScore', function (d) {

@@ -259,6 +259,20 @@ function saveCoinLog() {
 }
 loadCoinLog();
 
+/* Часы в игре (идея ashh #15 «Add visibility for how many hours you play
+   the game so it shows on your profile, eg Bro played 1488 hours»):
+   сервер копит проведённое в сети время по каждому вошедшему в аккаунт —
+   раз в 10 минут и при отключении (см. свип и disconnect в server.js).
+   Кап на начисление за раз — 20 часов, чтобы сбойный таймер не подарил
+   игроку годы за один вызов. */
+function addPlayed(name, ms) {
+  const u = db.users[key(name)];
+  const n = Math.floor(Number(ms) || 0);
+  if (!u || n <= 0 || n > 20 * 60 * 60 * 1000) return;
+  u.playedMs = (u.playedMs || 0) + n;
+  save();
+}
+
 function creditCoins(name, amount) {
   const u = db.users[key(name)];
   if (!u || !(amount > 0)) return 0;
@@ -739,7 +753,7 @@ function register(app) {
   app.get('/getCoins', (req, res) => {
     const u = db.users[key(req.query.name)];
     if (!u) return res.json({ coins: 0, coinsDay: 0, coinsWeek: 0, score: 0, scoreDay: 0, scoreWeek: 0,
-                              hsScore: 0, hsScoreDay: 0, hsScoreWeek: 0 });
+                              hsScore: 0, hsScoreDay: 0, hsScoreWeek: 0, played: 0 });
     res.json({
       coins: u.coins || 0,
       coinsDay: sumOne(coinLog, u.name, 24 * 60 * 60 * 1000),
@@ -749,7 +763,8 @@ function register(app) {
       scoreWeek: sumOne(scoreLog, u.name, 7 * 24 * 60 * 60 * 1000),
       hsScore: u.hsScore || 0,
       hsScoreDay: sumOne(hsLog, u.name, 24 * 60 * 60 * 1000),
-      hsScoreWeek: sumOne(hsLog, u.name, 7 * 24 * 60 * 60 * 1000)
+      hsScoreWeek: sumOne(hsLog, u.name, 7 * 24 * 60 * 60 * 1000),
+      played: u.playedMs || 0
     });
   });
   app.get('/getAboutMe', (req, res) => {
@@ -966,4 +981,4 @@ function nickColorOf(name) {
   return u && u.chatColorUnlocked && CHAT_COLOR_RE.test(u.nickColor || '') ? u.nickColor.toLowerCase() : '';
 }
 
-module.exports = { register, reload: load, chatColorOf, nickColorOf, currentUser, isOwner, OWNER, OWNER_ALIASES, getDb: () => db, save, newSession, hash, hashNew, verifyPassword, sessionNameBySid, nameIsTaken, dropUserSessions, key, checkName, creditCoins, logCoins, backfillCoins, creditScore, creditHsScore, sumLog, getCoinLog: () => coinLog, getScoreLog: () => scoreLog, getHsLog: () => hsLog, paginate, NICK_CHANGE_PRICE };
+module.exports = { register, reload: load, chatColorOf, nickColorOf, currentUser, isOwner, OWNER, OWNER_ALIASES, getDb: () => db, save, newSession, hash, hashNew, verifyPassword, sessionNameBySid, nameIsTaken, dropUserSessions, key, checkName, creditCoins, logCoins, backfillCoins, creditScore, creditHsScore, sumLog, getCoinLog: () => coinLog, getScoreLog: () => scoreLog, getHsLog: () => hsLog, paginate, addPlayed, NICK_CHANGE_PRICE };
