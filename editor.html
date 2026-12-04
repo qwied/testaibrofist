@@ -737,6 +737,18 @@ var NOTE_PITCHES = ["C4","C#4","D4","D#4","E4","F4","F#4","G4","G#4","A4","A#4",
                     "C5","C#5","D5","D#5","E5","F5","F#5","G5","G#5","A5","A#5","B5"];
 function NOTE_NAME(n){ return NOTE_PITCHES.indexOf(n) !== -1 ? n : ""; }
 var PAINT = {
+  /* «Текстура» — группа фигур, склеенная в один объект. Рисуем детей
+     со сдвигом от левого-верхнего угла stamp: PAINT-функции рисуют от
+     (0,0), а paint() уже перевёл канву в угол stamp. */
+  stamp: function(o){
+    if(!o.children) return;
+    for(var si=0; si<o.children.length; si++){
+      var sc = o.children[si];
+      if(!sc || !sc.type) continue;
+      var sc2 = Object.assign({}, sc, { x: sc.x - o.x, y: sc.y - o.y });
+      (PAINT[sc.type] || PAINT.rect)(sc2);
+    }
+  },
   rect: function(o){
     // «Вид» блока (идеи про шипы и пружину): рисуется шипами или пружиной, поведение — от свойств (яд, прыжок)
     if(o.look === "spikes") return PAINT.spike(o);
@@ -1778,6 +1790,15 @@ var FONT_KEYS = Object.keys(FONTS);
    STATE
    ══════════════════════════════════════════════════ */
 var mode = "hideAndSeek", tool = "select", objects = [], sel = null, uid = 1;
+/* Мультивыбор и «Текстура» (идеи «Create an option to combine multiple shapes
+   into a single shape» 05.12.2022 и «save a group as a single texture with no
+   properties except z-index and x/y axis» 27.06.2023): Shift+клик добавляет
+   объект в группу, Ctrl+рамка выбирает пачкой, кнопка «В текстуру» склеивает
+   выделение в один объект типа stamp. Внутри stamp хранит прежние фигуры
+   как children — в игре и в тест-плее карта разворачивается обратно в обычные
+   объекты (см. flattenStamps), так что физика и столкновения не меняются.
+   Редактор двигает/удаляет/дублирует текстуру как один объект. */
+var selMulti = [], marquee = null, playObjs = null;
 /* Вид карты: прятки и гонка — это ещё и механика (mode), а отдельные режимы Murder Mystery, Team Battle,
    War, Party и Adventure играются на механике пряток — у них mode = "hideAndSeek", а свой вид (mapKind)
    уходит в тип карты при публикации, чтобы карта попадала в комнаты своего режима (см. poolFor в maps.js). */
@@ -2197,6 +2218,11 @@ function play(){
     return;
   }
   playing = true; done = false; deaths = 0; timeMs = 0; parts.length = 0;
+  /* Текстуры разворачиваются в плоский список: движок тестирует карту ровно
+     так, как её потом увидят игроки (см. flattenStamps и loadMap в game.html).
+     На выходе из теста stop() возвращает авторский список с текстурами. */
+  playObjs = objects;
+  objects = flattenStamps(objects);
   // Ghost mode: призрак в тесте — неуязвим и летает (см. solid() и die())
   if(ghostMode){ godMode = true; flyMode = true; }
   // одинаковый участок мира у всех игроков (см. playZoom)
@@ -2221,6 +2247,9 @@ function stop(){
   objects.forEach(function(o){ if(o._hx !== undefined){ o.x = o._hx; o.y = o._hy; }
     if(o._fill0 !== undefined){ o.fill = o._fill0; delete o._fill0; } o._ms = 1;
     o._act = false; o._reached = false; o._spin = 0; o._got = false; o._off = false; o._gone = false; o._cr = 0; o._offAt = 0; o._in = false; o._done = false; });
+  /* Авторский список с текстурами возвращается на место (см. play()). */
+  if(playObjs){ objects = playObjs; playObjs = null; }
+  selMulti = []; marquee = null;
   starHud();
   resetView();
 }
@@ -2303,7 +2332,17 @@ function die(){
 function stat(){
   document.getElementById("sDeath").textContent = deaths;
   var so = document.getElementById("sObj");
-  if(so) so.textContent = objects.length + "/" + OBJ_LIMIT;
+  if(so){
+    /* Текстура считается вместе с её фигурами: сервер при публикации
+       разворачивает stamp в объекты (см. flattenStamps в maps.js) — счётчик
+       должен показывать честное число. */
+    var cnt = 0;
+    for(var si=0; si<objects.length; si++){
+      var so2 = objects[si];
+      cnt += (so2.type === "stamp" && Array.isArray(so2.children)) ? 1 + so2.children.length : 1;
+    }
+    so.textContent = cnt + "/" + OBJ_LIMIT;
+  }
 }
 function showMsg(t,s){
   document.getElementById("msgT").textContent = t;
@@ -4371,7 +4410,7 @@ function paint(o, isSel){
     ctx.setLineDash([]);
   }
   ctx.restore();
-  if(isSel && o.type !== "spawn" && o.type !== "zombie" && o.type !== "teleport" && o.type !== "seekerSpot" && o.type !== "cannon" && o.type !== "camera" && o.type !== "spyFlag" && o.type !== "enemy" && o.type !== "crystal"){
+  if(isSel && o.type !== "spawn" && o.type !== "zombie" && o.type !== "teleport" && o.type !== "seekerSpot" && o.type !== "cannon" && o.type !== "camera" && o.type !== "spyFlag" && o.type !== "enemy" && o.type !== "crystal" && o.type !== "stamp"){
     var k2 = 1/view.s;
     ctx.save();
     ctx.fillStyle = "#fff"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 1.6*k2;
@@ -4432,6 +4471,30 @@ function paintFrame(){
     paint(ro, !playing && ro === sel); drawn++;
   }
   coopDrawCursors();
+  /* Мультивыбор: голубые рамки у каждого объекта группы (см. selMulti).
+     Тексты и спавн — рамкой не помечаем, у них своё рисование. */
+  if(!playing && selMulti.length > 1){
+    ctx.save();
+    ctx.strokeStyle = "rgba(37,99,235,.75)"; ctx.lineWidth = 1.4/view.s; ctx.setLineDash([4/view.s, 3/view.s]);
+    for(var smi=0; smi<selMulti.length; smi++){
+      var smo = selMulti[smi];
+      if(smo === sel || !inLayer(smo)) continue;
+      var sb = bbox(smo);
+      ctx.strokeRect(sb[0]-3/view.s, sb[1]-3/view.s, (sb[2]-sb[0])+6/view.s, (sb[3]-sb[1])+6/view.s);
+    }
+    ctx.setLineDash([]); ctx.restore();
+  }
+  /* Рамка Ctrl-выделения (см. down() с mod): рисуется поверх карты,
+     пока тянется. */
+  if(!playing && marquee){
+    var mqx = Math.min(marquee.x0, marquee.x1), mqy = Math.min(marquee.y0, marquee.y1);
+    var mqw = Math.abs(marquee.x1-marquee.x0), mqh = Math.abs(marquee.y1-marquee.y0);
+    ctx.save();
+    ctx.fillStyle = "rgba(37,99,235,.12)"; ctx.fillRect(mqx, mqy, mqw, mqh);
+    ctx.strokeStyle = "rgba(37,99,235,.8)"; ctx.lineWidth = 1.2/view.s; ctx.setLineDash([4/view.s, 3/view.s]);
+    ctx.strokeRect(mqx, mqy, mqw, mqh);
+    ctx.setLineDash([]); ctx.restore();
+  }
   /* Луч рисуется отдельным проходом, не в PAINT.laserFeed: его трасса (с
      отражениями от стен) зависит от игрока и от всей карты, а не только
      от самого объекта. Во время игры путь уже посчитан в laserFeeds();
@@ -5505,7 +5568,91 @@ function teleportMateOf(o){
   if(!id) return null;
   return objects.filter(function(x){ return x.customId === id; })[0] || null;
 }
-function down(x,y,alt,shift){
+/* ══════════════════════════════════════════════════
+   ТЕКСТУРА: мультивыбор → объединение → расклейка
+   ══════════════════════════════════════════════════ */
+/* Разворачивание stamp-объектов в плоский список фигур. Игровой движок
+   получает обычные объекты, поэтому физика, кнопки, подъёмники и всё
+   остальное работают в точности как без текстур (см. play() и loadMap
+   в game.html). */
+function flattenStamps(list){
+  var out = [], i, o, j;
+  for(i=0; i<list.length; i++){
+    o = list[i];
+    if(o && o.type === "stamp" && Array.isArray(o.children)){
+      for(j=0; j<o.children.length; j++) if(o.children[j]) out.push(o.children[j]);
+    } else out.push(o);
+  }
+  return out.length === list.length ? list : out;
+}
+/* Внутрь текстуры не клеим то, что движок считает «одним на карту» или
+   связанным по ID: точку старта, зомби-метку, место искателя, флаг шпиона,
+   кристалл, телепорт и всё, что связано кнопками/рычагами или едет по
+   маршруту. Остальное — блоки, круги, монеты, декор — можно. */
+var STAMP_NO = { spawn:1, zombie:1, seekerSpot:1, spyFlag:1, crystal:1 };
+function mergeable(o){
+  return o && !STAMP_NO[o.type] && !o.customId && !(o.targetIds && o.targetIds.length) && !o.path;
+}
+function canMergeSel(){
+  var list = selMulti.filter(mergeable);
+  return list.length >= 2;
+}
+function stampShift(o, dx, dy){
+  if(!o || o.type !== "stamp" || !o.children) return;
+  for(var i=0; i<o.children.length; i++){ o.children[i].x += dx; o.children[i].y += dy; }
+}
+function mergeSel(){
+  var list = selMulti.filter(mergeable);
+  if(list.length < 2){
+    dialog(TR("mergeFewTitle", "Мало фигур"),
+           TR("mergeFewBody", "Выбери минимум две фигуры, которые можно склеить: Shift+клик по объектам или Ctrl+рамка. Кнопки, рычаги, телепорты и точка старта в текстуру не клеятся."), null);
+    return;
+  }
+  commit();
+  var ch = [], i, o;
+  for(i=0; i<list.length; i++){
+    o = list[i];
+    if(o.type === "stamp" && Array.isArray(o.children)){
+      for(var j=0; j<o.children.length; j++) ch.push(ownPath(Object.assign({}, o.children[j])));
+    } else ch.push(ownPath(Object.assign({}, o)));
+  }
+  var x0=1/0, y0=1/0, x1=-1/0, y1=-1/0;
+  for(i=0; i<list.length; i++){
+    var b = bbox(list[i]);
+    if(b[0]<x0)x0=b[0]; if(b[1]<y0)y0=b[1]; if(b[2]>x1)x1=b[2]; if(b[3]>y1)y1=b[3];
+  }
+  var st = { id: uid++, type: "stamp", x: Math.round(x0), y: Math.round(y0),
+             w: Math.max(1, Math.round(x1-x0)), h: Math.max(1, Math.round(y1-y0)), rot: 0, fill: "", children: ch };
+  objects = objects.filter(function(q){ return list.indexOf(q) === -1; });
+  objects.push(st);
+  sel = st; selMulti = [];
+  indexMovers(); markDirty(); stat(); inspect();
+  if(window.BFSound) BFSound.place();
+}
+function splitStamp(){
+  if(!sel || sel.type !== "stamp" || !Array.isArray(sel.children)) return;
+  commit();
+  var i = objects.indexOf(sel);
+  if(i === -1) return;
+  var kids = [];
+  for(var j=0; j<sel.children.length; j++){
+    var c = ownPath(Object.assign({}, sel.children[j]));
+    c.id = uid++;
+    kids.push(c);
+  }
+  var args = [i, 1].concat(kids);
+  objects.splice.apply(objects, args);
+  sel = kids.length ? kids[kids.length-1] : null; selMulti = [];
+  indexMovers(); markDirty(); stat(); inspect();
+}
+function removeSelMulti(){
+  if(!selMulti.length) return;
+  commit();
+  objects = objects.filter(function(o){ return selMulti.indexOf(o) === -1; });
+  sel = null; selMulti = [];
+  markDirty(); stat(); inspect();
+}
+function down(x,y,alt,shift,mod){
   if(playing) return;
   /* Рисование маршрута: нажатие где угодно на карте начинает протяжку,
      точка встанет туда, где отпустят (см. up()) — не выделяем и не
@@ -5538,15 +5685,34 @@ function down(x,y,alt,shift){
         var c = ownPath(Object.assign({}, h));
         c.id = uid++;
         if(c.customId) c.customId = "w"+c.id;
+        // копия текстуры получает собственные фигуры, а не ссылки на детей оригинала
+        if(c.type === "stamp" && Array.isArray(c.children)){
+          var cc = [];
+          for(var ci=0; ci<c.children.length; ci++) cc.push(ownPath(Object.assign({}, c.children[ci])));
+          c.children = cc;
+        }
         // копия портала не наследует связь оригинала — см. pairTeleport
         if(c.type === "teleport"){ c.targetIds = ""; c.teleExit = false; }
         objects.push(c);
         if(c.type === "teleport") pairTeleport(c);
         h = c;
       }
+      /* Мультивыбор: Shift+клик добавляет/убирает объект из группы
+         (см. mergeSel). Обычный клик группу сбрасывает. */
+      if(shift && !alt){
+        var mi = selMulti.indexOf(h);
+        if(mi !== -1) selMulti.splice(mi, 1); else selMulti.push(h);
+        sel = h; inspect(); return;
+      }
+      if(selMulti.length && selMulti.indexOf(h) === -1) selMulti = [];
       sel = h; drag = {m:"move", ox:x, oy:y, o:{x:h.x,y:h.y}};
     }
-    else sel = null;
+    else {
+      /* Ctrl+рамка: тянем по пустому месту — выделаем всё, что попало
+         в прямоугольник целиком (см. up() и mergeSel). */
+      if(mod){ marquee = {x0:x, y0:y, x1:x, y1:y}; drag = {m:"marquee"}; inspect(); return; }
+      selMulti = []; sel = null;
+    }
     inspect(); return;
   }
   if(!toolOK(tool)){ setTool("select"); return; }
@@ -5642,7 +5808,13 @@ function move(x,y){
       o.w = Math.max(4, snapN(Math.abs(x-drag.ox))); o.h = Math.max(4, snapN(Math.abs(y-drag.oy)));
     }
   } else if(drag.m === "move"){
-    sel.x = snapN(drag.o.x + (x-drag.ox)); sel.y = snapN(drag.o.y + (y-drag.oy));
+    var nx = snapN(drag.o.x + (x-drag.ox)), ny = snapN(drag.o.y + (y-drag.oy));
+    /* Текстура едет вместе с детьми: сдвиг фигур внутри — разница позиций
+       (см. mergeSel и stampShift). */
+    if(sel && sel.type === "stamp") stampShift(sel, nx - sel.x, ny - sel.y);
+    sel.x = nx; sel.y = ny;
+  } else if(drag.m === "marquee"){
+    marquee.x1 = x; marquee.y1 = y;
   } else if(drag.m === "size" && (drag.o.rot||0) % 360){
     /* Повёрнутый объект тянем в его собственных осях: сдвиг мыши
        переводим в систему фигуры, ширина/высота меняются вдоль её сторон,
@@ -5666,6 +5838,19 @@ function move(x,y){
   inspect();
 }
 function up(){
+  if(drag && drag.m === "marquee"){
+    /* Конец Ctrl-рамки: выделяем объекты, целиком попавшие внутрь.
+       Пустой результат группу сбрасывает. */
+    var mx0 = Math.min(marquee.x0, marquee.x1), mx1 = Math.max(marquee.x0, marquee.x1);
+    var my0 = Math.min(marquee.y0, marquee.y1), my1 = Math.max(marquee.y0, marquee.y1);
+    selMulti = objects.filter(function(o){
+      if(!inLayer(o) || STAMP_NO[o.type]) return false;
+      var b = bbox(o);
+      return b[0] >= mx0 && b[1] >= my0 && b[2] <= mx1 && b[3] <= my1;
+    });
+    sel = selMulti.length ? selMulti[selMulti.length-1] : null;
+    marquee = null; drag = null; inspect(); return;
+  }
   if(drag && drag.m === "draw"){
     if(routeDraw) routeAppend(routeDraw, drag.x, drag.y);
     drag = null; inspect(); return;
@@ -5714,7 +5899,7 @@ cv.addEventListener("mousedown", function(e){
     if(tool === "select" && sel){ sel = null; inspect(); }
     startPan(e.offsetX, e.offsetY); e.preventDefault(); return;
   }
-  down(p.x, p.y, e.altKey, e.shiftKey);
+  down(p.x, p.y, e.altKey, e.shiftKey, e.ctrlKey || e.metaKey);
 });
 cv.addEventListener("mousemove", function(e){
   if(playing) return;
@@ -5852,6 +6037,9 @@ document.addEventListener("keydown", function(e){
   var mod = e.ctrlKey || e.metaKey;
   if(mod && e.code === "KeyZ"){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if(mod && e.code === "KeyY"){ e.preventDefault(); redo(); return; }
+  /* Ctrl+G — «В текстуру» (склеить выделение), Ctrl+Shift+G — «Расклеить»
+     (см. mergeSel/splitStamp): то же, что кнопки в панели свойств. */
+  if(mod && e.code === "KeyG"){ e.preventDefault(); e.shiftKey ? splitStamp() : mergeSel(); return; }
   if(mod && e.code === "KeyD"){ e.preventDefault(); duplicate(); return; }
   /* Ctrl+C кладёт объект в буфер, Ctrl+V ставит копию по центру под
      курсором — там, где мышь была в последний раз над холстом. */
@@ -5891,6 +6079,8 @@ document.addEventListener("keydown", function(e){
     if(!e.repeat) commit();
     if(e.code === "ArrowLeft") sel.x -= st; if(e.code === "ArrowRight") sel.x += st;
     if(e.code === "ArrowUp") sel.y -= st; if(e.code === "ArrowDown") sel.y += st;
+    /* Текстура едет вместе с детьми (см. stampShift). */
+    if(sel.type === "stamp") stampShift(sel, st * ((e.code === "ArrowLeft" ? -1 : 0) + (e.code === "ArrowRight" ? 1 : 0)), st * ((e.code === "ArrowUp" ? -1 : 0) + (e.code === "ArrowDown" ? 1 : 0)));
     markDirty(); inspect();
   }
 });
@@ -6451,6 +6641,37 @@ function inspect(){
   // открыта ли панель свойств — по нему на телефоне прячутся «на главную» и зум
   document.body.classList.toggle("inspOpen", !!sel && !playing);
   if(!sel || playing){ box.style.display = "none"; return; }
+  /* Мультивыбор: отдельная панель вместо инспектора одного объекта —
+     «В текстуру», «Дублировать», «Удалить» (см. mergeSel, removeSelMulti). */
+  if(selMulti.length > 1 && selMulti.indexOf(sel) !== -1){
+    box.style.display = "flex";
+    visualsEl.innerHTML = ""; passiveEl.innerHTML = ""; activeEl.innerHTML = ""; automaticEl.innerHTML = "";
+    inspTarget = visualsEl;
+    var mh = document.createElement("div"); mh.id = "objTitle";
+    mh.innerHTML = TR("multiTitle", "Выбрано") + "<span>" + selMulti.length + "</span>";
+    visualsEl.appendChild(mh);
+    var mhint = document.createElement("div"); mhint.className = "hint";
+    mhint.textContent = TR("multiHint", "Shift+клик — добавить или убрать объект. Ctrl+рамка по пустому месту — выделить пачкой.");
+    visualsEl.appendChild(mhint);
+    var macts = document.createElement("div"); macts.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px";
+    var mbtn = function(lbl, fn, primary){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = lbl;
+      b.style.cssText = "padding:6px 12px;border-radius:9px;cursor:pointer;font:inherit;" +
+        (primary ? "border:0;background:#2563eb;color:#fff;font-weight:700" : "border:1px solid #d7dee7;background:#fff;color:#111827");
+      b.addEventListener("click", fn);
+      return b;
+    };
+    if(canMergeSel()) macts.appendChild(mbtn(TR("btnMerge", "В текстуру"), mergeSel, true));
+    macts.appendChild(mbtn(TR("btnMultiDel", "Удалить"), removeSelMulti, false));
+    macts.appendChild(mbtn(TR("btnMultiClear", "Снять выделение"), function(){ selMulti = []; inspect(); }, false));
+    visualsEl.appendChild(macts);
+    if(!canMergeSel()){
+      var mwarn = document.createElement("div"); mwarn.style.cssText = "color:#6b7280;font-size:12px;margin-top:6px";
+      mwarn.textContent = TR("multiWarn", "Для склейки нужны минимум две простые фигуры: кнопки, рычаги, телепорты и точка старта не клеятся.");
+      visualsEl.appendChild(mwarn);
+    }
+    return;
+  }
   var cur = sel;
   box.style.display = "flex";
   // наполняем ВСЕ ЧЕТЫРЕ вкладки разом — какая сейчас видна, решает только
@@ -6468,8 +6689,23 @@ function inspect(){
   inspTarget = visualsEl;
   visualsEl.appendChild(titleEl());
 
-  num("X", sel.x, function(v){ sel.x = v; });
-  num("Y", sel.y, function(v){ sel.y = v; });
+  num("X", sel.x, function(v){ if(sel.type === "stamp") stampShift(sel, v - sel.x, 0); sel.x = v; });
+  num("Y", sel.y, function(v){ if(sel.type === "stamp") stampShift(sel, 0, v - sel.y); sel.y = v; });
+  /* Текстура: вместо размера и цвета — число фигур внутри и кнопка
+     «Расклеить» (см. splitStamp). Размер задаётся рамкой самих фигур. */
+  if(sel.type === "stamp"){
+    var srz = pr();
+    srz.innerHTML = "<label>" + TR("stampInside", "Фигур внутри") + "</label><b style='font-size:12px'>" +
+      (sel.children ? sel.children.length : 0) + "</b>";
+    var spRow = pr();
+    var spb = document.createElement("button"); spb.type = "button";
+    spb.textContent = TR("btnSplit", "Расклеить"); spb.className = "lnkAdd";
+    spb.addEventListener("click", splitStamp);
+    spRow.appendChild(spb);
+    var sph = document.createElement("div"); sph.className = "hint";
+    sph.textContent = TR("stampHint", "Текстура двигается и удаляется как один объект; в игре её фигуры работают как обычные.");
+    inspTarget.appendChild(sph);
+  }
   /* Размер игрока, зомби и портала задан движком (см. SIZES) и не
      редактируется — иначе одна и та же карта проходилась бы по-разному у
      разных авторов (игрок), зомби перестал бы совпадать хитбоксом со своей
@@ -6477,6 +6713,7 @@ function inspect(){
      бы невозможно не задеть, либо наоборот — почти невозможно поймать его
      зоной входа. Портал впритык под игрока по прямой просьбе. */
   if(sel.type !== "spawn" && sel.type !== "zombie" && sel.type !== "teleport" && sel.type !== "seekerSpot" && sel.type !== "cannon"
+     && sel.type !== "stamp"
      && sel.type !== "camera" && sel.type !== "spyFlag" && sel.type !== "enemy" && sel.type !== "crystal" && sel.type !== "heli"){
     num(TR("lblWidth","Ширина"), sel.w, function(v){ sel.w = Math.max(1,v); });
     num(TR("lblHeight","Высота"), sel.h, function(v){ sel.h = Math.max(1,v); });
@@ -6501,7 +6738,7 @@ function inspect(){
     }
   }
 
-  if(sel.type !== "zombie" && sel.type !== "seekerSpot"){   // их не красят — они рисуются собой
+  if(sel.type !== "zombie" && sel.type !== "seekerSpot" && sel.type !== "stamp"){   // их не красят — они рисуются собой; текстура — цвет её фигур
     grp(TR("grpAppearance","Внешний вид"));
     var r = pr();
     r.innerHTML = "<label>" + TR("lblColor","Цвет") + "</label>";

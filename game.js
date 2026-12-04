@@ -916,7 +916,7 @@
     if (!c) return TR('hostDefault', 'обычные');
     var V = { '': TR('hostAuto', 'Авто'), classic: TR('modeClassic', 'Classic'), cops: TR('modeCops', 'Cops & Robbers'), hottrap: TR('modeHotTrap', 'Hot Trap'), ninja: TR('modeNinja', 'Ниндзя'), medic: TR('modeMedic', 'Медик'), tag: TR('modeTag', 'Пятнашки'), lbs: TR('modeLbs', 'Last Bro Standing'), br: TR('modeBr', 'Battle Royale') };
     return TR('hostHide', 'Прятки') + ' ' + c.hideS + 's · ' + TR('hostHunt', 'Охота') + ' ' + c.roundS + 's · ' + TR('hostSeekers', 'Искателей') + ' ' + c.seekers
-      + ' · ' + TR('hostLimit', 'Мест') + ' ' + c.limit + ' · ' + V[c.variant || ''] + (c.map ? ' · ' + c.map.mapName : '');
+      + ' · ' + TR('hostLimit', 'Мест') + ' ' + c.limit + ' · ' + V[c.variant || ''] + (c.collide ? ' · ' + TR('hostCollide', 'Столкновения вкл') : '') + (c.map ? ' · ' + c.map.mapName : '');
   }
   function hostSync() {
     var b = $('gHost');
@@ -928,7 +928,7 @@
   }
   function hostPanel() {
     var old = $('hostPanel'); if (old) { old.remove(); return; }
-    var c = (hostInfo && hostInfo.cfg) || { hideS: 30, roundS: 120, seekers: 1, limit: 40, variant: '', map: null };
+    var c = (hostInfo && hostInfo.cfg) || { hideS: 30, roundS: 120, seekers: 1, limit: 40, variant: '', map: null, collide: false };
     var p = document.createElement('div'); p.id = 'hostPanel';
     p.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:#fff;color:#111827;border-radius:14px;'
       + 'box-shadow:0 10px 40px rgba(0,0,0,.25);padding:14px 16px;width:min(360px,92vw);font:14px sans-serif';
@@ -943,6 +943,7 @@
       + row(TR('hostModeL', 'Режим'), '<select id="hcVar" style="' + sel + '">' + ['', 'classic', 'cops', 'hottrap', 'ninja', 'medic', 'tag', 'lbs', 'br'].map(function (v) {
           return '<option value="' + v + '"' + ((c.variant || '') === v ? ' selected' : '') + '>' + esc(v ? variantName(v) : TR('hostAuto', 'Авто')) + '</option>'; }).join('') + '</select>')
       + row(TR('hostMapL', 'Карта'), '<select id="hcMap" style="' + sel + '"><option value="">' + esc(TR('hostMapAny', 'Случайная / голосование')) + '</option></select>')
+      + row(TR('hostCollideL', 'Столкновения между игроками (строить башни)'), '<input id="hcCol" type="checkbox"' + (c.collide ? ' checked' : '') + ' style="width:18px;height:18px">')
       + '<div style="color:#6b7280;font-size:12px">' + esc(TR('hostHint', 'Применится со следующего раунда.')) + '</div>'
       + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button id="hcCancel" style="padding:6px 12px;border-radius:9px;border:1px solid #d7dee7;background:#fff;cursor:pointer">'
       + esc(TR('cancel', 'Отмена')) + '</button><button id="hcSave" style="padding:6px 12px;border-radius:9px;border:0;background:#2563eb;color:#fff;font-weight:700;cursor:pointer">'
@@ -960,7 +961,7 @@
     $('hcSave').onclick = function () {
       var mi = $('hcMap').value;
       socket.emit('hsHostCfg', { hideS: +$('hcHide').value, roundS: +$('hcHunt').value, seekers: +$('hcSeek').value, limit: +$('hcLim').value,
-        variant: $('hcVar').value, map: mi !== '' && hostMaps ? hostMaps[+mi] : null });
+        variant: $('hcVar').value, collide: !!$('hcCol').checked, map: mi !== '' && hostMaps ? hostMaps[+mi] : null });
       p.remove();
     };
   }
@@ -3677,6 +3678,9 @@
       if (!d) return;
       var was = hostInfo && hostInfo.host;
       hostInfo = d;
+      /* Столкновения игроков — настройка комнаты (см. roomCollide в game.html):
+         движок читает флаг напрямую из GAME.roomCollide. */
+      if (GAME) GAME.roomCollide = !!(d.cfg && d.cfg.collide);
       hostSync();
       if (d.changed) log(TR('hostChanged', 'Хост изменил настройки комнаты: {s}').replace('{s}', esc(hostCfgText(d.cfg))));
       else if (d.host === socket.id && was !== d.host) log(TR('hostYou', 'Ты хост этой комнаты — нажми «Комната» вверху, чтобы настроить игру.'));
@@ -6012,6 +6016,11 @@
      apoc, см. figureZombie/meIsZombie) — полоса стала лишним дублем,
      вдобавок бессмысленно синей поверх уже зелёной модели зомби. */
   function drawTag(ctx, name, say, cx, topY, h) {
+    /* Защита от «NaN» над головой (скрин игрока): битое имя из чужого клиента
+       не должно попадать на канву. Пустые и мусорные имена заменяем на «Bro» —
+       сервер такие имена тоже не пускает (см. cleanName в server.js), это
+       последний рубеж. */
+    if(name === null || name === undefined || (name = String(name)) === "" || name === "NaN" || name === "undefined" || name === "null") name = "Bro";
     ctx.save();
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';

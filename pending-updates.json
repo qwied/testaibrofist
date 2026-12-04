@@ -272,6 +272,10 @@
   {
    "title": "Twin mini-games and clickable player names",
    "text": "New mini-game type from your messages: maps with two characters. A second violet twin mirrors your moves around the map center and jumps with you - the finish only counts when BOTH characters are in the finish zone, and if the twin touches spikes or falls off, the run restarts. Three Twin maps (C+, B, B+) joined the Training page, and the editor got a Two characters switch in race rules so you can build your own twin puzzles. On the Servers page player names are now clickable - open a profile right from the room list. Also fixed a broken script that left profile tabs (friends, maps, records) dead, and made the online counter work again on the home page."
+  },
+  {
+   "title": "Textures in the editor, tower collisions and the NaN fix",
+   "text": "The map editor can merge shapes into one texture: select a few objects with Shift+click or a Ctrl-drawn box and press Merge into texture (or Ctrl+G) - they move, copy and delete as a single object, and Unmerge splits them back. The object counter and the publish limits count the shapes inside textures, so the 2000-object limit stays honest. Hosts of private Hide and Seek rooms get a Player collisions switch in room settings: turn it on to stand on other players' heads and build towers, same as on race maps with the collide option. Also fixed the broken NaN name that could appear over a player's head: the server now rejects names like NaN or undefined and the game draws Bro instead."
   }
  ]
 }

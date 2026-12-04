@@ -459,7 +459,10 @@ const HOST_VARIANTS = ['', 'classic', 'cops', 'hottrap', 'ninja', 'medic'];
 function hsCfgClean(d) {
   const n = (v, lo, hi, def) => { const x = Math.round(Number(v)); return x >= lo && x <= hi ? x : def; };
   const c = { hideS: n(d && d.hideS, 10, 90, 30), roundS: n(d && d.roundS, 30, 600, 120), seekers: n(d && d.seekers, 1, 3, 1),
-              limit: n(d && d.limit, 2, ROOM_FULL, ROOM_FULL), variant: HOST_VARIANTS.indexOf(d && d.variant) !== -1 ? d.variant : '', map: null };
+              limit: n(d && d.limit, 2, ROOM_FULL, ROOM_FULL), variant: HOST_VARIANTS.indexOf(d && d.variant) !== -1 ? d.variant : '', map: null,
+              /* Столкновения между игроками (идея «build a tower»): включаются хостом,
+                 движок ставит других игроков платформами «сквозь снизу» (см. roomCollide в game.html). */
+              collide: !!(d && d.collide) };
   const m = d && d.map && require('./maps.js').find(d.map.author, d.map.mapName);
   if (m && require('./maps.js').familyOf(m.mapType) === 'hideAndSeek') c.map = { author: m.author, mapName: m.mapName };
   return c;
@@ -1968,7 +1971,11 @@ function cleanText(v, max) {
   return String(v == null ? '' : v).replace(CLEAN, '').slice(0, max);
 }
 function cleanName(v) {
-  return cleanText(v, 20).replace(/[<>"'&]/g, '').trim();
+  var out = cleanText(v, 20).replace(/[<>"'&]/g, '').trim();
+  /* Битые имена («NaN», «undefined» — скрин игрока с «NaN» над головой):
+     в комнату они не попадают, вместо них сервер даст гостевое имя. */
+  if (/^(nan|undefined|null)$/i.test(out)) return '';
+  return out;
 }
 /* Фильтр плохих ников (#1216): мат в нике заменяем звёздочками — как цензура
    чата (см. profanity.js на клиенте), только серверно и без настроек: ник

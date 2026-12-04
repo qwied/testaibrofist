@@ -1748,6 +1748,12 @@ var apoc = false;
 var raceLives = 0, raceTimeMin = 0, raceGoal = "", trialTrapN = 0;
 /* Ещё две опции карты гонки (идеи игроков): двойной прыжок и урон от падения с большой высоты. */
 var raceDJ = false, raceFall = false, raceSprint = false, raceAuto = false, raceHook = false, raceCollide = false, FALL_DMG_H = 620;
+/* Столкновения игроков по настройке комнаты (идея GreenMatter 01.10.2025
+   «Add collision between players in the sandbox to build a tower»): хост
+   комнаты пряток включает флаг в панели «Комната» (см. hsCfgClean в server.js
+   и hostPanel в game.js) — брата можно ставить как блок: стоять на голове,
+   строить башни. Механика та же, что у опции карты гонки raceCollide. */
+var roomCollide = false;
 /* Мини-игры с двумя персонажами (идея Gamer999 «Mini games … in single player
    mode, but with two characters who must complete the level»): карта с twin:1
    рождает второго персонажа-близнеца, который зеркалит движения игрока
@@ -3063,9 +3069,11 @@ function step(){
   var near = nearby(pl.x - 260, pl.y - 260, pl.w + 520, pl.h + 520);
   var sol = [], i;
   for(i=0;i<near.length;i++) if(solid(near[i]) && !(near[i].oneWay && !oneWayHolds(near[i]))) sol.push(near[i]);
-  /* Столкновения игроков (опция карты гонки, идея #401): на других игроков можно встать, как на
-     платформу «сквозь снизу» — сбоку и снизу сквозь них проходишь, чтобы не толкаться и не застревать. */
-  if(raceCollide && typeof BRIDGE !== "undefined" && BRIDGE && BRIDGE.others){
+  /* Столкновения игроков: опция карты гонки (#401) или настройка комнаты
+     пряток (см. roomCollide выше). На других игроков можно встать, как на
+     платформу «сквозь снизу» — сбоку и снизу сквозь них проходишь, чтобы
+     не толкаться и не застревать. */
+  if((raceCollide || roomCollide) && typeof BRIDGE !== "undefined" && BRIDGE && BRIDGE.others){
     var ops = BRIDGE.others() || [];
     for(var oi = 0; oi < ops.length; oi++){
       var po = { id: -1 - oi, type: "rect", x: ops[oi].x, y: ops[oi].y, w: ops[oi].w || 22, h: ops[oi].h || 74, oneWay: true };
@@ -5913,6 +5921,20 @@ function hideBridge(){
 }
 hideBridge();
 
+/* Разворачивание «текстур» редактора (stamp с children) в плоский список
+   фигур — движок всегда играет по обычным объектам (см. loadMap ниже).
+   Синхронно с editor.html: та же функция, тот же формат. */
+function flattenStamps(list){
+  var out = [], i, o, j;
+  for(i=0; i<list.length; i++){
+    o = list[i];
+    if(o && o.type === "stamp" && Array.isArray(o.children)){
+      for(j=0; j<o.children.length; j++) if(o.children[j]) out.push(o.children[j]);
+    } else out.push(o);
+  }
+  return out.length === list.length ? list : out;
+}
+
 var BRIDGE;
 window.GAME = BRIDGE = {
   figure: figure,
@@ -5933,6 +5955,9 @@ window.GAME = BRIDGE = {
     for(var i = 0; i < near.length; i++) if(solid(near[i]) && inside(near[i], x, y)) return true;
     return false;
   },
+  /* Столкновения игроков в комнате пряток (см. roomCollide выше):
+     game.js включает флаг из настроек комнаты хоста (hsHost). */
+  roomCollide: false,
   speedMul: 1, jumpMul: 1, myAlpha: 1,
   // командные варианты пряток: в лобби команда стоит на своей базе (см. hsTeamSpawn в game.js)
   teleportTo: function(x, y){
@@ -6021,6 +6046,10 @@ window.GAME = BRIDGE = {
       });
       return out;
     });
+    /* «Текстуры» из редактора (см. mergeSel в editor.html) разворачиваются
+       в плоский список фигур: физика, кнопки и подъёмники работают в точности
+       как в карте без текстур. */
+    objects = flattenStamps(objects);
     if(d.mode) mode = d.mode;
     // режимы sandbox и twoPlayer убраны — старые карты открываем как прятки
     if(mode === "sandbox" || mode === "twoPlayer") mode = "hideAndSeek";

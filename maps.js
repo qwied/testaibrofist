@@ -184,7 +184,17 @@ const PREVIEW_OBJ_LIMIT = 400;
 function previewOf(m) {
   let d = null;
   try { d = JSON.parse(m.mapData); } catch (e) { return null; }
-  const raw = d && Array.isArray(d.objects) ? d.objects : [];
+  let raw = d && Array.isArray(d.objects) ? d.objects : [];
+  /* «Текстуры» редактора (stamp с children) разворачиваются в фигуры:
+     превью должно показывать карту так, как её увидят игроки (см.
+     flattenStamps в game.html и mergeSel в editor.html). */
+  const flat = [];
+  for (let i = 0; i < raw.length; i++) {
+    const o = raw[i];
+    if (o && o.type === 'stamp' && Array.isArray(o.children)) { for (const ch of o.children) if (ch) flat.push(ch); }
+    else flat.push(o);
+  }
+  raw = flat;
   const objs = [];
   for (let i = 0; i < raw.length && objs.length < PREVIEW_OBJ_LIMIT; i++) {
     const o = raw[i];
@@ -487,34 +497,43 @@ function register(app, getUser, acc, cleanText) {
     if (badGeom)
       return res.json({ status: 'error', message: 'Map is corrupted: an object has an invalid position or size' });
 
-    if (list.length > OBJ_LIMIT)
+    /* «Текстуры» (stamp с children) считаются вместе со своими фигурами —
+       иначе пачкой маленьких текстур можно обойти лимит карты
+       (см. flattenStamps в game.html: движок играет по развёрнутым объектам). */
+    const effList = [];
+    for (const o of list) {
+      if (o && o.type === 'stamp' && Array.isArray(o.children)) { for (const ch of o.children) if (ch) effList.push(ch); }
+      else effList.push(o);
+    }
+    const effCount = effList.length;
+    if (effCount > OBJ_LIMIT)
       return res.json({
         status: 'error',
-        message: 'The map has ' + list.length + ' objects. No more than ' + OBJ_LIMIT + ' allowed.'
+        message: 'The map has ' + effCount + ' objects. No more than ' + OBJ_LIMIT + ' allowed.'
       });
 
     // за новую карту платим монетами — иначе публиковали бы карту из
     // одного объекта ради награды. Владельцу порог не мешает: его карты
     // для показов, не для заработка.
-    if (list.length < OBJ_MIN && !isOwnerName(u.name))
+    if (effCount < OBJ_MIN && !isOwnerName(u.name))
       return res.json({
         status: 'error',
-        message: 'The map has ' + list.length + ' objects. At least ' + OBJ_MIN +
+        message: 'The map has ' + effCount + ' objects. At least ' + OBJ_MIN +
                  ' are required to publish.'
       });
 
     // текстом легче всего накрутить число объектов, не строя саму карту —
     // ограничиваем его долю, а не количество, чтобы большие карты могли
     // позволить себе больше подписей
-    const textCount = list.filter(o => o.type === 'text').length;
-    if (textCount > 0 && textCount > Math.floor(list.length * TEXT_MAX_RATIO) && !isOwnerName(u.name))
+    const textCount = effList.filter(o => o.type === 'text').length;
+    if (textCount > 0 && textCount > Math.floor(effCount * TEXT_MAX_RATIO) && !isOwnerName(u.name))
       return res.json({
         status: 'error',
-        message: textCount + ' of ' + list.length + ' objects are text — more than ' +
+        message: textCount + ' of ' + effCount + ' objects are text — more than ' +
                  Math.round(TEXT_MAX_RATIO * 100) + '% of the map. Add more actual geometry.'
       });
 
-    const coins = list.filter(o => o.type === 'coin').length;
+    const coins = effList.filter(o => o.type === 'coin').length;
     // владельцу лимит монет не мешает: его карты для показов
     if (coins > COIN_LIMIT && !isOwnerName(u.name))
       return res.json({
