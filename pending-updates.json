@@ -2,6 +2,10 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Layers and leave protection",
+   "text": "Every object in the editor now has a Layer (z-index) field: bigger numbers draw on top of neighbors, negatives hide underneath - perfect for decorations behind platforms or thin details above walls, and the game draws the map exactly as you stacked it. Closing the game tab in the middle of a round now asks Leave this page? first, so an accidental swipe no longer drops you out of a live match."
+  },
+  {
    "title": "Rotated accelerators: conveyors, fans and trampolines",
    "text": "Any solid shape in the editor can now push you. The new Accelerator field sets the push force toward the shape's rotation (negative value pushes backwards): lay a flat strip as a conveyor belt that speeds up runners and slows those running against it, leave it see-through as a fan zone that shoves everyone flying inside, or turn it 90 degrees to get a trampoline that launches you upward the moment you stand on it. White chevrons on the shape always show where it pushes, and the physics is identical in the game and in the editor test-play."
   },
