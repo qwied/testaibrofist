@@ -949,6 +949,7 @@
         case 'advHit': adventure.hit(st, room, me.id, d); return true;
         case 'advShot': adventure.shot(st, room, sockOf(me.id), d); return true;
         case 'advHeal': adventure.heal(st, room, me.id); return true;
+        case 'advGhost': adventure.ghostOn(st, room, me.id); return true;
         case 'advClass': adventure.pickClass(st, room, me.id, d); return true;
         default: return false;
       }

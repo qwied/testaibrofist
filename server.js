@@ -2717,6 +2717,7 @@ io.on('connection', (socket) => {
   socket.on('advHit', (data) => { if (limAdv()) return; const h = hsOf(); if (h) adventure.hit(h.st, h.room, socket.id, data); });
   socket.on('advShot', (data) => { if (limShot()) return; const h = hsOf(); if (h) adventure.shot(h.st, h.room, socket, data); });
   socket.on('advHeal', () => { if (limShop()) return; const h = hsOf(); if (h) adventure.heal(h.st, h.room, socket.id); });
+  socket.on('advGhost', () => { if (limShop()) return; const h = hsOf(); if (h) adventure.ghostOn(h.st, h.room, socket.id); });
   socket.on('advClass', (data) => { if (limShop()) return; const h = hsOf(); if (h) adventure.pickClass(h.st, h.room, socket.id, data); });
 
   /* Capture the Flag: игрок коснулся флага (см. ctfTouch в game.js). Решает сервер по своим

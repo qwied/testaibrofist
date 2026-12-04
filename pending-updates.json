@@ -252,6 +252,14 @@
   {
    "title": "Training page with progressive maps",
    "text": "New Training section in the menu: 12 built-in race maps from easy C to hard B+ (gaps, climbs, spikes and moving platforms), with tier filters, paging and your best time saved for every map. Clean page links now also work on static hosting without any backend."
+  },
+  {
+   "title": "Ghost mode in Adventure",
+   "text": "Stuck in a co-op adventure? Hold Ctrl for 3 seconds to become a ghost for 10 seconds: enemies cannot touch you while you slip out and rejoin your partner. Works online and offline."
+  },
+  {
+   "title": "Speedrun: corner and edge jumps",
+   "text": "Race jumps got two new tricks: jump pressed against a wall corner (corner jump) or right at a platform edge (edge jump) for a small boost, with a tag over your head when it happens. After every finish a compact analysis shows your run, your fastest way and the next optimal target."
   }
  ]
 }

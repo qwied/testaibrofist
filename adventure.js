@@ -35,7 +35,13 @@ const ADV = {
   waves: Number(process.env.ADV_WAVES_N) || 0,          // для тестов: сколько волн играть (0 — все)
   round: Number(process.env.ADV_ROUND_MS) || 0,         // для тестов: длина раунда
   dmgMul: Number(process.env.ADV_DMG_MUL) || 1,         // для тестов: во сколько раз сильнее бьют враги
-  slamEvery: 5500, slamWarn: 800, slamR: 320, slamDmg: 22
+  slamEvery: 5500, slamWarn: 800, slamR: 320, slamDmg: 22,
+  /* Призрак (идея с фото «Two Player Adventure»): застрял — держи Ctrl 3 секунды,
+     станешь призраком на 10 секунд: враги не бьют, бить нельзя. Помогает выбираться
+     из зажатых позиций и добегать до напарника, пока тот прорубает путь. Перезарядка 25 с. */
+  ghostHold: Number(process.env.ADV_GHOST_HOLD_MS) || 3000,
+  ghostDur: Number(process.env.ADV_GHOST_DUR_MS) || 10000,
+  ghostCd: Number(process.env.ADV_GHOST_CD_MS) || 25000
 };
 const VARIANTS = ['quest', 'defense'];
 function isAdv(v) { return VARIANTS.indexOf(v) !== -1; }
@@ -154,7 +160,8 @@ module.exports = function createAdventure(d) {
     const members = hsMembers(room);
     const a = st.adv = { v: st.variant, meta: st.advMap, n: Math.max(1, members.length), hp: new Map(), max: new Map(), down: new Map(),
                          kills: new Map(), last: new Map(), healAt: new Map(), shots: new Map(), en: [], next: 1, floor: 0, gates: [],
-                         core: null, wave: -1, queue: [], timers: new Set(), tickT: null, over: false, win: null, slam: null };
+                         core: null, wave: -1, queue: [], timers: new Set(), tickT: null, over: false, win: null, slam: null,
+                         ghost: new Map(), ghostCd: new Map() };
     members.forEach(m => addPlayer(st, m.id));
     if (a.v === 'quest') spawnFloor(st, 0);
     else {
@@ -266,6 +273,7 @@ module.exports = function createAdventure(d) {
   function hurt(st, room, id, dmg, dir) {
     const a = st.adv;
     if (a.down.has(id) || a.over) return;
+    if ((a.ghost.get(id) || 0) > Date.now()) return;      // призрак: враги не достают
     const hp = Math.max(0, (a.hp.get(id) || 0) - dmg);
     a.hp.set(id, hp);
     io.to(room).emit('advHp', { id, hp, kx: dir * 8, ky: -5 });
@@ -288,17 +296,31 @@ module.exports = function createAdventure(d) {
 
   /* ---------- атаки игроков ---------- */
   function alive(st, id) { const a = st.adv; return !!a && !a.down.has(id) && (a.hp.get(id) || 0) > 0; }
+  function ghosted(st, id) { const a = st.adv; return !!a && (a.ghost.get(id) || 0) > Date.now(); }
+  /* Держал Ctrl 3 секунды — просим призрака. Сервер проверяет: жив, не внизу,
+     перезарядка прошла. Отвечает всем в комнате: рисуем бледную фигурку на 10 с. */
+  function ghostOn(st, room, id) {
+    const a = st.adv;
+    if (!a || st.phase !== 'round' || a.over || !alive(st, id)) return false;
+    const now = Date.now();
+    if ((a.ghostCd.get(id) || 0) > now - ADV.ghostCd) return false;
+    a.ghostCd.set(id, now);
+    const dur = ADV.ghostDur;
+    a.ghost.set(id, now + dur);
+    io.to(room).emit('advGhost', { id, dur });
+    return true;
+  }
   // выстрел — только картинка для остальных (стрела, огненный шар); урон — в hit
   function shot(st, room, socket, data) {
     const a = st.adv, id = socket.id;
-    if (!a || st.phase !== 'round' || a.over || !alive(st, id) || !data) return;
+    if (!a || st.phase !== 'round' || a.over || !alive(st, id) || ghosted(st, id) || !data) return;
     const w = CLASSES[classOf(st, id)].w;
     if (data.w !== w || w === 'sword') return;
     socket.to(room).emit('advShot', { id, w, x: num(data.x, -1e5, 1e5), y: num(data.y, -1e5, 1e5), vx: num(data.vx, -3, 3), vy: num(data.vy, -3, 3) });
   }
   function hit(st, room, id, data) {
     const a = st.adv;
-    if (!a || st.phase !== 'round' || a.over || !alive(st, id) || !data) return;
+    if (!a || st.phase !== 'round' || a.over || !alive(st, id) || ghosted(st, id) || !data) return;
     const w = CLASSES[classOf(st, id)].w, W = WPN[w];
     if (data.w !== w) return;                                   // оружие только своего класса
     const e = a.en.find(x => x.id === Math.floor(num(data.e, 0, 1e9)) && x.hp > 0);
@@ -410,6 +432,7 @@ module.exports = function createAdventure(d) {
     const a = st.adv;
     if (!a) return;
     a.hp.delete(id); a.max.delete(id); a.down.delete(id);
+    a.ghost.delete(id); a.ghostCd.delete(id);
   }
   // всё, что нужно клиенту: при старте раунда (hsPhase) и вошедшему посреди (hsState)
   function state(st) {
@@ -420,9 +443,10 @@ module.exports = function createAdventure(d) {
              en: a.en.filter(e => e.hp > 0).map(e => [e.id, e.k, Math.round(e.x), Math.round(e.y), e.dir, e.hp, e.max]),
              floor: a.floor + 1, floors: a.meta.floors ? a.meta.floors.length : 0, gates: a.gates.slice(),
              allGates: a.meta.floors ? a.meta.floors.map(f => f.gate).filter(Boolean) : [],
-             core: a.core, wave: a.wave + 1, waves: a.waves ? a.waves.length : 0, cls: obj(st.advClass || new Map()) };
+             core: a.core, wave: a.wave + 1, waves: a.waves ? a.waves.length : 0, cls: obj(st.advClass || new Map()),
+             ghost: obj(a.ghost) };
   }
-  return { isAdv, parseMap, fromObjects, pick, roundMs, classes, classOf, pickClass, start, lobby, tick, shot, hit, heal, reveal, award, join, leave,
+  return { isAdv, parseMap, fromObjects, pick, roundMs, classes, classOf, pickClass, start, lobby, tick, shot, hit, heal, ghostOn, reveal, award, join, leave,
            state, KINDS, CLASSES, WPN, HEAL };
 };
 module.exports.isAdv = isAdv;

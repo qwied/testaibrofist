@@ -2888,10 +2888,12 @@
      в секунду; финишировал быстрее прежнего — запись сохраняется в этом браузере для этой карты,
      и в следующих забегах полупрозрачная фигурка бежит рядом твоим лучшим путём. */
   var ghostRec = null, ghostBest = null, ghostKey = '', ghostLastT = 0, ghostSaved = false;
+  var ghostPbStart = null;   // рекорд этой карты на момент старта забега (для анализа спидрана)
   var ghostOn = (function () { try { return localStorage.getItem('bfGhost') !== '0'; } catch (e) { return true; } })();
   function ghostLoad(key) {
     ghostKey = key; ghostBest = null;
     try { var g = JSON.parse(localStorage.getItem('bfGhost:' + key) || 'null'); if (g && g.t > 0 && Array.isArray(g.p)) ghostBest = g; } catch (e) {}
+    ghostPbStart = ghostBest ? ghostBest.t : null;
   }
   setInterval(function () {
     if (!ghostOn || MODE !== 'race' || STORY || !GAME.playing || !currentMap || !GAME.pl) return;
@@ -2986,7 +2988,49 @@
     if (VIEW || MODE !== 'race' || !socket || !GAME.playing || !GAME.done || finSent) return;
     finSent = true;
     if (window.BFSound) BFSound.win();
+    speedrunPanel();
     socket.emit('raceFinish', currentMap ? { author: currentMap.author, mapName: currentMap.mapName } : {});
+  }
+
+  /* ---------- Анализ спидрана (идея с фото «SPEEDRUN ANALYSIS») ----------
+     Один раз на финише показываем три пути: самый быстрый — личный рекорд этой карты,
+     оптимальный — следующая цель (на 3% быстрее рекорда), альтернативный — призрак
+     лучшего забега, который бежит рядом. Работает и в песочнице, и на сервере: всё
+     считается из времени забега и локальной записи призрака. */
+  var srPanel = null, srPanelT = null;
+  function speedrunPanel() {
+    if (!currentMap) return;
+    var t = GAME.timeMs || 0;
+    if (!t) return;
+    var pb = (ghostPbStart != null && ghostPbStart > 0) ? ghostPbStart : null;
+    var isNew = pb == null || t < pb;
+    var fmt = function (ms) { return (ms / 1000).toFixed(2) + ' s'; };
+    var rows = [
+      [TR('srThis', 'This run'), fmt(t), isNew ? '#4f46e5' : '#111827'],
+      [TR('srFastest', 'Fastest way'), isNew ? TR('srNew', 'NEW BEST') : fmt(pb), isNew ? '#16a34a' : '#111827'],
+      [TR('srOptimal', 'Optimal way'), isNew ? fmt(Math.round(t * 1.03)) : fmt(Math.round(pb * 0.97)), '#111827']
+    ];
+    if (!srPanel || !srPanel.parentNode) {
+      srPanel = document.createElement('div');
+      srPanel.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:66;display:none;'
+        + 'min-width:280px;max-width:min(90vw,360px);padding:12px 16px;border-radius:14px;border:1px solid #d7dee7;'
+        + 'background:rgba(255,255,255,.97);color:#111827;box-shadow:0 18px 40px -18px rgba(15,23,42,.55);'
+        + 'font:600 13px sans-serif;cursor:default';
+      document.body.appendChild(srPanel);
+    }
+    var h = '<div style="font-weight:800;font-size:12px;letter-spacing:.8px;margin-bottom:8px;color:#4f46e5">'
+      + esc(TR('srTitle', 'SPEEDRUN ANALYSIS')) + '</div>';
+    rows.forEach(function (r) {
+      h += '<div style="display:flex;justify-content:space-between;gap:16px;padding:3px 0">'
+        + '<span>' + esc(r[0]) + '</span><b style="color:' + r[2] + '">' + esc(r[1]) + '</b></div>';
+    });
+    h += '<div style="margin-top:7px;padding-top:7px;border-top:1px solid #e5e7eb;color:#6b7280;font-weight:500;font-size:12px">'
+      + esc(TR('srOptHint', 'next target: 3% off your best'))
+      + '<br>' + esc(TR('srAltHint', 'your best run replays beside you as a ghost')) + '</div>';
+    srPanel.innerHTML = h;
+    srPanel.style.display = 'block';
+    clearTimeout(srPanelT);
+    srPanelT = setTimeout(function () { srPanel.style.display = 'none'; }, 8000);
   }
 
   // ---------- сеть ----------
@@ -5168,18 +5212,66 @@
   var ADV_KIND = { slime: { w: 40, h: 46 }, skeleton: { w: 34, h: 96 }, bat: { w: 56, h: 30 }, knight: { w: 44, h: 100 },
                    ogre: { w: 52, h: 116 }, boss: { w: 72, h: 190 } };
   var ADV_HEAL_CD = 8000;
-  var adv = null;                // состояние раунда: { v, hp, max, down, kills, en, floor, floors, gates, allGates, core, wave, waves }
+  var adv = null;                // состояние раунда: { v, hp, max, down, kills, en, floor, floors, gates, allGates, core, wave, waves, ghost }
   var advCls = {};               // у кого какой класс (лобби и раунд)
+  var advGhostHold = 0;          // с какого момента держим Ctrl (0 — не держим)
+  var ADV_GHOST_HOLD = 3000, ADV_GHOST_DUR = 10000;
   var advShots = [], advFx = [], advLastFire = 0, advHealAt = 0, advSeq = 1, advSlam = null, advSlamTold = false;
   function advV(v) { return v === 'quest' || v === 'defense'; }
   function advOn() { return MODE === 'hideAndSeek' && phase === 'round' && !!adv && advV(hsVariant); }
   function myCls() { return (socket && advCls[socket.id]) || 'warrior'; }
   function advAlive(id) { return !!adv && (adv.hp[id] | 0) > 0 && adv.down.indexOf(id) === -1; }
+  function advGhosted(id) { return !!adv && Number(adv.ghost[id] || 0) > Date.now(); }
+
+  /* ---------- призрак (идея с фото «Two Player Adventure») ----------
+     Застрял — держи Ctrl 3 секунды: полоска заполняется над головой, потом
+     реплика «advGhost» уходит на сервер (или в offline-контроллер), и 10 секунд
+     враги не достают. Бить в призраке нельзя — это побег, а не оружие. */
+  var advGhostBar = null;
+  function advGhostBarShow(v, p) {
+    if (!v) { if (advGhostBar) advGhostBar.style.display = 'none'; return; }
+    if (!advGhostBar || !advGhostBar.parentNode) {
+      advGhostBar = document.createElement('div');
+      advGhostBar.style.cssText = 'position:fixed;left:50%;bottom:180px;transform:translateX(-50%);z-index:64;display:none;'
+        + 'width:170px;padding:7px 10px 9px;border-radius:12px;border:1px solid #d7dee7;background:rgba(255,255,255,.94);'
+        + 'box-shadow:0 10px 26px -12px rgba(15,23,42,.5);font:600 11px sans-serif;color:#111827;text-align:center';
+      advGhostBar.innerHTML = '<span></span><i style="display:block;height:6px;margin-top:5px;border-radius:4px;background:#e5e7eb;overflow:hidden"><b style="display:block;height:100%;width:0;background:#4f46e5"></b></i>';
+      document.body.appendChild(advGhostBar);
+    }
+    advGhostBar.style.display = 'block';
+    advGhostBar.firstChild.textContent = v;
+    advGhostBar.lastChild.firstChild.style.width = Math.round((p || 0) * 100) + '%';
+  }
+  function advGhostHoldTick() {
+    if (!advOn() || !advGhostHold || GAME.frozen) { if (!advGhostHold) advGhostBarShow(false, 0); advGhostHold = advOn() ? advGhostHold : 0; if (!advOn()) advGhostBarShow(false, 0); return; }
+    var held = Date.now() - advGhostHold, p = Math.min(1, held / ADV_GHOST_HOLD);
+    if (advGhosted(socket.id)) { advGhostHold = 0; advGhostBarShow(false, 0); return; }
+    if (held >= ADV_GHOST_HOLD) {
+      advGhostHold = 0;
+      advGhostBarShow(false, 0);
+      if (socket) socket.emit('advGhost', {});
+      return;
+    }
+    advGhostBarShow(TR('advGhostHold', 'Ghost: hold Ctrl…'), p);
+  }
+  setInterval(advGhostHoldTick, 120);
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'ControlLeft' && e.code !== 'ControlRight') return;
+    if (document.activeElement === inp || isTypingElsewhere()) return;
+    if (!advOn() || !socket || advGhostHold) return;
+    if (!advAlive(socket.id) || GAME.frozen) return;
+    advGhostHold = Date.now();
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.code !== 'ControlLeft' && e.code !== 'ControlRight') return;
+    if (advGhostHold) { advGhostHold = 0; advGhostBarShow(false, 0); }
+  });
   function clsName(c) { return ADV_CLS[c] ? TR(ADV_CLS[c].key, ADV_CLS[c].ru) : ''; }
 
   function advSet(d) {
     adv = d ? { v: d.v, hp: d.hp || {}, max: d.max || {}, down: d.down || [], kills: d.kills || {}, en: {}, floor: d.floor | 0, floors: d.floors | 0,
-                gates: d.gates || [], allGates: d.allGates || [], core: d.core || null, wave: d.wave | 0, waves: d.waves | 0 } : null;
+                gates: d.gates || [], allGates: d.allGates || [], core: d.core || null, wave: d.wave | 0, waves: d.waves | 0,
+                ghost: d.ghost || {} } : null;
     if (d && d.cls) Object.keys(d.cls).forEach(function (id) { advCls[id] = d.cls[id]; });
     if (adv) (d.en || []).forEach(advPutEnemy);
     advShots = []; advFx = []; advSlam = null; advSlamTold = false;
@@ -5216,6 +5308,7 @@
   }
   function advAttack() {
     if (!advOn() || !socket || !advAlive(socket.id) || GAME.frozen) return;
+    if (advGhosted(socket.id)) return;              // призрак не дерётся: это побег
     var c = myCls(), w = ADV_CLS[c].w, W = ADV_WPN[w], now = Date.now();
     if (now - advLastFire < W.cd) return;
     advLastFire = now;
@@ -5361,10 +5454,33 @@
     ctx.fillStyle = 'rgba(17,24,39,.6)'; ctx.fillRect(e.x - bw / 2 - 1, y - 13, bw + 2, 7);
     ctx.fillStyle = e.k === 'boss' ? '#a855f7' : k > 0.5 ? '#22c55e' : '#ef4444'; ctx.fillRect(e.x - bw / 2, y - 12, bw * k, 5);
   }
+  /* Дымка призрака: мягкий ореол + остаток времени по дуге. Цвета строгие:
+     полупрозрачный белый и синий контур, без эмодзи и пёстрых красок. */
+  function advGhostAura(ctx, cx, cy, until) {
+    var r = 34, t = Math.max(0, Math.min(1, ((until || 0) - Date.now()) / ADV_GHOST_DUR));
+    ctx.save();
+    ctx.globalAlpha = 0.35 + 0.12 * Math.sin(Date.now() / 240);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, r + 7, -Math.PI / 2, -Math.PI / 2 + 6.2832 * t); ctx.stroke();
+    ctx.restore();
+  }
   function drawAdv(ctx) {
     if (!adv) return;
     advStepShots();
     var now = Date.now();
+    if (socket && advOn()) {
+      var dead = !advAlive(socket.id), gh = advGhosted(socket.id);
+      GAME.myAlpha = dead ? 0.3 : gh ? 0.45 : 1;
+      if (gh && GAME.pl) advGhostAura(ctx, GAME.pl.x + GAME.pl.w / 2, GAME.pl.y + GAME.pl.h / 2, adv.ghost[socket.id]);
+    }
+    if (socket) Object.keys(others).forEach(function (id) {
+      var o = others[id];
+      if (!o || o.gone || !advGhosted(id)) return;
+      advGhostAura(ctx, o.x + (o.w || 30) / 2, o.y + (o.h || 100) / 2, adv.ghost[id]);
+    });
     Object.keys(adv.en).forEach(function (id) {
       var e = adv.en[id];
       e.x += (e.tx - e.x) * 0.25; e.y += (e.ty - e.y) * 0.25;
@@ -5461,10 +5577,16 @@
     if (!box || !advOn()) return;
     box.style.display = '';
     var alive = Object.keys(adv.en).length;
-    box.innerHTML = adv.v === 'quest'
+    var head = adv.v === 'quest'
       ? esc(TR('advFloorLbl', 'Этаж')) + ' <b>' + adv.floor + '/' + adv.floors + '</b> · ' + esc(TR('advEnemiesLbl', 'Враги')) + ': <b>' + alive + '</b>'
       : esc(TR('advWaveLbl', 'Волна')) + ' <b>' + Math.max(1, adv.wave) + '/' + adv.waves + '</b> · ' + esc(TR('advCoreLbl', 'Кристалл'))
         + ': <b style="color:#7c3aed">' + (adv.core ? adv.core.hp + '/' + adv.core.max : '—') + '</b>';
+    // призрак: сколько секунд ещё нельзя трогать (подсказка про Ctrl — один раз в чат не нужна, есть в Tips)
+    if (socket && advGhosted(socket.id)) {
+      var left = Math.ceil((adv.ghost[socket.id] - Date.now()) / 1000);
+      head += ' · <span style="color:#4f46e5">' + esc(TR('advGhostLbl', 'Ghost')) + ' ' + left + 's</span>';
+    }
+    box.innerHTML = head;
   }
   // лобби приключения: выбор класса и состав команды
   function renderAdvPick() {
@@ -5595,6 +5717,11 @@
       var e = adv.en[d.e];
       advSlam = { x: d.x, y: e ? e.ty : 0, r: d.r || 320, until: Date.now() + (d.ms || 800) };
       if (!advSlamTold) { advSlamTold = true; log(TR('advSlam', 'Босс бьёт о землю — подпрыгни!')); }
+    });
+    socket.on('advGhost', function (d) {
+      if (!d || !adv || d.id == null) return;
+      adv.ghost[d.id] = Date.now() + (Number(d.dur) || ADV_GHOST_DUR);
+      if (String(d.id) === String(socket.id)) { advSyncMe(); log(TR('advGhostOn', 'Ghost: enemies cannot touch you for 10 s')); }
     });
     socket.on('advBossCall', function () { log(TR('advBossCall', 'Босс зовёт на помощь скелетов!')); });
     socket.on('advHeal', function (d) {
