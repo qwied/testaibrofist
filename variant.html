@@ -5,7 +5,7 @@
 <title>AIBrofist</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="AIBrofist game modes: Murder Mystery, Team Battle and War on player-made maps.">
-<link rel="stylesheet" href="ui.css?v=242">
+<link rel="stylesheet" href="ui.css?v=243">
 <script src="offline.js?v=10"></script>
 <script src="offlineServer.js?v=15"></script>
 <script src="theme.js?v=243"></script>
@@ -38,6 +38,20 @@
 .mdBack:hover{color:var(--ink)}
 @media (pointer:coarse){ .mdBack{line-height:44px} }
 .mdStory{margin-top:16px}
+.mdQuote{display:none;margin:-4px 0 16px;padding:8px 14px;border-left:3px solid var(--blue);
+  font-style:italic;color:var(--muted);font-size:15px;line-height:1.5}
+.mdAltRow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.mdAltBtn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;
+  border:1.5px solid var(--line);background:var(--panel,#fff);color:var(--ink);
+  text-decoration:none;font-weight:700;font-size:14px;letter-spacing:.3px;text-transform:uppercase;cursor:pointer}
+.mdAltBtn:hover{border-color:#4f46e5;color:#4f46e5}
+.mdAltBtn svg{width:16px;height:16px;flex:0 0 auto}
+.mdFlags{display:flex;gap:8px;margin-left:auto}
+.mdFlag{width:30px;height:22px;border-radius:4px;overflow:hidden;cursor:pointer;padding:0;
+  border:1.5px solid var(--line);background:var(--panel,#fff);display:block}
+.mdFlag svg{display:block;width:100%;height:100%}
+.mdFlag.on{border-color:#4f46e5;box-shadow:0 0 0 2px rgba(79,70,229,.25)}
+.mdFlag:hover{border-color:#4f46e5}
 .mdStoryBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:12px 22px;border-radius:12px;border:2px solid var(--blue);
   color:var(--blue);text-decoration:none;font-weight:700;font-size:15px}
@@ -77,11 +91,20 @@
     <div class="mdArt"><img id="mdImg" src="" alt=""></div>
     <div>
       <div class="mdName" id="mdName"></div>
+      <div class="mdQuote" id="mdQuote" data-i18n="advQuote">Can you please help me, I stuck here?</div>
       <div class="mdText" id="mdText"></div>
       <ul class="mdList" id="mdList"></ul>
       <div class="rlTitle" data-i18n="roomListTitle">Комнаты</div>
       <div class="rlBox" id="roomList"></div>
       <button class="mdPlay" id="mdPlay" data-i18n="play">ИГРАТЬ</button>
+      <div class="mdAltRow">
+        <a class="mdAltBtn" href="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span data-i18n="avatar">Avatar</span></a>
+        <a class="mdAltBtn" href="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6l6-4 6 4v6"/><path d="M3 20h18"/><path d="M12 10V4l4 2"/></svg><span data-i18n="training">Training</span></a>
+        <div class="mdFlags">
+          <button class="mdFlag" id="flagEn" type="button" title="English" aria-label="English"><svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#b22234"/><rect y="1.7" width="30" height="1.7" fill="#fff"/><rect y="5.1" width="30" height="1.7" fill="#fff"/><rect y="8.5" width="30" height="1.7" fill="#fff"/><rect y="11.9" width="30" height="1.7" fill="#fff"/><rect y="15.3" width="30" height="1.7" fill="#fff"/><rect y="18.7" width="30" height="1.7" fill="#fff"/><rect width="13" height="10.2" fill="#3c3b6e"/></svg></button>
+          <button class="mdFlag" id="flagRu" type="button" title="Русский" aria-label="Русский"><svg viewBox="0 0 30 22"><rect width="30" height="7.33" fill="#ffffff"/><rect y="7.33" width="30" height="7.33" fill="#0039a6"/><rect y="14.66" width="30" height="7.34" fill="#d52b1e"/></svg></button>
+        </div>
+      </div>
       <a class="mdBack" href="./" data-i18n="mdBack">На главную</a>
     </div>
   </div>
@@ -103,7 +126,7 @@
     'party':          { v: 'party',  name: 'modeParty',  text: 'partyText', img: 'mode-party.png',
                         rules: ['partyRule1', 'partyRule2', 'partyRule3', 'partyRule4', 'partyRuleStart'] },
     'adventure':      { v: 'adventure', name: 'modeAdventure', text: 'adventureText', img: 'mode-adventure.png',
-                        rules: ['advRule1', 'advRule2', 'advRule3', 'advRule4', 'advRule5', 'advRuleStart'] }
+                        rules: ['advRule1', 'advRule2', 'advRule3', 'advRule4', 'advRule5', 'advRuleStart'], quote: true }
   };
   var key = location.pathname.split('/').pop().replace(/\.html$/, '');
   var c = V[key] || V['murder-mystery'];
@@ -111,6 +134,8 @@
   img.src = c.img + '?v=2';
   document.getElementById('mdName').setAttribute('data-i18n', c.name);
   document.getElementById('mdText').setAttribute('data-i18n', c.text);
+  /* Классическая фраза со страницы Two Player Adventure (фото): показываем только на adventure */
+  if (c.quote) document.getElementById('mdQuote').style.display = 'block';
   var list = document.getElementById('mdList');
   c.rules.forEach(function (k) {
     var li = document.createElement('li');
@@ -122,13 +147,14 @@
 })();
 </script>
 <link rel="stylesheet" href="mobile.css?v=240">
-<script src="i18n.js?v=247"></script>
+<script src="i18n.js?v=248"></script>
+<script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="skinAvatar.js?v=240" defer></script>
-<script src="shell.js?v=244"></script>
+<script src="shell.js?v=245"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=243" defer></script>
+<script src="account.js?v=244" defer></script>
 <script src="roomList.js?v=242"></script>
 <script>
 document.getElementById('mdPlay').onclick = function () {
@@ -143,6 +169,21 @@ function bfVariantTitle() {
 }
 bfVariantTitle();
 window.addEventListener('bf-lang', bfVariantTitle);
+/* Флажки EN/RU рядом с кнопками (как на фото страницы Two Player Adventure):
+   переключают язык всего сайта сразу, без сервера выбор тоже работает. */
+(function () {
+  var en = document.getElementById('flagEn'), ru = document.getElementById('flagRu');
+  if (!en || !ru || !window.I18N) return;
+  function paint() {
+    var cur = I18N.current;
+    en.classList.toggle('on', cur === 'en');
+    ru.classList.toggle('on', cur === 'ru');
+  }
+  en.onclick = function () { I18N.set('en'); };
+  ru.onclick = function () { I18N.set('ru'); };
+  window.addEventListener('bf-lang', paint);
+  paint();
+})();
 </script>
 </body>
 </html>

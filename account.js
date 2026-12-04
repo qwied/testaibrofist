@@ -475,6 +475,9 @@
        + '<div id="bfThemeBox"></div>'
        + '<div class="bf-sec">' + T('language', 'Язык') + '</div>'
        + '<div class="bf-row" id="bfLangRow"></div>'
+       + '<div class="bf-sec">' + T('changeFont', 'Шрифт') + '</div>'
+       + '<div class="bf-h">' + T('fontHint', 'Шрифт интерфейса: тот же набор, что и в старом окне входа brofist.io.') + '</div>'
+       + '<div class="bf-row" id="bfFontRow" style="flex-wrap:wrap"></div>'
        + '<div class="bf-sec">' + T('chatSection', 'Чат') + '</div>'
        + '<div class="bf-h">' + T('chatHint',
            'Скрывает у тебя Messages (пункт меню и значок непрочитанного) и чужие '
@@ -515,6 +518,7 @@
     };
     drawTheme();
     drawLang(name);
+    if (window.BFFONT) BFFONT.chips(box.querySelector('#bfFontRow'));
     drawChatPref();
     drawDiscordLink();
     box.querySelector('#bfProfile').onclick = function () {

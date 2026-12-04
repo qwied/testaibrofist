@@ -393,6 +393,8 @@
 
     /* ---------- язык ---------- */
     language: "Language",
+    changeFont: "Change font",
+    fontHint: "Interface font: the same set of four fonts as the old brofist.io sign-in window had.",
 
     chatSection: "Chat",
     chatHint: "Hides Messages for you (the menu item and its unread badge) and other "
@@ -672,6 +674,7 @@
     dailyBonus: "bonus coins for your first finish",
     dailyStreak: "Streak",
     training: "Training",
+    advQuote: "Can you please help me, I stuck here?",
     trainingIntro: "Progressive training maps, easiest first. Finish a tier, move to the next one, beat your own best times. Works online and offline.",
     trAll: "All",
     trPrev: "Prev", trNext: "Next",
@@ -685,9 +688,10 @@
     advGhostHold: "Ghost: hold Ctrl…",
     advGhostOn: "Ghost: enemies cannot touch you for 10 s",
     advGhostLbl: "Ghost",
-    cjTag: "Corner jump", ejTag: "Edge jump",
+    cjTag: "G1 Corner jump", ejTag: "E1 Edge jump",
     srTitle: "SPEEDRUN ANALYSIS", srThis: "This run", srFastest: "Fastest way",
     srOptimal: "Optimal way", srAlt: "Alternative way", srNew: "NEW BEST",
+    srTech: "Techniques", srGhostTag: "ghost",
     srOptHint: "next target: 3% off your best", srAltHint: "your best run replays beside you as a ghost",
     mapRecordMsg: "Record! You are #{p} in this map's best times ({t} s).",
     mapRecordBig: "Map record!",
@@ -2064,6 +2068,8 @@
     unlockThemes: "Открыть темы",
     defaultTheme: "Вернуть обычное оформление",
     language: "Язык",
+    changeFont: "Сменить шрифт",
+    fontHint: "Шрифт интерфейса: тот же набор из четырёх шрифтов, что и в старом окне входа brofist.io.",
 
     chatSection: "Чат",
     chatHint: "Скрывает у тебя Messages (пункт меню и значок непрочитанного) и чужие "
@@ -2334,6 +2340,7 @@
     dailyBonus: "бонус монет за первый финиш",
     dailyStreak: "Серия",
     training: "Тренировка",
+    advQuote: "Помоги мне, пожалуйста, я застрял здесь?",
     trainingIntro: "Прогрессивные тренировочные карты — от самых простых. Пройди уровень, переходи к следующему, бей собственные рекорды. Работает и без сервера.",
     trAll: "Все",
     trPrev: "Назад", trNext: "Далее",
@@ -2347,9 +2354,10 @@
     advGhostHold: "Призрак: держи Ctrl…",
     advGhostOn: "Призрак: враги 10 секунд не достают",
     advGhostLbl: "Призрак",
-    cjTag: "Corner jump", ejTag: "Edge jump",
+    cjTag: "G1 Corner jump", ejTag: "E1 Edge jump",
     srTitle: "АНАЛИЗ СПИДРАНА", srThis: "Этот забег", srFastest: "Самый быстрый путь",
     srOptimal: "Оптимальный путь", srAlt: "Альтернативный путь", srNew: "НОВЫЙ РЕКОРД",
+    srTech: "Приёмы", srGhostTag: "призрак",
     srOptHint: "следующая цель: на 3% быстрее рекорда", srAltHint: "лучший забег бежит рядом призраком",
     mapRecordMsg: "Рекорд! Ты {p}-й в таблице лучших времён этой карты ({t} с).",
     mapRecordBig: "Рекорд карты!",
@@ -3490,11 +3498,14 @@
     try { cached = localStorage.getItem('bfLang'); } catch (e) {}
     setLang(LANGS.indexOf(cached) !== -1 ? cached : 'en', true);
 
-    // в аккаунте может лежать другой выбор — он главнее браузерного
+    // в аккаунте может лежать другой выбор — он главнее браузерного,
+    // но только у вошедшего игрока: гостю сервер язык не называет,
+    // и перебивать его локальный выбор пустым «en» нельзя (флажки EN/RU
+    // иначе сбрасывались бы при каждой загрузке страницы)
     fetch('/i18n/get', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d && d.lang && LANGS.indexOf(d.lang) !== -1 && d.lang !== lang) setLang(d.lang, true);
+        if (d && d.guest === false && d.lang && LANGS.indexOf(d.lang) !== -1 && d.lang !== lang) setLang(d.lang, true);
       })
       .catch(function () {});
 

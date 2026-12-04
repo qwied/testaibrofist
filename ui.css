@@ -94,6 +94,16 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,san
 .bfChev{flex:0 0 auto;opacity:.55;display:flex}
 .bfSocial{display:flex;flex-direction:column;gap:1px;margin-top:7px;
   padding-top:7px;border-top:1px solid var(--sb-line)}
+/* Переключатель языка: два флажка EN/RU (SVG, без эмодзи) — активный
+   подсвечен рамкой в цвет бренда */
+.bfLangRow{display:flex;gap:6px;margin-top:7px;padding:7px 10px 0}
+.bfFlag{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;
+  border:1.5px solid var(--sb-line);background:transparent;color:var(--sb-ink);cursor:pointer;
+  font:700 11px/1 ui-sans-serif,sans-serif;letter-spacing:.5px}
+.bfFlag svg{width:20px;height:14px;border-radius:2px;display:block;
+  outline:1px solid rgba(15,23,42,.18);outline-offset:-1px}
+.bfFlag:hover{border-color:#4f46e5;color:#4f46e5}
+.bfFlag.on{border-color:#4f46e5;color:#4f46e5;background:rgba(79,70,229,.08)}
 .bfBottom{margin-top:auto;padding-top:9px;border-top:1px solid var(--sb-line);
   display:flex;flex-direction:column;gap:2px}
 .bfCoin{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--gold);
@@ -284,6 +294,9 @@ body.bfHasSidebar{padding-left:var(--sbw)}
   .bfNavItem{padding:8px 6px;font-size:12.5px;gap:7px;border-radius:7px;
     white-space:normal;line-height:1.25;min-height:36px}
   .bfSocial{margin-top:7px;padding-top:7px}
+  .bfLangRow{padding:6px 6px 0;gap:4px}
+  .bfFlag{padding:4px 6px;font-size:10px}
+  .bfFlag svg{width:16px;height:11px}
   .bfBottom{padding-top:8px}
   .bfCoin{padding:6px 6px;font-size:13px;gap:5px}
   /* Строка профиля — самая тесная в панели: аватар, ник и стрелка в один
@@ -351,6 +364,7 @@ body.bfHasSidebar{padding-left:calc(var(--sbw) + env(safe-area-inset-left,0px));
   .bfSocial{grid-area:social;flex-direction:row;margin:0;padding:0;border-top:none;gap:2px}
   .bfSocial .bfNavItem{width:44px;justify-content:center;padding:0}
   .bfSocial .bfNavItem span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .bfLangRow{display:none}
   .bfBottom{grid-area:bottom;align-self:end;margin-top:0;padding-top:4px}
   .bfProfileRow{min-height:44px;padding:4px 7px}
   .bfDrop{left:calc(232px + 8px + env(safe-area-inset-left,0px));right:auto;bottom:8px;min-width:200px}

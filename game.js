@@ -2993,10 +2993,14 @@
   }
 
   /* ---------- Анализ спидрана (идея с фото «SPEEDRUN ANALYSIS») ----------
-     Один раз на финише показываем три пути: самый быстрый — личный рекорд этой карты,
-     оптимальный — следующая цель (на 3% быстрее рекорда), альтернативный — призрак
-     лучшего забега, который бежит рядом. Работает и в песочнице, и на сервере: всё
-     считается из времени забега и локальной записи призрака. */
+     Один раз на финише показываем пути как на легенде фото-маршрута:
+     самый быстрый — личный рекорд этой карты, оптимальный — следующая цель
+     (на 3% быстрее рекорда), альтернативный — призрак лучшего забега, который
+     бежит рядом. Ниже — какие приёмы были в забеге: G1 corner jump (прыжок
+     в упор к стене) и E1 edge jump (прыжок в первые кадры койот-окна) —
+     те же названия, что на легенде фото с маршрутами. Работает и в
+     песочнице, и на сервере: всё считается из времени забега и локальной
+     записи призрака. */
   var srPanel = null, srPanelT = null;
   function speedrunPanel() {
     if (!currentMap) return;
@@ -3008,8 +3012,16 @@
     var rows = [
       [TR('srThis', 'This run'), fmt(t), isNew ? '#4f46e5' : '#111827'],
       [TR('srFastest', 'Fastest way'), isNew ? TR('srNew', 'NEW BEST') : fmt(pb), isNew ? '#16a34a' : '#111827'],
-      [TR('srOptimal', 'Optimal way'), isNew ? fmt(Math.round(t * 1.03)) : fmt(Math.round(pb * 0.97)), '#111827']
+      [TR('srOptimal', 'Optimal way'), isNew ? fmt(Math.round(t * 1.03)) : fmt(Math.round(pb * 0.97)), '#111827'],
+      /* Альтернативный путь — это призрак: предыдущий лучший забег, с которым
+         ты бежал рядом. Нет рекорда — альтернатива совпадает с этим забегом. */
+      [TR('srAlt', 'Alternative way'), fmt(pb || t) + (pb != null ? ' (' + TR('srGhostTag', 'ghost') + ')' : ''), '#6b7280']
     ];
+    /* Приёмы забега: клиент запоминает моменты G1/EJ (см. физику прыжка в game.html),
+       здесь из них собирается строка «Techniques: G1 corner jump, E1 edge jump». */
+    var techs = [];
+    if (GAME.pl && GAME.pl._cjUsed) techs.push(TR('cjTag', 'G1 Corner jump'));
+    if (GAME.pl && GAME.pl._ejUsed) techs.push(TR('ejTag', 'E1 Edge jump'));
     if (!srPanel || !srPanel.parentNode) {
       srPanel = document.createElement('div');
       srPanel.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:66;display:none;'
@@ -3024,6 +3036,10 @@
       h += '<div style="display:flex;justify-content:space-between;gap:16px;padding:3px 0">'
         + '<span>' + esc(r[0]) + '</span><b style="color:' + r[2] + '">' + esc(r[1]) + '</b></div>';
     });
+    if (techs.length) {
+      h += '<div style="display:flex;justify-content:space-between;gap:16px;padding:3px 0;border-top:1px dashed #e5e7eb;margin-top:5px">'
+        + '<span>' + esc(TR('srTech', 'Techniques')) + '</span><b style="color:#4f46e5">' + esc(techs.join(', ')) + '</b></div>';
+    }
     h += '<div style="margin-top:7px;padding-top:7px;border-top:1px solid #e5e7eb;color:#6b7280;font-weight:500;font-size:12px">'
       + esc(TR('srOptHint', 'next target: 3% off your best'))
       + '<br>' + esc(TR('srAltHint', 'your best run replays beside you as a ghost')) + '</div>';

@@ -2,6 +2,10 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Change font, language flags and speedrun routes",
+   "text": "The sign-in window got the old Change font dropdown back: Arial Black, Arial, Calibri and Candara, and the choice applies to the whole site instantly (also in Settings). Two little flags EN/RU now sit in the sidebar and on every mode page, and for guests the choice finally survives a page reload. The Adventure page shows its classic line 'Can you please help me, I stuck here?' with Avatar and Training buttons next to Play. The finish panel of a race lists all three routes like the speedrun legend: Fastest, Optimal and Alternative way, plus which techniques you used - G1 corner jump and E1 edge jump (the tags above your head use the same names)."
+  },
+  {
    "title": "Maps manager: folders, tournaments and moderation",
    "text": "Maps Browser gained a My maps view with folder tabs, an Unsorted tab and a green + Add folder link. Every own map now has a green Edit button, a folder selector and a trophy button to nominate it for the tournament. Approved entries show a Tournament badge on the new Tournament maps tab, where the owner reviews nominations with a green check or red cross. The owner can also hide rule-breaking maps from the catalog with Exclude and bring them back with Restore, without deleting anything. Map cards got a subtle hover lift, and all new texts work in both English and Russian."
   },

@@ -24,8 +24,8 @@ ok(/cj \? 1\.12 : ej \? 1\.06 : 1/.test(gh), 'CJ/EJ multipliers are small and ho
 
 console.log('3. Tags above the player:');
 ok(/function drawJumpTag/.test(gh) && /TR_TAG\('cjTag'/.test(gh), 'tag painter with translated text');
-ok(/cjTag: "Corner jump", ejTag: "Edge jump"/.test(i18), 'EN tag labels');
-ok(/cjTag: "Corner jump", ejTag: "Edge jump"/.test(i18.split('const RU')[1] || i18.slice(2000)), 'tag labels translated in RU table too');
+ok(/cjTag: "G1 Corner jump", ejTag: "E1 Edge jump"/.test(i18), 'EN tag labels (G1/E1 as on the routes photo)');
+ok(/cjTag: "G1 Corner jump", ejTag: "E1 Edge jump"/.test(i18.split('var RU = {')[1] || ''), 'tag labels translated in RU table too');
 
 console.log('4. Speedrun analysis panel:');
 ok(/function speedrunPanel/.test(gj) && /speedrunPanel\(\);/.test(gj), 'panel shown once per finish (checkRaceFinish)');

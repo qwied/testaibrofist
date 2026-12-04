@@ -78,7 +78,8 @@ const PUBLIC_JS = new Set([
   'roomlist.js', 'shell.js', 'skinavatar.js', 'skincanvas.js', 'skinrender.js',
   'sound.js', 'theme.js', 'livetext.js', 'cosmdraw.js', 'lobbychat.js',
   'noteblocks.js', 'voice.js',   // ноты-блоки редактора и голосовой чат — клиентские скрипты
-  'menumusic.js'                 // музыка меню (#1479) — клиентский генеративный модуль
+  'menumusic.js',                // музыка меню (#1479) — клиентский генеративный модуль
+  'fontswitch.js'                // «Change font» — клиентский переключатель шрифта окна входа
 ]);
 // owner.js и adminAbuse.js разрешены здесь только затем, чтобы запрос дошёл
 // до своих маршрутов выше — там они проверяют права владельца отдельно.

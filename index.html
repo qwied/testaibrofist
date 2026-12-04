@@ -658,7 +658,7 @@ body{
 <script src="device.js?v=240"></script>
         <script src="sound.js?v=240"></script>
         <link rel="stylesheet" type="text/css" href="mobile.css?v=240">
-        <link rel="stylesheet" href="ui.css?v=242">
+        <link rel="stylesheet" href="ui.css?v=243">
         <script src="theme.js?v=243"></script>
         <script src="menuMusic.js?v=1" defer></script>
         <link rel="icon" href="favicon.ico" sizes="any">
@@ -683,12 +683,15 @@ body{
                 <!-- Login / sign up overlay -->
                 <div class="menuOverlay" id="menuOverlay">
                         <div class="overlay" id="overlay"></div>
-                        <div class="buttonsContainer" id="signInBox" style="display:none;height:241px;width:259px;">
+                        <div class="buttonsContainer" id="signInBox" style="display:none;height:290px;width:259px;">
                                 <div class="cross" id="signInClose">X</div>
                                 <div style="text-align:center;font-size:16px;color:#5b5b5b;">Sign In or Sign Up</div>
                                 <div class="button">Google</div>
                                 <div style="text-align:center;font-size:16px;color:#5b5b5b;margin-top:6px;">Sign In Only</div>
                                 <div class="button">Name &amp; Password</div>
+                                <!-- «Change font» — как на старом brofist.io: те же четыре шрифта -->
+                                <div style="text-align:center;font-size:14px;color:#5b5b5b;margin-top:10px;" data-i18n="changeFont">Change font</div>
+                                <div id="bfFontMount" style="margin:6px 14px 2px;"></div>
                         </div>
                 </div>
 
@@ -1025,6 +1028,9 @@ body{
                 function openSignIn() {
                         toggle(menuOverlay, true);
                         toggle(signInBox, true);
+                        // «Change font»: выпадающий список в том же окне (как на фото)
+                        var mount = document.getElementById('bfFontMount');
+                        if (mount && window.BFFONT && !mount.firstChild) mount.appendChild(BFFONT.selectEl());
                 }
                 function closeSignIn() {
                         toggle(menuOverlay, false);
@@ -1063,13 +1069,14 @@ body{
 })();
 </script>
 <script src="nav.js?v=240" defer></script>
-        <script src="account.js?v=243" defer></script>
-        <script src="i18n.js?v=247"></script>
+        <script src="account.js?v=244" defer></script>
+        <script src="i18n.js?v=248"></script>
+        <script src="fontSwitch.js?v=240"></script>
         <script src="owner.js?v=246" defer></script>
         <script src="coin.js?v=240"></script>
         <script src="skinRender.js?v=240"></script>
         <script src="skinAvatar.js?v=240" defer></script>
-        <script src="shell.js?v=244"></script>
+        <script src="shell.js?v=245"></script>
         <script src="profanity.js?v=240"></script>
         <script src="lobbyChat.js?v=241" defer></script>
 <script src="abuseShow.js?v=240" defer></script>

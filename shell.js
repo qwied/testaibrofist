@@ -208,6 +208,36 @@
     });
     head.appendChild(social);
 
+    /* Флажки EN/RU в сайдбаре (идея с фото страниц игры — язык переключается
+       флажками прямо на странице). Чистые SVG-флаги: эмодзи-флаги не
+       используем. Сервер не нужен: выбор живёт в localStorage (см. i18n.js),
+       а в аккаунте он всё равно сохранится через /i18n/set, когда сервер есть. */
+    var langRow = el('div', 'bfLangRow');
+    langRow.innerHTML =
+        '<button class="bfFlag" data-lang="en" type="button" title="English" aria-label="English">'
+      + '<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#b22234"/><rect y="1.7" width="30" height="1.7" fill="#fff"/><rect y="5.1" width="30" height="1.7" fill="#fff"/><rect y="8.5" width="30" height="1.7" fill="#fff"/><rect y="11.9" width="30" height="1.7" fill="#fff"/><rect y="15.3" width="30" height="1.7" fill="#fff"/><rect y="18.7" width="30" height="1.7" fill="#fff"/><rect width="13" height="10.2" fill="#3c3b6e"/></svg>'
+      + '<span>EN</span></button>'
+      + '<button class="bfFlag" data-lang="ru" type="button" title="Русский" aria-label="Русский">'
+      + '<svg viewBox="0 0 30 22"><rect width="30" height="7.33" fill="#ffffff"/><rect y="7.33" width="30" height="7.33" fill="#0039a6"/><rect y="14.66" width="30" height="7.34" fill="#d52b1e"/></svg>'
+      + '<span>RU</span></button>';
+    head.appendChild(langRow);
+
+    function paintLangFlags() {
+      if (!window.I18N) return;
+      var cur = I18N.current;
+      var btns = langRow.querySelectorAll('.bfFlag');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('on', btns[i].getAttribute('data-lang') === cur);
+      }
+    }
+    Array.prototype.forEach.call(langRow.querySelectorAll('.bfFlag'), function (b) {
+      b.addEventListener('click', function () {
+        if (window.I18N) I18N.set(b.getAttribute('data-lang'));
+      });
+    });
+    window.addEventListener('bf-lang', paintLangFlags);
+    paintLangFlags();
+
     var bottom = el('div', 'bfBottom');
     bottom.innerHTML =
       '<div class="bfCoin" id="bfHeadCoins" style="display:none">'
