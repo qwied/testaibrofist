@@ -62,9 +62,7 @@ function get(port, p, cb) {
   {
     const sv = read('server.js');
     ok('skinsBrowser в чистых адресах сервера', sv.includes("'servers', 'skinsBrowser', 'story'"));
-    const nav = read('nav.js'), tn = read('topnav.js');
-    ok('nav.js ведёт на skinsBrowser.html', nav.includes("'skinsBrowser.html'"));
-    ok('topnav.js ведёт на skinsBrowser.html', tn.includes("'skinsBrowser.html'"));
+    // Старая верхняя шапка, nav.js и её заплатка topnav.js удалены: меню — боковая панель (shell.js).
   }
 
   console.log('4. Живой сервер:');

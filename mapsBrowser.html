@@ -11,10 +11,10 @@
      фактором масштаба. Теперь полноразмерный масштаб 1:1, а колонки
      Play/Vote доступны свайпом вбок внутри каждой строки, как и раньше. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="ui.css?v=243">
+<link rel="stylesheet" href="ui.css?v=244">
 <script src="offline.js?v=10"></script>
 <script src="offlineServer.js?v=15"></script>
-<script src="theme.js?v=243"></script>
+<script src="theme.js?v=244"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
 <style>
@@ -82,8 +82,8 @@
 .mbFav{flex:0 0 auto;border:none;background:none;padding:0;font-size:17px;line-height:1;
   cursor:pointer;color:var(--line);min-width:28px;min-height:28px;
   display:flex;align-items:center;justify-content:center}
-.mbFav:hover{color:#e2a600}
-.mbFav.on{color:#e2a600}
+.mbFav:hover{color:#111827}
+.mbFav.on{color:#111827}
 .mbFavOnly{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);
   white-space:nowrap;cursor:pointer;user-select:none}
 .mbFavOnly input{width:19px;height:19px;cursor:pointer;accent-color:var(--blue)}
@@ -200,7 +200,7 @@
 .mbTools .mbPracticeOpts{padding-left:0}
 .mbPlays a{color:inherit;text-decoration:underline;cursor:pointer}
 .mbDaily{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border-radius:14px;
-  background:linear-gradient(90deg,#fef3c7,#fde68a);color:#111827;border:1px solid #f59e0b;font-size:14px}
+  background:var(--panel,#fff);color:var(--ink);border:1px solid #111827;font-size:14px}
 .mbDaily b{font-size:15px}
 .mbDaily .go{margin-left:auto;width:auto;display:inline-block;padding:8px 22px;font-size:14px;text-decoration:none;text-align:center}
 .mbPack{flex-direction:column;align-items:stretch}
@@ -208,10 +208,10 @@
 .mbPackList{display:flex;gap:6px;flex-wrap:wrap}
 .mbPackMap{border:1px solid var(--line,#ccd);background:var(--panel);border-radius:9px;padding:5px 10px;cursor:pointer;font:inherit;color:inherit}
 .mbPackMap.done{border-color:var(--green);color:var(--green)}
-.mbCatTag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:7px;background:rgba(80,120,255,.13);color:var(--blue);margin-left:6px;vertical-align:1px}
-.mbPromo{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:7px;background:#ffcd3c;color:#4a3500;margin-left:6px;vertical-align:1px;font-weight:700}
+.mbCatTag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:7px;background:rgba(17,24,39,.08);color:var(--blue);margin-left:6px;vertical-align:1px}
+.mbPromo{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:7px;background:#111827;color:#fff;margin-left:6px;vertical-align:1px;font-weight:700}
 .mbExtra select{font:inherit;font-size:13px;border-radius:8px;padding:4px 6px}
-.mbPromoBtn{border:1px solid #d9a400;color:#8a6500;background:var(--panel);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px}
+.mbPromoBtn{border:1px solid #111827;color:#111827;background:var(--panel);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px}
 </style>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -247,7 +247,7 @@
   border-radius:10px;background:#fff;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;
   box-shadow:0 2px 0 rgba(17,24,39,.06);transition:background .15s,color .15s,border-color .15s}
 .mbTabX:hover{color:var(--ink);border-color:#cfd6de}
-.mbTabX.on{color:var(--ink);border-color:var(--blue);background:var(--soft);box-shadow:0 2px 0 rgba(244,81,30,.18)}
+.mbTabX.on{color:var(--ink);border-color:#111827;background:var(--soft);box-shadow:0 2px 0 rgba(17,24,39,.12)}
 .mbTabX .dot{width:9px;height:9px;border-radius:3px;background:var(--tabc,#111827);flex:0 0 auto}
 .mbAddFolder{color:var(--green);font-weight:700;font-size:13px;background:none;border:none;cursor:pointer;
   padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
@@ -256,7 +256,7 @@
 /* бейджи состояния карты рядом с названием */
 .mbTag{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 8px;border-radius:999px;
   font-size:11px;font-style:normal;font-weight:700;vertical-align:1px;white-space:nowrap}
-.mbTag.tour{color:#8a5a00;background:#fff4d6;border:1px solid #ecd28a}
+.mbTag.tour{color:#111827;background:#f1f3f6;border:1px solid #d7dee6}
 .mbTag.pend{color:#556;background:#eef1f6;border:1px solid #d7dde5}
 .mbTag.hid{color:#a33;background:#fdecec;border:1px solid #efc2c2}
 
@@ -267,9 +267,9 @@
 .mbEdit:hover{background:var(--green);color:#fff}
 .mbFolderSel{padding:5px 8px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px;color:var(--ink);
   background:#fff;max-width:170px}
-.mbNominate{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9px;border:1.5px solid #ecd28a;
-  background:#fffdf2;color:#8a5a00;font-size:12.5px;font-weight:700;cursor:pointer}
-.mbNominate:hover{background:#fff4d6}
+.mbNominate{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9px;border:1px solid #cfd6de;
+  background:var(--panel,#fff);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer}
+.mbNominate:hover{border-color:#111827}
 
 /* голосование владельца по номинациям турнира (галочка/крестик на вкладке Tournament) */
 .mbRev{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;
@@ -352,7 +352,7 @@
   </div>
 </div>
 
-<link rel="stylesheet" href="mobile.css?v=240">
+<link rel="stylesheet" href="mobile.css?v=241">
 <script src="i18n.js?v=252"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>

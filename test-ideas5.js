@@ -160,7 +160,7 @@ function player(base, name, room) {
   {
     const th = read('theme.js');
     ok(/function season\(\)/.test(th) && /m === 11\) return 'winter'/.test(th) && /m === 9 && day >= 24\) return 'halloween'/.test(th), 'сезоны: декабрь — зима, конец октября — Хэллоуин');
-    ok(/SEASON_BASE = \{ winter: '#2f7dd1', halloween: '#c2410c' \}/.test(th), 'сезонные акценты');
+    ok(/SEASON_BASE = \{\}/.test(th), 'сезоны не перекрашивают интерфейс (строгий монохром)');
     ok(/function snow\(/.test(th) && /bfSnowFall/.test(th), 'падающий снег в декабре (CSS, без canvas)');
     ok(/palette\(seasonBase\(\)\)/.test(th), 'сезонный акцент применяется к палитре');
     const mm = read('menuMusic.js');

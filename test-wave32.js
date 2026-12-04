@@ -94,7 +94,7 @@ function get(port, p, cb) {
     // продакшен-страницы без эмодзи (sound.js не трогаем по запрету владельца)
     const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{2B00}-\u{2BFF}]/u;
     const pages = ['index.html', 'game.html', 'game.js', 'editor.html', 'users.html', 'mapsBrowser.html',
-                   'arcade.html', 'leaderboard.html', 'servers.html', 'quests.html', 'daily.html', 'shell.js', 'topnav.js'];
+                   'arcade.html', 'leaderboard.html', 'servers.html', 'quests.html', 'daily.html', 'shell.js'];
     let dirty = pages.filter(f => { try { return EMOJI.test(fs.readFileSync(path.join(__dirname, f), 'utf8')); } catch (e) { return true; } });
     ok(dirty.length === 0, 'в продакшен-страницах и скриптах нет эмодзи-глифов', dirty.join(', ') || '');
     const coin = read('coin.js');

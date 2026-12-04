@@ -74,7 +74,7 @@ app.use((req, res, next) => {
 const PUBLIC_JS = new Set([
   'abuseshow.js', 'account.js', 'adminabuse.js', 'coin.js', 'consent.js',
   'dailyreward.js', 'device.js', 'editorai.js', 'editorhelp.js', 'game.js',
-  'gifplayer.js', 'gifuct.bundle.js', 'i18n.js', 'nav.js', 'owner.js',
+  'gifplayer.js', 'gifuct.bundle.js', 'i18n.js', 'owner.js',
   'roomlist.js', 'shell.js', 'skinavatar.js', 'skincanvas.js', 'skinrender.js',
   'sound.js', 'theme.js', 'livetext.js', 'cosmdraw.js', 'lobbychat.js',
   'noteblocks.js', 'voice.js',   // ноты-блоки редактора и голосовой чат — клиентские скрипты

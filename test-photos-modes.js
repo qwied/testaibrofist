@@ -14,9 +14,8 @@ const idx = R('index.html'), variant = R('variant.html'), shell = R('shell.js'),
 
 console.log('1. Change font (photo IMG_3260/IMG_3261: sign-in window dropdown):');
 ok(/'arialblack'|'arial'|'calibri'|'candara'/.test(fs_) || /Arial Black[\s\S]*Candara/.test(fs_), 'fontSwitch.js has the same four fonts as the old window');
-ok(/selectEl[:\s]*function|selectEl:\s*selectEl/.test(fs_), 'dropdown builder exposed for the sign-in window');
-ok(idx.includes('bfFontMount') && idx.includes('fontSwitch.js'), 'index sign-in dialog mounts the font select');
-ok(/BFFONT\.selectEl\(\)/.test(idx), 'the select is created when the dialog opens');
+ok(/selectEl[:\s]*function|selectEl:\s*selectEl/.test(fs_), 'dropdown builder still exposed');
+ok(idx.includes('fontSwitch.js') && !idx.includes('bfFontMount'), 'index loads fontSwitch.js; the old sign-in dialog markup is removed (font lives in Settings now)');
 ok(acct.includes('bfFontRow') && acct.includes('BFFONT.chips'), 'Settings panel has font chips');
 ok(/changeFont/.test(i18), 'i18n has changeFont key');
 ok(srv.toLowerCase().includes("'fontswitch.js'"), 'server allowlist serves fontSwitch.js');

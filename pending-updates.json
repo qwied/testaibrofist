@@ -304,6 +304,10 @@
   {
    "title": "Skins Browser page is back",
    "text": "The Skins Browser item in the menu no longer leads to an error page. The page is back with an honest notice: skin uploading is temporarily disabled while moderation improves, your saved skins are kept, and the OK button takes you to the Avatar page with the built-in looks you can wear right now."
+  },
+  {
+   "title": "Strict black and white look",
+   "text": "The whole site now uses the same strict black and white style as the map editor: black accents instead of the orange and seasonal color washes, a light sidebar, flat buttons and panels, a gray daily wheel and monochrome coins in the interface. Crooked spots are fixed - page titles no longer touch the sidebar collapse button. Old unused styles and the leftover top menu markup are removed, so pages are lighter."
   }
  ]
 }

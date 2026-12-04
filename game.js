@@ -331,7 +331,7 @@
     + '#gScoresList{font-family:inherit;font-size:12.5px}'
     + '.gScoreRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;color:#191919}'
     + '.gScoreRow.me{font-weight:bold;color:#111827}'
-    + '.gScoreRow b{color:#e2a600;flex:0 0 auto}'
+    + '.gScoreRow b{color:#111827;flex:0 0 auto}'
     + '.gScoreN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '.gScoreAmt{display:flex;align-items:center;gap:5px;flex:0 0 auto}'
     /* тот же приём, что и .upScoreBadge на profile — «Scores» не отдельным
@@ -433,7 +433,7 @@
     + 'html.is-mobile .wSlot,html.is-tablet .wSlot{padding:2px 5px;min-height:30px;display:inline-flex;align-items:center;gap:2px}'
     + '.wIco{width:15px;height:15px;vertical-align:-3px;margin-right:3px}'
     + 'html.is-mobile .wIco,html.is-tablet .wIco{margin-right:1px}'
-    + '.wCoin{display:inline-block;width:12px;height:12px;border-radius:50%;background:#fbbf24;border:2px solid #b45309;'
+    + '.wCoin{display:inline-block;width:12px;height:12px;border-radius:50%;background:#9aa2af;border:2px solid #4b5563;'
     + 'vertical-align:-3px;margin-right:4px;box-sizing:border-box}'
     + '.wHp{position:relative;display:inline-block;width:120px;height:20px;border-radius:6px;background:#e5e7eb;overflow:hidden}'
     + '.wHp i{position:absolute;left:0;top:0;bottom:0;background:#22c55e;transition:width .15s}'
@@ -444,7 +444,7 @@
     + '.wSlot.on{background:#111827;color:#fff;border-color:#111827}'
     + '.wSlot.on small{color:#d1d5db}'
     + '.wSlot.empty{opacity:.5}'
-    + '.wTok{white-space:nowrap}.wTok b{color:#b45309}'
+    + '.wTok{white-space:nowrap}.wTok b{color:#111827}'
     + '.wShop{border:none;background:#111827;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-weight:700;'
     + 'min-height:30px;touch-action:manipulation}'
     + '.wShop small{opacity:.7;font-weight:400}'
@@ -515,7 +515,7 @@
     + '.pMsg{color:#6b7280;font-size:13px;margin-top:6px;min-height:16px;text-align:center}'
     + '.pStars{display:flex;gap:6px;justify-content:center;margin-top:8px}'
     + '.pStar{width:40px;height:40px;border-radius:10px;border:1px solid #d7dee7;background:#f8fafc;color:#cbd5e1;font-size:22px;cursor:pointer}'
-    + '.pStar.on{color:#f59e0b;border-color:#f59e0b}.pStar:disabled{opacity:.5;cursor:default}'
+    + '.pStar.on{color:#111827;border-color:#111827}.pStar:disabled{opacity:.5;cursor:default}'
     + '.pScore{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding-top:8px;border-top:1px solid #eef0f3;font-size:12.5px;color:#4b5563}'
     + '.pScore .me{color:#111827;font-weight:700}'
     ;
@@ -1823,7 +1823,7 @@
         + '<div style="font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em">' + esc(TR('loadTitle', 'Загрузка карты')) + '</div>'
         + '<div id="gLoadName" style="font-size:19px;margin-top:6px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>'
         + '<div id="gLoadBy" style="font-size:12.5px;color:#6b7280;margin-top:3px"></div>'
-        + '<div style="margin:14px auto 0;width:130px;height:4px;border-radius:4px;background:#e5e7eb;overflow:hidden"><i id="gLoadBar" style="display:block;height:100%;width:35%;background:#f4511e;border-radius:4px"></i></div>'
+        + '<div style="margin:14px auto 0;width:130px;height:4px;border-radius:4px;background:#e5e7eb;overflow:hidden"><i id="gLoadBar" style="display:block;height:100%;width:35%;background:#111827;border-radius:4px"></i></div>'
         + '</div>';
       var st = document.createElement('style');
       st.textContent = '@keyframes bfLoadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}'

@@ -70,15 +70,15 @@ function get(port, p, cb) {
   console.log('5. Редизайн (#266 меню, #304 разделы):');
   {
     const th = read('theme.js'), ui = read('ui.css'), sh = read('shell.js'), idx = read('index.html');
-    ok(/BASE = \['#f4511e'\]/.test(th), 'акцент темы по умолчанию — брендовый оранжевый');
-    ok(/accent: '#ff9155'/.test(th), 'в тёмной теме акцент тоже тёплый');
-    ok(/--blue:#f4511e/.test(ui), 'ui.css держит тот же акцент до загрузки темы');
-    ok(/--grad: linear-gradient/.test(ui), 'в токенах есть градиент акцента');
+    ok(/BASE = \['#111827'\]/.test(th), 'акцент темы по умолчанию — строгий чёрный, как в редакторе');
+    ok(/accent: '#e7eaf0'/.test(th), 'в тёмной теме акцент — почти белый (монохром)');
+    ok(/--blue:#111827/.test(ui), 'ui.css держит тот же акцент до загрузки темы');
+    ok(/--grad:#111827/.test(ui), 'в токенах акцент — сплошной цвет без градиента');
     ok(/ICONS\.trophy/.test(sh) && /ICONS\.gear/.test(sh), 'у пунктов меню есть иконки');
     ok(/key: 'servers'/.test(sh), 'Servers в боковом меню');
     ok(/heroTitle/.test(idx) && /heroLive/.test(idx), 'на главной приветственный блок со счётчиком онлайна');
     ok(/secTile.*arcade/.test(idx) && /secTile.*clans/.test(idx), 'на главной плитки всех разделов');
-    ok(/cardLabel/.test(idx), 'карточки режимов с цветными подписями');
+    ok(/cardLabel/.test(idx), 'карточки режимов с подписями');
     ok(/\/api\/online/.test(idx), 'счётчик берёт данные с /api/online');
     ok(/cardOnline/.test(idx), 'на карточках режимов живой бейдж «N играют» (#1107)');
     const av = read('avatar.html');

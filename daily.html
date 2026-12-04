@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>AIBrofist — Daily Reward</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="ui.css?v=243">
+<link rel="stylesheet" href="ui.css?v=244">
 <script src="offline.js?v=10"></script>
 <script src="offlineServer.js?v=15"></script>
-<script src="theme.js?v=243"></script>
+<script src="theme.js?v=244"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
@@ -40,7 +40,7 @@
   <div id="bfChallenge" class="bfCard" style="margin-top:18px;padding:16px 18px;display:none"></div>
 </div>
 
-<link rel="stylesheet" href="mobile.css?v=240">
+<link rel="stylesheet" href="mobile.css?v=241">
 <script src="i18n.js?v=252"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
@@ -50,7 +50,7 @@
 <script src="abuseShow.js?v=240" defer></script>
 <script src="account.js?v=244" defer></script>
 <script src="owner.js?v=246" defer></script>
-<script src="dailyReward.js?v=240" defer></script>
+<script src="dailyReward.js?v=241" defer></script>
 <script>
 /* Ежедневный челлендж (идея #391 «Daily challenge for special rewards»):
    карточка с задачей дня и кнопкой особой награды. Скрипт после i18n.js:
@@ -67,7 +67,7 @@
     box.style.display = '';
     var pct = Math.min(100, Math.round(100 * (d.prog || 0) / (d.goal || 1)));
     var bar = '<div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:10px 0">'
-      + '<div style="height:100%;width:' + pct + '%;background:' + (d.done ? '#16a34a' : '#4f46e5') + ';transition:width .4s"></div></div>';
+      + '<div style="height:100%;width:' + pct + '%;background:' + (d.done ? '#16a34a' : '#111827') + ';transition:width .4s"></div></div>';
     var btn = d.signed
       ? (d.claimed
         ? '<button class="bfBtn" disabled style="opacity:.6">' + T('chalClaimed', 'Claimed today') + '</button>'
@@ -78,7 +78,7 @@
     box.innerHTML =
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
       + '<span style="font:800 18px/1.2 sans-serif;color:#111827">' + T('chalTitle', 'Challenge of the day') + '</span>'
-      + '<span style="font:700 12px/1 sans-serif;color:#4f46e5;background:#eef2ff;border-radius:999px;padding:6px 10px">'
+      + '<span style="font:700 12px/1 sans-serif;color:#111827;background:#eef0f3;border-radius:999px;padding:6px 10px">'
       + T('chalRewardTag', 'Reward: {r} coins').replace('{r}', d.reward) + '</span></div>'
       + '<div style="margin-top:8px;font:600 15px/1.4 sans-serif;color:#111827">' + esc(d.desc) + '</div>'
       + bar

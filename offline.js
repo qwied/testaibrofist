@@ -145,7 +145,7 @@
   function readClans() {
     var c = read('clans', null);
     if (!Array.isArray(c)) c = write('clans', [
-      { id: '1', name: 'Local Test Crew', tag: 'LTC', color: '#2563eb', desc: 'Sample clan: anyone can join.', open: true, created: now() - 86400000,
+      { id: '1', name: 'Local Test Crew', tag: 'LTC', color: '#111827', desc: 'Sample clan: anyone can join.', open: true, created: now() - 86400000,
         leader: 'Local Bot', officers: [], members: ['Local Bot', 'Test Pilot'], requests: [] },
       { id: '2', name: 'Closed Sample', tag: 'CLS', color: '#16a34a', desc: 'Sample clan that takes join requests.', open: false, created: now() - 3600000,
         leader: 'Sample Boss', officers: [], members: ['Sample Boss'], requests: [] }
