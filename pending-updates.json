@@ -2,6 +2,10 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Water you can swim in",
+   "text": "Water is back as a real object: place it anywhere in the editor and it renders as translucent blue with a running wave. Inside water you float - gravity is soft, movement is smooth and holding jump swims upward. While your head is under the surface an air bar drains above your head (it turns red when low); run out and you drown, pop up and it refills. Legacy maps with the old liquid object load it as working water, in both the game and the editor test-play."
+  },
+  {
    "title": "Layers and leave protection",
    "text": "Every object in the editor now has a Layer (z-index) field: bigger numbers draw on top of neighbors, negatives hide underneath - perfect for decorations behind platforms or thin details above walls, and the game draws the map exactly as you stacked it. Closing the game tab in the middle of a round now asks Leave this page? first, so an accidental swipe no longer drops you out of a live match."
   },
