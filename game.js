@@ -854,7 +854,7 @@
       + 'flex-direction:column;overflow:hidden;';
     panel.innerHTML = '<div style="padding:10px 12px;border-bottom:1px solid #e5e7eb;display:flex;gap:8px;align-items:center">'
       + '<input id="gFPq" placeholder="' + TR('freePlaySearch', 'Search maps…') + '" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font:13px sans-serif">'
-      + '<button id="gFPclose" style="border:0;background:none;font:16px sans-serif;cursor:pointer">✕</button></div>'
+      + '<button id="gFPclose" style="border:0;background:none;font:16px sans-serif;cursor:pointer">&times;</button></div>'
       + '<div id="gFPlist" style="overflow:auto;padding:6px"></div>';
     document.body.appendChild(panel);
     $('gFPclose').onclick = function () { panel.style.display = 'none'; };
@@ -1838,22 +1838,39 @@
   }
 
   /* ---------- быстрые эмоции (#1258 «look emoticon button») ----------
-     Ряд смайлов у кнопки чата: один клик — реплика с эмодзи у фигурки.
+     Ряд иконок у кнопки чата: один клик — реплика с текстовым смайлом.
      Не требует открытия поля ввода, работает и на телефоне. */
   (function () {
     if (VIEW) return;
     var bar = document.createElement('div');
     bar.id = 'gEmoteBar';
     bar.style.cssText = 'position:fixed;right:14px;bottom:214px;z-index:60;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:220px';
-    var EM = ['🙂', '😄', '😉', '😮', '😢', '😎', '🤔', '❤️'];
+    /* Ряд иконок у кнопки чата: эмодзи убраны из игры совсем — вместо них
+       строгие одноцветные SVG-иконки, а в реплику уходит текстовый смайл
+       («:)», «:D»…), который читается везде одинаково и ничего не рисует сам. */
+    var EM = [
+      { t: ':)',  d: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14c.9 1.4 2.1 2 3.5 2s2.6-.6 3.5-2"/><path d="M9 9.6h.01M15 9.6h.01"/>' },
+      { t: ':D',  d: '<circle cx="12" cy="12" r="9"/><path d="M8 13.5c.9 1.9 2.2 2.8 4 2.8s3.1-.9 4-2.8z"/><path d="M9 9.6h.01M15 9.6h.01"/>' },
+      { t: ';)',  d: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14c.9 1.4 2.1 2 3.5 2s2.6-.6 3.5-2"/><path d="M9 9.6h.01M14.8 9.2l.6.4"/>' },
+      { t: ':o',  d: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="14.5" r="1.6"/><path d="M9 9.6h.01M15 9.6h.01"/>' },
+      { t: ':(',  d: '<circle cx="12" cy="12" r="9"/><path d="M8.5 16c.9-1.4 2.1-2 3.5-2s2.6.6 3.5 2"/><path d="M9 9.6h.01M15 9.6h.01"/>' },
+      { t: '8)',  d: '<circle cx="12" cy="12" r="9"/><path d="M7.5 10h9"/><circle cx="10" cy="10" r="1.4"/><circle cx="14" cy="10" r="1.4"/><path d="M8.5 15c.8 1.2 2 1.8 3.5 1.8s2.7-.6 3.5-1.8"/>' },
+      { t: ':?',  d: '<circle cx="12" cy="12" r="9"/><path d="M9.5 14.6h5"/><path d="M9 9.6h.01M15 9.6h.01"/>' },
+      { t: '<3',  d: '', heart: 1 }
+    ];
+    function emSvg(e) {
+      if (e.heart) return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.6-9.2-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.2 11C19 15.4 12 20 12 20Z" fill="#ef4444"/></svg>';
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#111827" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + e.d + '</svg>';
+    }
     EM.forEach(function (em) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.textContent = em;
+      b.title = em.t;
+      b.innerHTML = emSvg(em);
       b.style.cssText = 'width:34px;height:34px;border-radius:10px;border:1px solid #d7dee7;background:rgba(255,255,255,.92);'
-        + 'font-size:17px;line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 12px -6px rgba(15,23,42,.35);touch-action:manipulation';
+        + 'line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 12px -6px rgba(15,23,42,.35);touch-action:manipulation;display:flex;align-items:center;justify-content:center';
       b.addEventListener('click', function () {
-        var v = em;
+        var v = em.t;
         speak(me.name, v);
         if (socket) socket.emit('sendChat', { text: v });
       });
@@ -1943,7 +1960,8 @@
     if (!text) return;
     text = cleanSay(text);   // невидимые bidi-символы не переворачивают слова на экране
     if (window.BFProfanity) text = BFProfanity.clean(text);   // цензура мата (настройка в Settings)
-    text = emojify(text);    // классические текстовые смайлы превращаются в эмодзи (идея #991)
+    /* Эмодзи из реплик убраны совсем (просьба игрока): текстовые смайлы
+       остаются ровно так, как их напечатали — «:)» и есть «:)». */
     var list = spoken[who] || (spoken[who] = []);
     list.push({ text: text, born: Date.now(), color: chatColors[who] || '' });
     /* Лишние не выкидываем разом: при частой отправке реплики пропадали
@@ -4916,7 +4934,7 @@
         }).join('') + '<button class="pSw pErase' + (buildColor === -1 ? ' on' : '') + '" data-b="-1" title="' + esc(TR('partyErase', 'Ластик')) + '">×</button></div>';
       } else if (party.stage === 'vote') {
         h += '<div class="pStars" id="gPStars">';
-        for (var s = 1; s <= 5; s++) h += '<button class="pStar" data-s="' + s + '">★</button>';
+        for (var s = 1; s <= 5; s++) h += '<button class="pStar" data-s="' + s + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7z"/></svg></button>';
         h += '</div>';
       }
       h += '<div class="pMsg" id="gPMsg"></div>';
@@ -5783,40 +5801,6 @@
      живёт в экранных пикселях и от масштаба карты не меняется. */
   var BIDI_RE = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;  // невидимые символы-перевороты
   function cleanSay(t) { return String(t == null ? '' : t).replace(BIDI_RE, ''); }
-
-  /* Текстовые смайлы -> эмодзи (идея #991 «Convert text emoticons to emoji»):
-     «:)» и «:(» читаются в реплике как живые рожицы. Меняем только цельные
-     токены с границей по пробелу или знаку препинания — ссылки вида
-     «http://…» и слова с двоеточием внутри («22:30», «smile:)») не трогаем.
-     Строка дополняется пробелом слева, чтобы смайл в самом начале тоже
-     попал под общее правило «граница слева — пробел или начало». */
-  var EMOTES = [
-    [/:\)\)+/, '😄'], [/\s:-?\)(?=$|[\s.,!?])/g, ' 🙂'],
-    [/\s:-?\((?=$|[\s.,!?])/g, ' 🙁'],
-    [/\s:-?\(\((?=$|[\s.,!?])/g, ' 😢'],
-    [/\s;-?\)(?=$|[\s.,!?])/g, ' 😉'],
-    [/\s:-?[dD](?=$|[\s.,!?])/g, ' 😄'],
-    [/\s[xX][dD](?=$|[\s.,!?])/g, ' 😆'],
-    [/\s:-?[pP](?=$|[\s.,!?])/g, ' 😛'],
-    [/\s;-?[pP](?=$|[\s.,!?])/g, ' 😜'],
-    [/\s:-?[oO0](?=$|[\s.,!?])/g, ' 😮'],
-    [/\s:-?\/(?=$|[\s.,!?])/g, ' 🤨'],
-    [/\s:-?\|(?=$|[\s.,!?])/g, ' 😐'],
-    [/\s[oO]\.[oO](?=$|[\s.,!?])/g, ' 👀'],
-    [/\s\(_\((?=$|[\s.,!?])/g, ' 👀'],
-    [/\s<3(?=$|[\s.,!?])/g, ' ❤️'],
-    [/\s<\/3(?=$|[\s.,!?])/g, ' 💔'],
-    [/\s[bB]-?\)(?=$|[\s.,!?])/g, ' 😎'],
-    [/\s>:-?\((?=$|[\s.,!?])/g, ' 😠'],
-    [/\s[dD]:(?=$|[\s.,!?])/g, ' 😨'],
-    [/\s:-?\*(?=$|[\s.,!?])/g, ' 😗'],
-    [/\s¯\\_\(ツ\)_\/¯/g, ' 🤷']
-  ];
-  function emojify(t) {
-    var s = ' ' + String(t == null ? '' : t);
-    for (var i = 0; i < EMOTES.length; i++) s = s.replace(EMOTES[i][0], EMOTES[i][1]);
-    return s.slice(1);
-  }
 
 
   function wrapSay(text, maxChars) {

@@ -552,7 +552,8 @@
   function start() {
     var cv = document.createElement('canvas'); cv.id = 'bfSnow';
     cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998';
-    var btn = document.createElement('button'); btn.id = 'bfSnowBtn'; btn.type = 'button'; btn.textContent = '❄';
+    var btn = document.createElement('button'); btn.id = 'bfSnowBtn'; btn.type = 'button';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1M12 5l-2.5-2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5 12l-2.5-2.5M5 12l-2.5 2.5M19 12l2.5-2.5M19 12l2.5 2.5"/></svg>';
     btn.title = (window.I18N && I18N.t('snowToggle') !== 'snowToggle') ? I18N.t('snowToggle') : 'Snow on/off';
     btn.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.12);'
       + 'background:rgba(255,255,255,.85);font-size:17px;cursor:pointer;line-height:1';

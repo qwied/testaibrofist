@@ -220,7 +220,10 @@
     trophy: ic('<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4a3 3 0 0 0 3 5M17 5h3a3 3 0 0 1-3 5"/>'),
     gamepad: ic('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 11.5h.01M18 13h.01"/>'),
     save: ic('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M8 3v5h8V3M7 21v-7h10v7"/>'),
-    close: ic('<path d="M18 6 6 18M6 6l12 12"/>')
+    close: ic('<path d="M18 6 6 18M6 6l12 12"/>'),
+    check: ic('<path d="M20 6 9 17l-5-5"/>'),
+    x: ic('<path d="M18 6 6 18M6 6l12 12"/>'),
+    chevron: ic('<path d="m9 6 6 6-6 6"/>')
   };
 
   /* Каждый раздел — <details class="ow-acc">, open — список открытых по
@@ -230,7 +233,7 @@
   function acc(id, icon, title, bodyHtml) {
     var isOpen = !!openSections[id];
     return '<details class="ow-acc" id="' + id + '"' + (isOpen ? ' open' : '') + '>'
-      + '<summary><span class="ow-acc-icon">' + icon + '</span>' + esc(title) + '<span class="ow-acc-chev">▸</span></summary>'
+      + '<summary><span class="ow-acc-icon">' + icon + '</span>' + esc(title) + '<span class="ow-acc-chev">' + ICN.chevron + '</span></summary>'
       + '<div class="ow-acc-body">' + bodyHtml + '</div>'
       + '</details>';
   }
@@ -521,7 +524,7 @@
       el.innerHTML = list.length
         ? list.map(function (x) {
             var m = (x.modes || []).map(function (k) { return MODE_RU[k] || k; }).join(', ');
-            return '· ' + esc(x.mapName) + ' <span style="color:#9aa3ad">(' + esc(x.author) + ')</span> → ' + esc(m);
+            return '· ' + esc(x.mapName) + ' <span style="color:#9aa3ad">(' + esc(x.author) + ')</span> – ' + esc(m);
           }).join('<br>')
         : '<span style="color:#9aa3ad">nothing added yet</span>';
     }).catch(function () {});
@@ -601,16 +604,16 @@
       }).catch(function () { ex.textContent = prev; });
     };
 
-    /* Турнирные карты (вкладка «Tournament maps» с ✓/✗ с фото). В турнирной
-       вкладке у номинации два решения — зелёная ✓ и красная ✗; в общем
-       списке владелец может добавить карту в турнир или убрать из него
-       одной кнопкой. */
+    /* Турнирные карты (вкладка «Tournament maps» с иконками). В турнирной
+       вкладке у номинации два решения — зелёная галочка и красный крест
+       (SVG-иконки); в общем списке владелец может добавить карту в турнир
+       или убрать из него одной кнопкой. */
     var tstate = row.dataset.tournament || '';
     var tourBtns = [];
     if (row.dataset.tview === '1' && tstate === 'pending') {
       var yes = document.createElement('span');
       yes.className = 'ow-tag add';
-      yes.innerHTML = ICN.trophy + ' ✓';
+      yes.innerHTML = ICN.trophy + ' ' + ICN.check;
       yes.title = T('tournApproveT', 'Approve for tournament');
       yes.onclick = function (e) {
         e.stopPropagation();
@@ -618,11 +621,11 @@
           .then(function (r) {
             if (r.status !== 'success') { yes.textContent = T('errorTxt', 'Ошибка'); return; }
             window.dispatchEvent(new CustomEvent('bf-maps-reload'));
-          }).catch(function () { yes.textContent = '✓'; });
+          }).catch(function () { yes.innerHTML = ICN.check; });
       };
       var no = document.createElement('span');
       no.className = 'ow-tag del';
-      no.innerHTML = '✗';
+      no.innerHTML = ICN.x;
       no.title = T('tournRejectT', 'Reject nomination');
       no.onclick = function (e) {
         e.stopPropagation();
@@ -630,7 +633,7 @@
           .then(function (r) {
             if (r.status !== 'success') { no.textContent = T('errorTxt', 'Ошибка'); return; }
             window.dispatchEvent(new CustomEvent('bf-maps-reload'));
-          }).catch(function () { no.textContent = '✗'; });
+          }).catch(function () { no.innerHTML = ICN.x; });
       };
       tourBtns = [yes, no];
     } else {

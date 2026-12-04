@@ -1,7 +1,7 @@
 /* Четвёртая волна идей из messages.txt — дизайн-ревизия + добор идей.
    Проверяются:
      1. Vote-kick — голосование за изгнание (#979): сервер + клиент
-     2. Эмодзи вместо текстовых смайлов в репликах (#991)
+     2. Реплики без эмодзи — смайлы остаются текстом, иконки — SVG
      3. Кликабельные ники в таблице лидеров (#1950)
      4. Вставка HEX/RGB в пипетки цвета (#1793/#1950)
      5. Редизайн: оранжевый акцент темы, иконки в меню, приветственный
@@ -43,18 +43,13 @@ function get(port, p, cb) {
     ok(/socket\.on\('voteKickTally'/.test(g) && /socket\.on\('kicked'/.test(g), 'клиент показывает счёт и баннер изгнания');
   }
 
-  console.log('2. Эмодзи-смайлы в репликах (#991):');
+  console.log('2. Реплики без эмодзи (просьба игрока — эмодзи убраны из игры):');
   {
     const g = read('game.js');
-    ok(/var EMOTES = \[/.test(g) && /function emojify\(/.test(g), 'конвертер смайлов объявлен в game.js');
-    ok(/text = emojify\(text\)/.test(g), 'speak() прогоняет реплику через конвертер');
-    const emojify = loadEmojify();
-    ok(emojify('hi :)') === 'hi 🙂', '«:)» превращается в эмодзи', emojify('hi :)'));
-    ok(emojify(':D') === '😄', '«:D» -> 😄', emojify(':D'));
-    ok(emojify('<3') === '❤️', '«<3» -> ❤️', emojify('<3'));
-    ok(emojify('ссылка http://example.com на месте') === 'ссылка http://example.com на месте', 'URL не ломается');
-    ok(emojify('встреча в 22:30') === 'встреча в 22:30', 'время «22:30» не трогается');
-    ok(emojify('word:)') === 'word:)', '«word:)» без пробела не конвертится');
+    ok(!/function emojify\(/.test(g) && !/var EMOTES = \[/.test(g), 'эмодзи-конвертер из game.js удалён');
+    ok(!/text = emojify\(text\)/.test(g), 'speak() больше не прогоняет реплику через конвертер');
+    ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{1F900}-\u{1F9FF}]/u.test(g), 'в game.js не осталось эмодзи-глифов');
+    ok(/gEmoteBar/.test(g) && /em\.t/.test(g), 'быстрые эмоции — SVG-иконки, реплика уходит текстом');
   }
 
   console.log('3. Кликабельные ники в лидерборде (#1950):');
@@ -128,14 +123,3 @@ function kickVotesLevel(src) {
   return decl !== -1 && conn !== -1 && decl < conn;
 }
 
-// извлекаем EMOTES+emojify из game.js и исполняем отдельно от браузера
-function loadEmojify() {
-  const g = read('game.js');
-  const a = g.indexOf('var EMOTES = [');
-  const b = g.indexOf('function emojify(', a);
-  const end = g.indexOf('\n  }', b);
-  if (a === -1 || b === -1 || end === -1) return null;
-  const body = g.slice(a, end + 4);
-  const fn = new Function(body + '\nreturn emojify;');
-  return fn();
-}

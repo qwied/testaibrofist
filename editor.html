@@ -1312,7 +1312,7 @@ var PAINT = {
     ctx.font = "700 " + Math.max(8, R*0.5) + "px sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "top";
     ctx.fillStyle = hot ? "#ede9fe" : "rgba(255,255,255,.85)";
-    ctx.fillText(NOTE_NAME(o.note) || "♪", cx, cy + R*0.9);
+    ctx.fillText(NOTE_NAME(o.note) || "C4", cx, cy + R*0.9);
     ctx.restore();
   },
   /* Зелье размера (#1027): пузырь с плюс/минус — растит или уменьшает игрока. */
@@ -7601,7 +7601,7 @@ requestAnimationFrame(loop);
 <script src="editorHelp.js?v=240"></script>
 <script src="editorAI.js?v=240" defer></script>
 <script src="account.js?v=243" defer></script>
-<script src="owner.js?v=245" defer></script>
+<script src="owner.js?v=246" defer></script>
 
 <script>
 /* Публикация карты в Maps Browser */
