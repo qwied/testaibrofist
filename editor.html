@@ -2149,6 +2149,26 @@ function maxFall(){ return (12 + gravityScale * 0.8) * TEMPO; }
 // ветер зоны может менять направление каждые windFlip секунд (по общим часам — у всех одинаково)
 function windSign(o){ var f = +o.windFlip || 0; return f > 0 && Math.floor(Date.now() / (f * 1000)) % 2 ? -1 : 1; }
 function platBoost(o){ return (o && o.speedMul) ? Math.max(0.05, 1 + (+o.speedMul || 0)) : 1; }
+/* Конвейер (см. accel в физике ниже): та же функция, что в game.html —
+   твёрдая горизонтальная фигура с accel под ногами ускоряет или замедляет
+   бегущего. dir — куда бежит игрок. Знак accel тоже важен:
+   отрицательное значение толкает против поворота фигуры. */
+function beltFactor(dir){
+  if(!pl.ground) return 1;
+  var bn = nearby(pl.x - 40, pl.y - 40, pl.w + 80, pl.h + 80);
+  for(var bi=0; bi<bn.length; bi++){
+    var bo = bn[bi];
+    if(!bo.accel || !solid(bo)) continue;
+    var ba = (bo.rot||0) * Math.PI / 180;
+    if(Math.abs(Math.sin(ba)) > 0.5) continue;   // вертикальные ускорители — трамплины, не конвейеры
+    if(!overlaps(bo, pl.x, pl.y - 2, pl.w, pl.h + 4)) continue;
+    var bd = (Math.cos(ba) >= 0 ? 1 : -1) * (+bo.accel < 0 ? -1 : 1);
+    var bk = Math.min(20, Math.abs(+bo.accel)) * 0.045;
+    if(bd === dir) return 1 + bk;
+    if(bd === -dir) return Math.max(0.35, 1 - bk);
+  }
+  return 1;
+}
 
 var pl = {x:0,y:0,w:20,h:60,vx:0,vy:0,ground:false,wall:0,dead:false,face:1,selfJump:false,hidden:false,
   rideOn:null, standPlat:null, teleCooldown:0, grab:null, kick:0, climb:null, jumpLock:false,
@@ -3225,7 +3245,7 @@ function step(){
        короткий разбег читался как вялость — особенно на коротких
        перебежках, где игрок отпускал кнопку, не дойдя до максимума.
        Инерция при отпускании остаётся: см. FRIC в ветке ниже. */
-    pl.vx = dir * maxVX() * (pl.crouch ? 0.5 : 1) * (pl.ground && pl.standPlat && pl.standPlat.look === "sand" ? 0.6 : 1) * platBoost(pl.standPlat) * (raceSprint && keys.sh ? 1.45 : 1); pl.face = dir;
+    pl.vx = dir * maxVX() * (pl.crouch ? 0.5 : 1) * (pl.ground && pl.standPlat && pl.standPlat.look === "sand" ? 0.6 : 1) * platBoost(pl.standPlat) * beltFactor(dir) * (raceSprint && keys.sh ? 1.45 : 1); pl.face = dir;
   } else {
     pl.vx *= pl.ground ? FRIC : AIR;
     if(Math.abs(pl.vx) < .05) pl.vx = 0;
@@ -3235,6 +3255,28 @@ function step(){
     if(Math.abs(pl.vx) < .05) pl.vx = 0;
   }
   if(zoneW && !grabbing) pl.x += zoneW * 0.6 * TEMPO;
+
+  /* Ускоритель (идея «accelerators that can be rotated»): та же физика, что в game.html —
+     фигура с accel толкает игрока в направлении своего поворота, знак — в обратную
+     сторону. Цикл стоит ПОСЛЕ формулы бега: бег каждый кадр переписывает vx, и
+     стоящий выше цикл стирал бы толчок, пока зажата кнопка направления. */
+  for(var ai=0;ai<near.length;ai++){
+    var acO = near[ai];
+    if(!acO.accel || frz) continue;
+    var acA = ((acO.rot || 0) % 360) * Math.PI / 180;
+    var acVy = Math.sin(acA), acHx = Math.cos(acA);
+    /* Стоящего на твёрдом горизонтальном ускорителе разбирает beltFactor() в
+       формуле бега. Вертикальный твёрдый ускоритель — трамплин: подбрасывает
+       стоящего сверху. Остальные случаи — здесь: проходимая зона толкает всех
+       внутри, в полёте толкает и твёрдая. */
+    if(pl.ground && solid(acO) && Math.abs(acVy) < 0.5) continue;
+    if(!overlaps(acO, pl.x, pl.y - 2, pl.w, pl.h + 4)) continue;   // +2px вверх: толкает и стоящего на крышке
+    var acS = +acO.accel * TEMPO;
+    pl.vx += acHx * acS;
+    if(pl.vx > 26 * TEMPO) pl.vx = 26 * TEMPO;
+    if(pl.vx < -26 * TEMPO) pl.vx = -26 * TEMPO;
+    if(acVy && Math.abs(pl.vy) < 14 * TEMPO) pl.vy += acVy * acS * 0.6;
+  }
 
   /* шаги — только по земле и только пока реально двигается. Порог был 30 —
      мёртвый код: vx тут в пикселях НЕ на кадре игры, а на физическом шаге
@@ -4045,6 +4087,17 @@ function oneWayMarks(o){
   }
   ctx.restore();
 }
+/* Стрелки ускорителя (см. accel в физике): шевроны по ширине фигуры. */
+function accelMarks(o){
+  var n = Math.max(1, Math.round(o.w / 26)), step = (o.w - 10) / n;
+  var s = Math.max(2.5, Math.min(6, o.h * 0.14));
+  ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2;
+  for(var ai = 0; ai < n; ai++){
+    var ax = 5 + step * (ai + 0.5), ay = o.h / 2;
+    ctx.beginPath(); ctx.moveTo(ax - s * 0.7, ay - s); ctx.lineTo(ax + s * 0.7, ay); ctx.lineTo(ax - s * 0.7, ay + s); ctx.stroke();
+  }
+  ctx.restore();
+}
 // режим для дальтоников: ядовитое — в чёрно-жёлтую штриховку, не только красным
 function hatchMarks(o){
   ctx.save(); ctx.beginPath(); ctx.rect(0,0,o.w,o.h); ctx.clip();
@@ -4360,6 +4413,9 @@ function paint(o, isSel){
     ctx.strokeStyle = o.stroke || "#111827"; ctx.lineWidth = Math.min(30, +o.strokeW); ctx.stroke();
   }
   if(o.oneWay) oneWayMarks(o);
+  /* Ускоритель: белые шевроны в направлении поворота фигуры — в системе
+     координат paint() ось X уже смотрит «куда толкает». */
+  if(o.accel) accelMarks(o);
   if(PREFS.cb && o.deadly && playing && !open) hatchMarks(o);
   if(o.crumble && !(playing && o._gone)) crumbleMarks(o);
   /* Лазер теперь свойство, а не отдельный тип — рисуем ту же линзу, что
@@ -7196,6 +7252,12 @@ function inspect(){
   if(SOLID.indexOf(sel.type) !== -1)
     speedMul(TR("lblSpeedMul","Множитель скорости игрока"), sel.speedMul || 0,
         function(v){ sel.speedMul = v || undefined; });
+  /* Ускоритель (идея «accelerators that can be rotated»): толкает игрока в
+     направлении поворота фигуры. 0 — выключен. Работает и как конвейер
+     (твёрдая фигура), и как вентиляторная зона (проходимая). */
+  if(SOLID.indexOf(sel.type) !== -1)
+    num(TR("lblAccel","Ускоритель"), +sel.accel || 0,
+        function(v){ sel.accel = v ? Math.max(-40, Math.min(40, +v)) : undefined; });
   /* чекбокс отражает именно «есть коллизия» (!ghost), а не сырое поле
      ghost — иначе подпись «Коллизия» и подсказка «выключи, чтобы пройти
      сквозь» значили бы обратное тому, что показывает переключатель. */

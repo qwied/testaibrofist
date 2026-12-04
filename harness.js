@@ -23,6 +23,8 @@ var document = {
   body: { classList:{add(){},remove(){},toggle(){}} }
 };
 var window = { GAME: { others: function(){ return []; } } };
+/* шаг физики читает мост напрямую (ранец: jetPackOf(BRIDGE && BRIDGE.myCosm)) */
+var BRIDGE = { others: function(){ return []; }, myCosm: null, roomCollide: false };
 var cv = { width:1280, height:800, getContext:function(){ return __ctx; }, style:{} };
 var __ctx = {};
 var ctx = __ctx, DPR = 1;
@@ -36,12 +38,18 @@ var requestAnimationFrame = function(){};
 var setTimeout_real = setTimeout;
 var setTimeout = function(fn,ms){ return 0; };  // в тестах смерть не вызываем
 var clearTimeout = function(){};
+/* Node 24 в vm-контексте не даёт таймеры как глобалы: движок на старте
+   вешает setInterval (миникарта, см. game.html) — без заглушки весь стенд
+   падал до первого шага физики. */
+var setInterval = function(){ return 0; };
+var clearInterval = function(){};
+var localStorage = { getItem: function(){ return null; }, setItem: function(){}, removeItem: function(){} };
 `;
 
 // возвращает управление в тест: все top-level var/function попадают в sandbox
 const EXPORT = `
 ;
-__export({ objects: function(){return objects;}, setObjects: function(a){objects=a;},
+__export({ objects: function(){return objects;}, setObjects: function(a){objects=a;markDirty();},
   pl: function(){return pl;}, keys: function(){return keys;},
   step: function(){return step();}, respawn: function(){return respawn();}, bbox: function(o){return bbox(o);},
   spawnPt: function(){return spawnPt;}, setSpawn: function(x,y){spawnPt={x:x,y:y};},
@@ -76,9 +84,12 @@ function makeEngine(htmlPath){
   return api;
 }
 
-// удобный конструктор объекта карты (как mk в движке)
+// удобный конструктор объекта карты (как mk в движке): id уникален всегда —
+// в настоящем движке mk выдаёт инкрементирующиеся id, а nearby() дедуплицирует
+// объекты по id: два объекта с id:0 — один из них выпадает из выборки.
+let __objId = 1;
 function obj(type,x,y,w,h,props){
-  return Object.assign({ id:0, type:type, x:x, y:y, w:w, h:h, rot:0, fill:'', deadly:false }, props||{});
+  return Object.assign({ id: __objId++, type:type, x:x, y:y, w:w, h:h, rot:0, fill:'', deadly:false }, props||{});
 }
 
 module.exports = { makeEngine, obj };
