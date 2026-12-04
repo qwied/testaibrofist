@@ -43,6 +43,7 @@
     list:    icon('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'),
     chat:    icon('<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M9 12h.01M13 12h.01"/>'),
     user:    icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>'),
+    flag:    icon('<path d="M5 21V4"/><path d="M5 4h11l-2.5 3.5L16 11H5"/>'),
     gear:    icon('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
     server:  icon('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>'),
     chart:   icon('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'),
@@ -57,6 +58,7 @@
 
   var NAV = [
     { key: 'leaderboard', href: 'leaderboard', txt: 'Leaderboard', icon: ICONS.trophy },
+    { key: 'training',    href: 'training',    txt: 'Training',    icon: ICONS.flag },
     { key: 'mapEditor',   href: 'editor',      txt: 'Map Editor',   icon: ICONS.editor },
     { key: 'mapsBrowser', href: 'mapsBrowser', txt: 'Maps Browser', icon: ICONS.compass },
     { key: 'servers',     href: 'servers',     txt: 'Servers',      icon: ICONS.server },

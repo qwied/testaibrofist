@@ -248,6 +248,10 @@
   {
    "title": "Every icon is now a clean SVG",
    "text": "Removed the last emoji glyphs hidden in buttons and labels: menu, room settings, trophy tabs, daily map sun, plays counters, stars, thumbs, snow toggle and more are now crisp line icons that look the same on every device."
+  },
+  {
+   "title": "Training page with progressive maps",
+   "text": "New Training section in the menu: 12 built-in race maps from easy C to hard B+ (gaps, climbs, spikes and moving platforms), with tier filters, paging and your best time saved for every map. Clean page links now also work on static hosting without any backend."
   }
  ]
 }

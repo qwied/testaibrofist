@@ -253,7 +253,20 @@ const BUILTIN = [
   { file: 'brotower.json', mapName: 'Bro Tower', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
   { file: 'crystaldefense.json', mapName: 'Crystal Defense', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
   // общая арена отдельных режимов: без неё в пустой копии сайта Murder Mystery, Team Battle и «Вечеринка» стоят «No maps yet»
-  { file: 'broarena.json', mapName: 'Bro Arena', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: ['murder', 'team', 'party'] }
+  { file: 'broarena.json', mapName: 'Bro Arena', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: ['murder', 'team', 'party'] },
+  // Training (страница /training с фото): 12 прогрессивных карт гонки — C → C+ → B → B+, по три в уровне
+  { file: 'training-c1.json', mapName: 'Training (C)', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-c2.json', mapName: 'Training (C) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-c3.json', mapName: 'Training (C) 3', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-cp1.json', mapName: 'Training (C+)', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-cp2.json', mapName: 'Training (C+) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-cp3.json', mapName: 'Training (C+) 3', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-b1.json', mapName: 'Training (B)', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-b2.json', mapName: 'Training (B) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-b3.json', mapName: 'Training (B) 3', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-bp1.json', mapName: 'Training (B+)', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-bp2.json', mapName: 'Training (B+) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-bp3.json', mapName: 'Training (B+) 3', author: 'qwied', mapType: 'race', ver: 1, play: true }
 ];
 function seedBuiltin() {
   let changed = false;

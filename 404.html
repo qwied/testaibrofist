@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AIBrofist</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#111827">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  font-family:sans-serif;background:#f6f7fb;color:#111827}
+.box{text-align:center;padding:40px 30px}
+h1{font-size:22px;font-weight:800;margin:0 0 8px}
+p{color:#6b7280;font-size:14px;margin:0 0 18px}
+a{display:inline-block;padding:12px 26px;border-radius:12px;background:#111827;color:#fff;
+  text-decoration:none;font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Redirecting…</h1>
+  <p>Clean page address without a backend: mapping it to the static file.</p>
+  <a href="./">Go to home page</a>
+</div>
+<script>
+/* Статический хостинг (GitHub Pages, python -m http.server, любой файловый хост)
+   не знает чистых адресов вроде /game или /training — он умеет только файлы.
+   Этот 404-fallback превращает /name в /name.html, сохраняя ?query и #hash,
+   так что все ссылки сайта работают и совсем без сервера. */
+(function () {
+  'use strict';
+  var path = location.pathname;
+  if (!/\.html?$/i.test(path) && /^\/[A-Za-z0-9_-]+\/?$/.test(path)) {
+    var name = path.replace(/^\/+/, '').replace(/\/+$/, '');
+    location.replace(name + '.html' + location.search + location.hash);
+    return;
+  }
+  // вложенный или неизвестный путь — на главную с сохранением query
+  location.replace('index.html' + location.search + location.hash);
+})();
+</script>
+</body>
+</html>
