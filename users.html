@@ -197,7 +197,7 @@
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=240">
-<script src="i18n.js?v=245"></script>
+<script src="i18n.js?v=246"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="skinAvatar.js?v=240" defer></script>
@@ -255,7 +255,8 @@
       var box = $('upProg');
       if (!box || !p) return;
       var pct = Math.max(0, Math.min(100, Math.round((p.xp - p.from) / Math.max(1, p.to - p.from) * 100)));
-      var stars = p.stars ? ' <span class="upStars" title="' + esc(T('starsTip', 'Звезда за каждые 50 пройденных карт')) + '">' + new Array(Math.min(p.stars, 10) + 1).join('\u2605') + (p.stars > 10 ? ' ×' + p.stars : '') + '</span>' : '';
+      var STAR = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M12 2.5l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7z"/></svg>';
+      var stars = p.stars ? ' <span class="upStars" title="' + esc(T('starsTip', 'Звезда за каждые 50 пройденных карт')) + '">' + new Array(Math.min(p.stars, 10) + 1).join(STAR) + (p.stars > 10 ? ' ×' + p.stars : '') + '</span>' : '';
       box.innerHTML = '<div class="upLvl"><b>' + T('levelLbl', 'Уровень') + ' ' + p.level + '</b>' + stars
         + '<span class="upXp">' + p.xp + ' / ' + p.to + ' XP</span></div>'
         + '<div class="upBar"><i style="width:' + pct + '%"></i></div>'

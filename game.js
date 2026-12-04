@@ -703,7 +703,7 @@
   (function () {
     var b = $('gHs');
     if (!b) return;
-    b.textContent = '\u2630';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     b.title = TR('hsMenuTip', 'Прятки: роль, сдаться, камера');
     b.style.cssText = 'display:none;padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#fff;color:#111827;font:700 13px sans-serif;cursor:pointer';
     var box = document.createElement('div');
@@ -923,7 +923,7 @@
     if (!b) return;
     var mine = !!(hostInfo && socket && hostInfo.host === socket.id);
     b.style.display = mine && MODE === 'hideAndSeek' && !VIEW && !STORY ? '' : 'none';
-    b.textContent = '\u2699 ' + TR('hostBtn', 'Комната');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg> ' + TR('hostBtn', 'Комната');
     b.title = TR('hostTitle', 'Настройки комнаты: ты хост');
   }
   function hostPanel() {
@@ -1757,7 +1757,7 @@
               + '<button data-pa="reportBack" data-pn="' + esc(n) + '" style="' + btn + '">&times;</button>');
           }
           return row('<span style="flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n)
-            + (fr ? ' <span style="color:#16a34a;font-size:11px">\u2605 ' + esc(TR('plFriend', 'друг')) + '</span>' : '') + '</span>'
+            + (fr ? ' <span style="color:#16a34a;font-size:11px"><svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M12 2.5l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7z"/></svg> ' + esc(TR('plFriend', 'друг')) + '</span>' : '') + '</span>'
             + '<button data-pa="mute" data-pn="' + esc(n) + '" style="' + (m ? on : btn) + '">' + esc(m ? TR('plUnmute', 'Вернуть чат') : TR('plMute', 'Заглушить')) + '</button>'
             + '<button data-pa="hide" data-pn="' + esc(n) + '" style="' + (h ? on : btn) + '">' + esc(h ? TR('plShow', 'Показать') : TR('plHide', 'Скрыть')) + '</button>'
             + (ids.length >= 2 ? '<button data-pa="vkick" data-pn="' + esc(n) + '" style="' + btn + ';color:#dc2626;border-color:#f3c1c1">' + esc(TR('plVkick', 'Изгнать')) + '</button>' : '')

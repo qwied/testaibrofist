@@ -137,7 +137,7 @@
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=240">
-<script src="i18n.js?v=245"></script>
+<script src="i18n.js?v=246"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="cosmDraw.js?v=243"></script>
@@ -339,7 +339,7 @@
               .replace('{p}', d.mergePrice || 200) + '</span>')
         + '</div>' : '';
     box.innerHTML = cartBar
-      + (d.owned.length ? '<button class="bfBtn go" data-rand="1" style="margin-bottom:10px">\uD83C\uDFB2 ' + T('cosmRandom', 'Random outfit') + '</button>' : '')
+      + (d.owned.length ? '<button class="bfBtn go" data-rand="1" style="margin-bottom:10px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-2px"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-linecap="round" stroke-width="2.4"/></svg> ' + T('cosmRandom', 'Random outfit') + '</button>' : '')
       + chips + mergeBar
       + slots.map(function (sl) {
       return '<div class="avCosmSlot">' + T(SLOT_T[sl][0], SLOT_T[sl][1]) + '</div><div class="avCosmGrid">'
@@ -358,7 +358,7 @@
               : '<div class="avBuyRow"><button class="bfBtn go" data-buy="' + it.id + '">' + (window.BFCoin ? BFCoin.svg(13) : '') + ' ' + it.price + '</button>'
                 + '<button class="bfBtn avCartBtn' + (inCart ? ' in' : '') + '" data-cart="' + it.id + '" title="'
                 + (inCart ? T('cosmCartIn', 'In cart') : T('cosmCartTip', 'Add to cart'))
-                + '" aria-label="' + T('cosmCartTip', 'Add to cart') + '">' + (inCart ? '\u2713' : '+') + '</button></div>';
+                + '" aria-label="' + T('cosmCartTip', 'Add to cart') + '">' + (inCart ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : '+') + '</button></div>';
             var label = isMerged
               ? (it.merged || []).map(function (pid) { return (window.BFCosm && BFCosm.NAMES[pid]) || pid; }).join(' + ')
               : T('cosm_' + it.id, (window.BFCosm && BFCosm.NAMES[it.id]) || it.id);
