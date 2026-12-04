@@ -75,12 +75,14 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,san
 .bfSocial svg{opacity:1}
 .bfNavItem:hover{background:var(--sb-hover);color:var(--ink)}
 .bfNavItem.on{background:#111827;color:#fff}
-/* Красный кружок с числом у пункта меню: непрочитанные сообщения и новые
+/* Чёрный кружок с числом у пункта меню: непрочитанные сообщения и новые
    карты друзей (см. shell.js). Он всегда есть в разметке и включается
-   классом, поэтому появление счётчика не двигает сам пункт. */
+   классом, поэтому появление счётчика не двигает сам пункт. В тёмной
+   теме — светлая плашка с тёмной цифрой. */
 .bfNavDot{display:none;margin-left:auto;flex:0 0 auto;min-width:18px;height:18px;padding:0 5px;
-  border-radius:9px;background:#ef4444;color:#fff;font:700 11px/18px sans-serif;text-align:center}
+  border-radius:9px;background:#111827;color:#fff;font:700 11px/18px sans-serif;text-align:center}
 .bfNavDot.on{display:block}
+html[data-bf-mode="dark"] .bfNavDot{background:#e7eaf0;color:#111827}
 .bfNavItem.on .bfNavDot{background:rgba(255,255,255,.92);color:#111827}
 .bfNavItem.on svg{opacity:1}
 .bfDailyCard{display:flex;align-items:center;gap:10px;margin:12px 2px;padding:10px 11px;
@@ -93,14 +95,14 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,san
 .bfChev{flex:0 0 auto;opacity:.55;display:flex}
 .bfSocial{display:flex;flex-direction:column;gap:1px;margin-top:7px;
   padding-top:7px;border-top:1px solid var(--sb-line)}
-/* Переключатель языка: два флажка EN/RU (SVG, без эмодзи) — активный
-   подсвечен рамкой в цвет бренда */
+/* Переключатель языка: два одинаковых чипа EN/RU с надписями (цветные
+   флаги убраны — строгий чёрно-белый интерфейс). Активный обведён
+   рамкой в цвет текста. */
 .bfLangRow{display:flex;gap:6px;margin-top:7px;padding:7px 10px 0}
-.bfFlag{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;
+.bfFlag{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;
+  padding:6px 8px;border-radius:8px;
   border:1.5px solid var(--sb-line);background:transparent;color:var(--sb-ink);cursor:pointer;
   font:700 11px/1 ui-sans-serif,sans-serif;letter-spacing:.5px}
-.bfFlag svg{width:20px;height:14px;border-radius:2px;display:block;
-  outline:1px solid rgba(15,23,42,.18);outline-offset:-1px}
 .bfFlag:hover{border-color:var(--ink);color:var(--ink)}
 .bfFlag.on{border-color:var(--ink);color:var(--ink);background:var(--sb-hover)}
 .bfBottom{margin-top:auto;padding-top:9px;border-top:1px solid var(--sb-line);
@@ -298,8 +300,7 @@ body.bfHasSidebar{padding-left:var(--sbw)}
     white-space:normal;line-height:1.25;min-height:36px}
   .bfSocial{margin-top:7px;padding-top:7px}
   .bfLangRow{padding:6px 6px 0;gap:4px}
-  .bfFlag{padding:4px 6px;font-size:10px}
-  .bfFlag svg{width:16px;height:11px}
+  .bfFlag{padding:5px 6px;font-size:10px}
   .bfBottom{padding-top:8px}
   .bfCoin{padding:6px 6px;font-size:13px;gap:5px}
   /* Строка профиля — самая тесная в панели: аватар, ник и стрелка в один

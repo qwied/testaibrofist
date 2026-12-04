@@ -75,7 +75,8 @@
     b.className = 'sBtn';
     b.id = 'bGen';
     b.setAttribute('data-tip', 'Editor assistant');
-    b.innerHTML = '<svg viewBox="0 0 24 24">' + SPARK + '</svg>';
+    // подпись под иконкой — как у всех кнопок панели инструментов
+    b.innerHTML = '<svg viewBox="0 0 24 24">' + SPARK + '</svg><i class="sLbl">AI</i>';
     b.onclick = toggle;
     var play = document.getElementById('bPlay');
     // перед «Играть» в редакторе уже стоит свой разделитель — второй рядом

@@ -308,6 +308,10 @@
   {
    "title": "Strict black and white look",
    "text": "The whole site now uses the same strict black and white style as the map editor: black accents instead of the orange and seasonal color washes, a light sidebar, flat buttons and panels, a gray daily wheel and monochrome coins in the interface. Crooked spots are fixed - page titles no longer touch the sidebar collapse button. Old unused styles and the leftover top menu markup are removed, so pages are lighter."
+  },
+  {
+   "title": "Straight UI everywhere, labels on buttons",
+   "text": "The home menu mode tiles now stand in an even grid - no more half-cut cards at the screen edge - and every tile leads to its mode page. Map Editor buttons got text labels under the icons: Save, Undo, Grid, Sky, Play and the rest are readable at a glance, with the toolbar moving into its own full-width row. The colored flags on language switchers became plain EN/RU chips, status dots on Servers and Stats went monochrome, and the Arcade page loads its nine mini-games again - its script was blocked by the server by mistake."
   }
  ]
 }

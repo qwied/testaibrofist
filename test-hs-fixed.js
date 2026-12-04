@@ -178,17 +178,14 @@ const mapOf = p => { const l = p.last('hsPhase', d => d.phase === 'lobby'); retu
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.push(e.message.slice(0, 140)));
   await page.goto(A.base + '/', { waitUntil: 'domcontentloaded' });
-  // все режимы — одной строкой с ползунком: семь карточек в ряд, стрелка «дальше» и ползунок листают строку
+  // все режимы — ровной сеткой: карточки целиком, без обрезанных краем половинок
   const grid = await page.evaluate(() => {
-    const ys = [...document.querySelectorAll('.card')].map(c => Math.round(c.getBoundingClientRect().y));
-    const t = document.getElementById('cardsTrack');
-    return { n: ys.length, rows: new Set(ys).size, slider: getComputedStyle(t).overflowX === 'auto' && t.scrollWidth > t.clientWidth && getComputedStyle(t).scrollbarWidth !== 'none' };
+    const cards = [...document.querySelectorAll('.card')];
+    const ys = cards.map(c => Math.round(c.getBoundingClientRect().y));
+    const cut = cards.filter(c => { const r = c.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length;
+    return { n: cards.length, rows: new Set(ys).size, display: getComputedStyle(document.querySelector('.cards')).display, cut };
   });
-  ok(grid.n === 7 && grid.rows === 1 && grid.slider, 'режимы — одной строкой, под ней обычная полоса прокрутки', JSON.stringify(grid));
-  await page.click('.cardsNext');
-  const moved = await until(() => page.evaluate(() => document.getElementById('cardsTrack').scrollLeft > 50), 3000);
-  ok(!!moved, 'стрелка листает строку');
-  await page.evaluate(() => { const t = document.getElementById('cardsTrack'); t.style.scrollBehavior = 'auto'; t.scrollLeft = 0; });
+  ok(grid.n === 7 && grid.display === 'grid' && grid.cut === 0, 'режимы — ровной сеткой, ни одна карточка не обрезана краем', JSON.stringify(grid));
   await page.click('.card[data-mode="team"]');
   await page.waitForURL(/team-battle/, { timeout: 8000 }).catch(() => {});
   ok(/\/team-battle$/.test(page.url()), 'клик по карточке открывает страницу режима', page.url());
