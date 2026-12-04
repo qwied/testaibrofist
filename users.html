@@ -588,7 +588,7 @@
           + '<a href="users?name=' + encodeURIComponent(c.from) + '">' + esc(c.from) + '</a>'
           + '<span>' + esc(when(c.at)) + '</span></div>'
           + '<div style="flex:2 1 auto;min-width:0;overflow-wrap:anywhere">' + esc(c.text) + '</div>' + del + '</div>';
-      }).join('') : '<div class="bfHint">' + T('cmtEmpty', 'Комментариев пока нет — напиши первый.') + '</div>';
+      }).join('') : '<div class="bfHint">' + T('cmtEmpty', 'Комментариев пока нет — напиши первый.') + '</div>');
       var send = $('upCmtSend');
       if (send) send.onclick = function () {
         var t2 = ($('upCmtText').value || '').trim();

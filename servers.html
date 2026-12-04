@@ -49,6 +49,8 @@
 .rlCount{color:var(--muted);font-size:13px}
 .rlMeta,.rlWho{padding-left:20px;font-size:12px;color:var(--muted);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rlWho .svWho{color:var(--ink,#111827);text-decoration:none;border-bottom:1px dashed currentColor}
+.rlWho .svWho:hover{color:#4f46e5;border-bottom-color:#4f46e5}
 .rlEmpty{padding:12px 14px;color:var(--muted);font-size:14px}
 .svFoot{margin-top:14px;font-size:13px;color:var(--muted)}
 .svFoot a{color:var(--ink);font-weight:600;text-decoration:none}
@@ -113,6 +115,7 @@
   function mmss(s) { return Math.floor(s / 60) + ':' + two(s % 60); }
   function get(url) { return fetch(url, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
   // 1 игрок, 2 игрока, 5 игроков (по-английски: 1 player, 2 players)
   function plural(n, key) {
     var a = n % 100, b = n % 10, f = a > 10 && a < 20 ? '5' : b === 1 ? '1' : b >= 2 && b <= 4 ? '2' : '5';
@@ -138,7 +141,15 @@
       var who = names[r.room] || [];
       if (who.length) {
         var extra = who.length - NAMES_SHOWN;
-        row.appendChild(el('div', 'rlWho', who.slice(0, NAMES_SHOWN).join(', ') + (extra > 0 ? ' ' + T('svMore', '+ {n} more').replace('{n}', extra) : '')));
+        /* Имена игроков кликабельны (идея SimaGy: «табличка с именами тех,
+           кто сейчас играет — можно предложить им дружбу»): клик открывает
+           профиль, а не присоединение к комнате (stopPropagation). */
+        var shown = who.slice(0, NAMES_SHOWN).map(function (n) {
+          return '<a class="svWho" href="users?name=' + encodeURIComponent(n) + '" onclick="event.stopPropagation()">' + esc(n) + '</a>';
+        }).join(', ');
+        var whoEl = el('div', 'rlWho');
+        whoEl.innerHTML = shown + (extra > 0 ? ' ' + T('svMore', '+ {n} more').replace('{n}', extra) : '');
+        row.appendChild(whoEl);
       }
       row.onclick = function () { location.href = 'game?mode=' + encodeURIComponent(mode) + '&room=' + encodeURIComponent(r.room); };
       box.appendChild(row);

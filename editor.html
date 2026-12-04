@@ -1800,6 +1800,8 @@ var apoc = false;
 var raceLives = 0, raceTimeMin = 0, raceGoal = "";
 /* Ещё две опции карты гонки (идеи игроков): двойной прыжок и урон от падения с большой высоты. */
 var raceDJ = false, raceFall = false, raceSprint = false, raceAuto = false, raceHook = false, raceCollide = false, FALL_DMG_H = 620;
+/* Мини-игры с двумя персонажами (twin) — тот же флаг правил карты, что и в game.html. */
+var twinMode = false;
 /* Атмосфера карты (идеи «дождь/снег», «день и ночь», «туман войны») — для любого режима:
    "" — ясно, rain, snow, night (темно, свет вокруг игрока), fog (видно только рядом). */
 var ATMOS = ["", "rain", "snow", "night", "fog", "real", "daynight"], atmo = "", flashA = 0, mapBg = "";
@@ -1819,11 +1821,12 @@ function cleanRaceRules(d){
   raceAuto = mode === "race" && !!(d && d.autoRun);
   raceHook = mode === "race" && !!(d && d.hook);
   raceCollide = mode === "race" && !!(d && d.collide);
+  twinMode = mode === "race" && !!(d && d.twin);
 }
 // поля правил гонки для сохранения карты — пустые не пишем
 function withRaceRules(m){
   if(mode === "race"){ if(raceLives) m.lives = raceLives; if(raceTimeMin) m.timeMin = raceTimeMin; if(raceGoal) m.goal = raceGoal;
-    if(raceDJ) m.djump = 1; if(raceFall) m.fallDmg = 1; if(raceSprint) m.sprint = 1; if(raceAuto) m.autoRun = 1; if(raceHook) m.hook = 1; if(raceCollide) m.collide = 1; }
+    if(raceDJ) m.djump = 1; if(raceFall) m.fallDmg = 1; if(raceSprint) m.sprint = 1; if(raceAuto) m.autoRun = 1; if(raceHook) m.hook = 1; if(raceCollide) m.collide = 1; if(twinMode) m.twin = 1; }
   if(atmo) m.atmo = atmo;
   if(mapBg) m.bg = mapBg;
   if(copyable) m.copyable = 1;
@@ -4859,13 +4862,15 @@ function showModeBtn(){
   add("rrBtn", TR("rrHook","Крюк (E)"), "opt", "hook");
   tip = TR("rrCollideTip","Игроки сталкиваются: на других игроков можно встать сверху");
   add("rrBtn", TR("rrCollide","Столкновения игроков"), "opt", "collide");
+  tip = TR("rrTwinTip","Мини-игра с двумя персонажами: второй зеркалит движения, финиш только вдвоём");
+  add("rrBtn", TR("rrTwin","Два персонажа"), "opt", "twin");
 })();
 function goalName(g){
   return g === "first" ? TR("rrGoalFirst","Первый") : g === "last" ? TR("rrGoalLast","Последний") : TR("rrGoalAll","Финиш");
 }
 function syncRaceBtns(){
   document.querySelectorAll(".rrBtn").forEach(function(b){
-    var on = b.dataset.opt ? (b.dataset.opt === "dj" ? raceDJ : b.dataset.opt === "sprint" ? raceSprint : b.dataset.opt === "auto" ? raceAuto : b.dataset.opt === "hook" ? raceHook : b.dataset.opt === "collide" ? raceCollide : raceFall)
+    var on = b.dataset.opt ? (b.dataset.opt === "dj" ? raceDJ : b.dataset.opt === "sprint" ? raceSprint : b.dataset.opt === "auto" ? raceAuto : b.dataset.opt === "hook" ? raceHook : b.dataset.opt === "collide" ? raceCollide : b.dataset.opt === "twin" ? twinMode : raceFall)
       : b.dataset.lives !== undefined ? +b.dataset.lives === raceLives
       : b.dataset.goal !== undefined ? b.dataset.goal === raceGoal : +b.dataset.time === raceTimeMin;
     b.classList.toggle("on", on);
@@ -4932,7 +4937,7 @@ document.getElementById("apoc").addEventListener("click", function(e){
   if(r){
     if(playing) return;
     if(r.dataset.opt){
-      if(r.dataset.opt === "dj") raceDJ = !raceDJ; else if(r.dataset.opt === "sprint") raceSprint = !raceSprint; else if(r.dataset.opt === "auto") raceAuto = !raceAuto; else if(r.dataset.opt === "hook") raceHook = !raceHook; else if(r.dataset.opt === "collide") raceCollide = !raceCollide; else raceFall = !raceFall;
+      if(r.dataset.opt === "dj") raceDJ = !raceDJ; else if(r.dataset.opt === "sprint") raceSprint = !raceSprint; else if(r.dataset.opt === "auto") raceAuto = !raceAuto; else if(r.dataset.opt === "hook") raceHook = !raceHook; else if(r.dataset.opt === "collide") raceCollide = !raceCollide; else if(r.dataset.opt === "twin") twinMode = !twinMode; else raceFall = !raceFall;
     } else if(r.dataset.lives !== undefined){
       raceLives = +r.dataset.lives;
       if(!raceLives && raceGoal === "last") raceGoal = "";      // Last bro standing без жизней не бывает

@@ -268,6 +268,10 @@
   {
    "title": "Time in game, map records and editor arrows",
    "text": "Profiles now show how long you have been in the game (hours and minutes), right under the join date. A new Records tab on every profile lists each map where you hold one of the 10 best times, sorted fastest first - clicking a record opens that map in the Maps Browser. After a race finish the speedrun panel also shows the map's current record holder and your personal best on it. In the editor every number field got small up/down arrows: click for step 1, hold Shift for 10, Alt for 0.1 - and holding the arrow repeats the step, so dialing exact coordinates is fast. Also replaced the last emoji buttons (profile reputation) with clean line icons."
+  },
+  {
+   "title": "Twin mini-games and clickable player names",
+   "text": "New mini-game type from your messages: maps with two characters. A second violet twin mirrors your moves around the map center and jumps with you - the finish only counts when BOTH characters are in the finish zone, and if the twin touches spikes or falls off, the run restarts. Three Twin maps (C+, B, B+) joined the Training page, and the editor got a Two characters switch in race rules so you can build your own twin puzzles. On the Servers page player names are now clickable - open a profile right from the room list. Also fixed a broken script that left profile tabs (friends, maps, records) dead, and made the online counter work again on the home page."
   }
  ]
 }

@@ -112,7 +112,7 @@
   var PER_PAGE = 9;
   var TIERS = ['C', 'C+', 'B', 'B+'];
   /* подпись типа трассы — три перевода, сложность видна по букве бейджа слева */
-  var KIND_KEY = { gaps: 'trKindGaps', climb: 'trKindClimb', gauntlet: 'trKindGauntlet' };
+  var KIND_KEY = { gaps: 'trKindGaps', climb: 'trKindClimb', gauntlet: 'trKindGauntlet', twin: 'trKindTwin' };
   var KINDS = [['gaps', 1], ['climb', 2], ['gauntlet', 3]];
   var TRAINING = [];
   TIERS.forEach(function (t) {
@@ -123,6 +123,11 @@
         author: 'qwied'
       });
     });
+  });
+  /* Мини-игры с двумя персонажами (идея Gamer999 «Mini games»): близнец
+     зеркалит движения, финиш засчитывается только когда оба в зоне. */
+  [['C+', 'Twin (C+)'], ['B', 'Twin (B)'], ['B+', 'Twin (B+)']].forEach(function (w) {
+    TRAINING.push({ tier: w[0], kind: 'twin', n: 1, name: w[1], author: 'qwied' });
   });
   var tier = 'all', page = 1;
   var listEl = document.getElementById('trList');

@@ -1748,6 +1748,12 @@ var apoc = false;
 var raceLives = 0, raceTimeMin = 0, raceGoal = "", trialTrapN = 0;
 /* Ещё две опции карты гонки (идеи игроков): двойной прыжок и урон от падения с большой высоты. */
 var raceDJ = false, raceFall = false, raceSprint = false, raceAuto = false, raceHook = false, raceCollide = false, FALL_DMG_H = 620;
+/* Мини-игры с двумя персонажами (идея Gamer999 «Mini games … in single player
+   mode, but with two characters who must complete the level»): карта с twin:1
+   рождает второго персонажа-близнеца, который зеркалит движения игрока
+   относительно центра карты. Финиш засчитывается, только когда на нём стоят
+   ОБА; касание яда или падение близнеца — смерть, как у игрока. */
+var TWIN = false, twin = null, twinCX = 0, twinFloor = 4000, twinHintAt = -9999, twinHintT = 0;
 /* Атмосфера карты (идеи «дождь/снег», «день и ночь», «туман войны») — для любого режима:
    "" — ясно, rain, snow, night (темно, свет вокруг игрока), fog (видно только рядом). */
 var ATMOS = ["", "rain", "snow", "night", "fog", "real", "daynight"], atmo = "", flashA = 0, mapBg = "";
@@ -1764,11 +1770,12 @@ function cleanRaceRules(d){
   raceAuto = mode === "race" && !!(d && d.autoRun);
   raceHook = mode === "race" && !!(d && d.hook);
   raceCollide = mode === "race" && !!(d && d.collide);
+  TWIN = mode === "race" && !!(d && d.twin);
 }
 // поля правил гонки для сохранения карты — пустые не пишем
 function withRaceRules(m){
   if(mode === "race"){ if(raceLives) m.lives = raceLives; if(raceTimeMin) m.timeMin = raceTimeMin; if(raceGoal) m.goal = raceGoal;
-    if(raceDJ) m.djump = 1; if(raceFall) m.fallDmg = 1; if(raceSprint) m.sprint = 1; if(raceAuto) m.autoRun = 1; if(raceHook) m.hook = 1; if(raceCollide) m.collide = 1; }
+    if(raceDJ) m.djump = 1; if(raceFall) m.fallDmg = 1; if(raceSprint) m.sprint = 1; if(raceAuto) m.autoRun = 1; if(raceHook) m.hook = 1; if(raceCollide) m.collide = 1; if(TWIN) m.twin = 1; }
   if(atmo) m.atmo = atmo;
   if(mapBg) m.bg = mapBg;
   return m;
@@ -2189,6 +2196,63 @@ function restartRun(){
   stat(); starHud(); respawn();
 }
 
+/* ---------- Близнец (мини-игры с двумя персонажами, идея Gamer999) ----------
+   Один спавн на двоих: близнец зеркалит горизонталь игрока относительно
+   центра карты и прыгает вместе с ним, а по вертикали живёт своей физикой —
+   падает, встаёт на платформы, отражается головой от низковисящих блоков.
+   Финиш общий: победа только когда оба персонажа в зоне финиша. */
+function mkTwin(){
+  var sp = findSpawn() || { x: 200, y: 300 };
+  // центр зеркала и дно карты — по габаритам всех несмеловых объектов
+  var mnX = 1e9, mxX = -1e9, mxY = -1e9;
+  objects.forEach(function(o){
+    if(o.type === "text" || o.ghost === true) return;
+    var bb = bbox(o);
+    if(bb[0] < mnX) mnX = bb[0]; if(bb[2] > mxX) mxX = bb[2]; if(bb[3] > mxY) mxY = bb[3];
+  });
+  if(mnX > mxX){ mnX = 0; mxX = 1600; }                 // пустая карта — зеркало по умолчанию
+  twinCX = (mnX + mxX) / 2;
+  twinFloor = mxY + 500;                                // ниже дна близнец «погиб»
+  // стартует там же, где игрок: в центре карты зеркальная точка совпадает со спавном
+  return { x: sp.x, y: sp.y, vy: 0, w: pl.w, h: pl.h, ground: false };
+}
+function twinOn(o){
+  if(!twin) return false;
+  var bb = bbox(o);
+  return hit(twin.x, twin.y, twin.w, twin.h, bb[0], bb[1], bb[2] - bb[0], bb[3] - bb[1]);
+}
+function twinStep(){
+  if(!TWIN || !twin || done || pl.dead) return;
+  // зеркало по горизонтали: где игрок — там близнец симметрично с другого бока центра
+  twin.x = 2 * twinCX - (pl.x + pl.w / 2) - twin.w / 2;
+  twin.x = Math.max(-2000, Math.min(4000, twin.x));
+  // прыгает вместе с игроком (когда тот летит вверх, а близнец на земле)
+  if(pl.vy < -0.5 && twin.ground){ twin.vy = jumpV(); twin.ground = false; }
+  twin.vy += G();
+  if(twin.vy > 16 * TEMPO) twin.vy = 16 * TEMPO;
+  var prevY = twin.y;
+  twin.y += twin.vy;
+  twin.ground = false;
+  var near = nearby(twin.x - 60, twin.y - 60, twin.w + 120, twin.h + 120), i, o;
+  for(i = 0; i < near.length; i++){
+    o = near[i];
+    if(!solid(o)) continue;
+    if(o.oneWay && !(twin.vy >= 0 && prevY + twin.h <= bbox(o)[1] + 8)) continue;
+    var bb = bbox(o);
+    if(!hit(twin.x, twin.y, twin.w, twin.h, bb[0], bb[1], bb[2] - bb[0], bb[3] - bb[1])) continue;
+    if(twin.vy >= 0 && prevY + twin.h <= bb[1] + 8){ twin.y = bb[1] - twin.h; twin.vy = 0; twin.ground = true; }
+    else if(twin.vy < 0 && prevY >= bb[3] - 8){ twin.y = bb[3]; twin.vy = 0; }   // стукнулся головой
+  }
+  // яд/шипы для близнеца так же смертельны, как для игрока
+  for(i = 0; i < near.length; i++){
+    o = near[i];
+    if(!hazard(o)) continue;
+    var hb = bbox(o);
+    if(hit(twin.x, twin.y, twin.w, twin.h, hb[0], hb[1], hb[2] - hb[0], hb[3] - hb[1])){ die(); return; }
+  }
+  if(twin.y > twinFloor){ die(); return; }              // упал за нижнюю кромку карты
+}
+
 /* Зелье размера (#1027): рост/уменьшение от ног; прежний размер запоминаем,
    чтобы возврат был ровно к нему (а не к последнему зелью). Вызов — из тача
    и из step (срок вышел); респаун снимает эффект целиком (см. respawn). */
@@ -2216,6 +2280,7 @@ function respawn(){
   if(pl.crouch){ pl.crouch = false; pl.h = SIZES.spawn[1]; }
   pl.rideOn = null; pl.grab = null; grabCd = 0; pl.kick = 0; pl.climb = null; pl.jumpLock = false;
   stuckFrames = 0; stuckAir = 0; stuckHeld = 0; stuckSteer = 0; stuckMinX = stuckMaxX = pl.x; stuckMinY = stuckMaxY = pl.y;
+  twin = TWIN ? mkTwin() : null;   // близнецу — новый забег вместе с игроком (и после смерти тоже)
 }
 /* Классика: игрок, которого рулетка только что назначила искателем, ждёт
    раунд не на обычном спавне среди всех, а в отдельно отмеченном месте
@@ -3693,6 +3758,17 @@ function step(){
     if(o.type === "finishline" && !done && spyLocked()) spyNote("need");
     if(o.type === "finishline" && !done && !spyLocked() && starsLeft()) starNote(true);
     if(o.type === "finishline" && !done && !spyLocked() && !starsLeft()){
+      /* Мини-игры с двумя персонажами (twin:1): финиш засчитывается, только
+         когда в зоне стоят ОБА — игрок и его зеркальный близнец. Пока
+         близнец в пути — мягкая подсказка раз в пару секунд. */
+      if(TWIN && !twinOn(o)){
+        if(timeMs - twinHintAt > 2200){
+          twinHintAt = timeMs;
+          showMsg(TR("twinWait","ЖДИ БЛИЗНЕЦА"),
+                  TR("twinWaitBody","Второй персонаж ещё не добрался до финиша — победа только вдвоём."));
+          clearTimeout(twinHintT); twinHintT = setTimeout(function(){ if(!done) hideMsg(); }, 1700);
+        }
+      } else {
       done = true; shake = 6;
       if(window.BFSound) BFSound.finish();
       burst(o.x+o.w/2, o.y+o.h/2, 40, "#fbbf24", 5, 60);
@@ -3703,6 +3779,7 @@ function step(){
          секунд — чтобы успеть увидеть время и салют, дальше снова старт. */
       clearTimeout(finishTimer);
       finishTimer = setTimeout(function(){ if(playing && done) restartRun(); }, 2200);
+      }   // else: оба персонажа в зоне — финиш
     }
     // кнопка на нескольких (идея «кнопка для 2+ игроков»): пока на ней меньше need игроков — не нажата
     if(o.type === "button" && +o.need > 1 && playersOn(o) < +o.need){
@@ -3812,6 +3889,8 @@ function step(){
   } else {
     stuckFrames = 0; stuckAir = 0; stuckHeld = 0; stuckSteer = 0;
   }
+  // близнец живёт тем же тиком, что и игрок (см. mkTwin выше)
+  twinStep();
 }
 function drive(src){
   if(!src.targetIds) return;
@@ -4634,6 +4713,14 @@ function paintFrame(){
     var jn = Date.now();
     if(pl._cjAt && jn - pl._cjAt < 700) drawJumpTag(TR_TAG('cjTag', 'G1 Corner jump'), "#4f46e5", (jn - pl._cjAt) / 700);
     else if(pl._ejAt && jn - pl._ejAt < 700) drawJumpTag(TR_TAG('ejTag', 'E1 Edge jump'), "#0d9488", (jn - pl._ejAt) / 700);
+  }
+  /* Близнец (twin:1): рисуем ПОСЛЕ игрока — полупрозрачный силуэт в фиолетовом,
+     чтобы отличать от своего; рядом с ником-подсказкой он не нужен, это мини-игра. */
+  if(TWIN && twin && playing && !pl.dead){
+    ctx.save(); ctx.translate(twin.x, twin.y);
+    ctx.globalAlpha = 0.55;
+    figure(twin.w, twin.h, "#7c3aed", true, null);
+    ctx.restore();
   }
   if(BRIDGE && BRIDGE.onDraw){ BRIDGE.viewScale = view.s; BRIDGE.onDraw(ctx); }
   drawParts();

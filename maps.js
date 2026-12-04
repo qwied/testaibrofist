@@ -266,7 +266,12 @@ const BUILTIN = [
   { file: 'training-b3.json', mapName: 'Training (B) 3', author: 'qwied', mapType: 'race', ver: 1, play: true },
   { file: 'training-bp1.json', mapName: 'Training (B+)', author: 'qwied', mapType: 'race', ver: 1, play: true },
   { file: 'training-bp2.json', mapName: 'Training (B+) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-bp3.json', mapName: 'Training (B+) 3', author: 'qwied', mapType: 'race', ver: 1, play: true }
+  { file: 'training-bp3.json', mapName: 'Training (B+) 3', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  // Мини-игры с двумя персонажами (идея Gamer999 «Mini games»): близнец зеркалит движения,
+  // финиш только когда оба персонажа в зоне (см. TWIN в game.html)
+  { file: 'training-t1.json', mapName: 'Twin (C+)', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-t2.json', mapName: 'Twin (B)', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  { file: 'training-t3.json', mapName: 'Twin (B+)', author: 'qwied', mapType: 'race', ver: 1, play: true }
 ];
 function seedBuiltin() {
   let changed = false;
