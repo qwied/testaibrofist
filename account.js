@@ -29,6 +29,14 @@
     + '.bf-i{border:1px solid var(--line);border-radius:3px;text-align:center;font-size:17px;padding:9px 0;'
     + 'margin:7px 0;display:block;color:var(--ink);background:var(--panel);width:100%;box-sizing:border-box}'
     + '.bf-e{text-align:center;font-size:12px;color:red;min-height:15px;margin-bottom:4px}'
+    /* строка пароля с кнопкой «показать пароль» (идея 20.02.2024:
+       «Add "Show password" next to the password entry line») */
+    + '.bf-pwrow{position:relative}'
+    + '.bf-pw{padding-right:44px}'
+    + '.bf-eye{position:absolute;right:6px;top:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;'
+    + 'border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--panel);cursor:pointer}'
+    + '.bf-eye:hover{color:var(--ink);border-color:#111827}'
+    + '.bf-eye.on{color:#fff;background:#111827;border-color:#111827}'
     + '.bf-h{text-align:center;font-size:11px;color:var(--muted);line-height:1.35;margin-top:-2px}'
     + '.bf-back{position:absolute;left:5px;top:4px;border:1px solid;border-radius:28px;font-size:14px;'
     + 'padding:4px 9px;color:var(--ink);background:var(--panel);cursor:pointer;line-height:1}'
@@ -74,15 +82,72 @@
     // песочница (offlineServer.js на GitHub Pages): Discord нет — входим за любой её аккаунт или создаём новый
     if (window.BFOfflineServer && BFOfflineServer.acc && BFOfflineServer.acc()) return screenSandbox();
     open('<div class="bf-x">X</div>'
-       + '<div class="bf-t">Sign in or sign up</div>'
-       + '<div class="bf-b" id="bfDiscord">Continue with Discord</div>');
+       + '<div class="bf-t">Log in or sign up</div>'
+       + '<div class="bf-b" id="bfDiscord">Continue with Discord</div>'
+       + '<div class="bf-b" id="bfUserPass">Name &amp; Password</div>');
     box.querySelector('#bfDiscord').onclick = function () { location.href = '/auth/discord'; };
+    box.querySelector('#bfUserPass').onclick = screenUserPass;
+  }
+
+  /* ---------- вход по нику и паролю ----------
+     Форма живёт рядом с Discord-входом: кто-то играет без Discord вообще.
+     Рядом со строкой пароля — кнопка «показать пароль» (глаз, SVG, без
+     эмодзи — идея 20.02.2024). На тестовом сайте /signIn и /signUp всегда
+     включены (PASSWORD_AUTH=1 в offlineServer.js), на живом сервере их
+     включает владелец переменной окружения. */
+  function screenUserPass() {
+    var T = function (k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : (f || k); };
+    var eye = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+    var eyeOff = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/></svg>';
+    open('<div class="bf-x">X</div>'
+       + '<div class="bf-t">' + T('signInOrUp', 'Log in or sign up') + '</div>'
+       + '<input class="bf-i" id="bfUser" type="text" maxlength="20" placeholder="' + T('phLogin', 'Username') + '">'
+       + '<div class="bf-pwrow">'
+       +   '<input class="bf-i bf-pw" id="bfPass" type="password" maxlength="64" placeholder="' + T('phPass', 'Password') + '">'
+       +   '<div class="bf-eye" id="bfEye" role="button" tabindex="0" title="' + T('showPass', 'Show password') + '">' + eye + '</div>'
+       + '</div>'
+       + '<div class="bf-b" id="bfLogin">' + T('loginAcc', 'Log in') + '</div>'
+       + '<div class="bf-b" id="bfSignup">' + T('createAcc', 'Create account') + '</div>'
+       + '<div class="bf-e" id="bfErr"></div>');
+    var pin = box.querySelector('#bfPass');
+    var eyeBtn = box.querySelector('#bfEye');
+    var shown = false;
+    var toggleEye = function () {
+      shown = !shown;
+      pin.type = shown ? 'text' : 'password';
+      eyeBtn.innerHTML = shown ? eyeOff : eye;
+      eyeBtn.classList.toggle('on', shown);
+      eyeBtn.setAttribute('title', T(shown ? 'hidePass' : 'showPass', shown ? 'Hide password' : 'Show password'));
+    };
+    eyeBtn.onclick = toggleEye;
+    var fail = function (r) {
+      box.querySelector('#bfErr').textContent = (r && r.message) || 'Error';
+      box.querySelector('#bfLogin').textContent = T('loginAcc', 'Log in');
+      box.querySelector('#bfSignup').textContent = T('createAcc', 'Create account');
+    };
+    var go = function (url, body, btnId) {
+      var err = box.querySelector('#bfErr');
+      err.textContent = '';
+      var btn = box.querySelector(btnId);
+      btn.textContent = '...';
+      post(url, body, function (r) {
+        if (r && r.status === 'success') { location.reload(); return; }
+        fail(r);
+      });
+    };
+    box.querySelector('#bfLogin').onclick = function () {
+      go('/signIn', { username: box.querySelector('#bfUser').value.trim(), password: pin.value }, '#bfLogin');
+    };
+    box.querySelector('#bfSignup').onclick = function () {
+      go('/signUp', { name: box.querySelector('#bfUser').value.trim(), password: pin.value }, '#bfSignup');
+    };
+    enterKey(function () { box.querySelector('#bfLogin').onclick(); });
   }
 
   function screenSandbox() {
     var users = Object.values(BFOfflineServer.acc().getDb().users).map(function (u) { return u.name; }).sort();
     open('<div class="bf-x">X</div>'
-       + '<div class="bf-t">Sign in</div>'
+       + '<div class="bf-t">Log in</div>'
        + '<div class="bf-h">Test site: pick an account or make a new one.</div>'
        + users.map(function (n, i) { return '<div class="bf-b bfSbAcc" data-i="' + i + '" style="margin-top:6px">' + escapeHtml(n) + '</div>'; }).join('')
        + '<input class="bf-i" id="bfSbNew" maxlength="20" placeholder="New username" style="margin-top:12px">'

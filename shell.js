@@ -258,7 +258,7 @@
     var nameSpan = document.createElement('span');
     nameSpan.className = 'bfProfileName';
     nameSpan.id = 'bfProfileName';
-    nameSpan.textContent = T('signin', 'Sign in');
+    nameSpan.textContent = T('signin', 'Log in');
     ava.appendChild(nameSpan);
     ava.insertAdjacentHTML('beforeend', '<span class="bfChev">' + ICONS.chevron + '</span>');
     bottom.appendChild(ava);
@@ -370,7 +370,7 @@
         me = d || { guest: true };
         window.BF_ME = me;
         var nameEl = document.getElementById('bfProfileName');
-        if (nameEl) nameEl.textContent = me.guest ? T('signin', 'Sign in') : me.name;
+        if (nameEl) nameEl.textContent = me.guest ? T('signin', 'Log in') : me.name;
         if (!me.guest) {
           var c = document.getElementById('bfHeadCoins');
           if (c) {

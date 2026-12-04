@@ -276,6 +276,10 @@
   {
    "title": "Textures in the editor, tower collisions and the NaN fix",
    "text": "The map editor can merge shapes into one texture: select a few objects with Shift+click or a Ctrl-drawn box and press Merge into texture (or Ctrl+G) - they move, copy and delete as a single object, and Unmerge splits them back. The object counter and the publish limits count the shapes inside textures, so the 2000-object limit stays honest. Hosts of private Hide and Seek rooms get a Player collisions switch in room settings: turn it on to stand on other players' heads and build towers, same as on race maps with the collide option. Also fixed the broken NaN name that could appear over a player's head: the server now rejects names like NaN or undefined and the game draws Bro instead."
+  },
+  {
+   "title": "Log in with a name and password",
+   "text": "The sign-in window has a second way in besides Discord: Name & Password. Enter a username and a password to log in or to create an account, with a small eye button next to the password line that shows or hides what you typed. The site now says Log in instead of Sign in, and on the test site this login works without any server."
   }
  ]
 }
