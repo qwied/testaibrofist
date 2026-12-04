@@ -2,6 +2,10 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Join your friend from their profile",
+   "text": "Open a friend profile and if they are playing in a public room right now, a Join button appears next to Message and Gift - one click takes you straight into their room, same as the Join button in the room list. The button stays hidden while the player is offline or in a private or duel room."
+  },
+  {
    "title": "Towerfall map and locked objects",
    "text": "A new hide and seek map joins the pool: Towerfall, a 2D take on the Minecraft Murder Mystery classic - five towers with bridges and wooden crates to hide behind, and a swimming pool in the middle. In the editor every object now has a Lock in place checkbox: locked shapes show a small red padlock, cannot be dragged, nudged with arrows or deleted by accident, and batch delete skips them until you untick."
   },

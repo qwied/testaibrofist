@@ -197,7 +197,7 @@
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=240">
-<script src="i18n.js?v=251"></script>
+<script src="i18n.js?v=252"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
@@ -349,6 +349,21 @@
       acts += '<button id="upFollow" data-on="0">' + T('followBtn', 'Подписаться на карты') + '</button>';
       // жалоба на игрока (идея «Report player») — разворачивается в строку с причинами
       acts += '<button id="upReport" class="warn">' + T('repBtn', 'Жалоба') + '</button>';
+      /* «Join» в профиле (идея «Add a button Join to friends profile because
+         it will be easier to join your friend»): если игрок сейчас в открытой
+         комнате, кнопка ведёт прямо в неё — как Join в списке комнат. */
+      var joinA = '<button id="upJoin" style="display:none">' + T('joinBtn', 'Join') + '</button>';
+      acts += joinA;
+      get('/roomOfPlayer?name=' + encodeURIComponent(who))
+        .then(function (rd) {
+          if (!rd || rd.status !== 'success' || !rd.mode || !rd.room) return;
+          var b = $('upJoin');
+          if (!b) return;
+          b.style.display = '';
+          b.onclick = function () {
+            location.href = 'game?mode=' + encodeURIComponent(rd.mode) + '&room=' + encodeURIComponent(rd.room);
+          };
+        }).catch(function () {});
     }
 
     var s = d.stats || {};

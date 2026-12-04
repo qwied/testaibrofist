@@ -547,6 +547,28 @@ app.get('/getRoomList', (req, res) => {
    фильтра сюда попадал бы любой мусорный "режим", которым кто-то
    решил бы подключиться. */
 const PUBLIC_MODES = ['hideAndSeek', 'race'];
+
+/* Комната игрока по имени (идея «Add a button Join to friends profile because
+   it will be easier to join your friend»): профиль друга показывает кнопку
+   Join, если он сейчас в открытой комнате. Те же ограничения, что у списка
+   комнат: только публичные режимы, без приватных/дуэлей/испытаний. */
+app.get('/roomOfPlayer', (req, res) => {
+  const name = cleanName(req.query.name || '');
+  if (!name) return res.json({ status: 'error', message: 'No name' });
+  let found = null;
+  gameState.rooms.forEach((set, key) => {
+    if (found) return;
+    const i = key.indexOf(':');
+    if (i === -1) return;
+    const mode = key.slice(0, i), roomName = key.slice(i + 1);
+    if (PUBLIC_MODES.indexOf(mode) === -1 || isPrivateRoom(roomName) || isDuelRoom(key) || isTrialsRoom(key)) return;
+    const inRoom = Array.from(set).some(id => (gameState.players.get(id) || {}).name === name);
+    if (inRoom) found = { mode: mode, room: roomName };
+  });
+  if (found) return res.json({ status: 'success', mode: found.mode, room: found.room });
+  res.json({ status: 'none' });
+});
+
 app.get('/api/online', (req, res) => {
   const modes = {};
   let total = 0;
