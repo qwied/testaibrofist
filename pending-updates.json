@@ -280,6 +280,10 @@
   {
    "title": "Log in with a name and password",
    "text": "The sign-in window has a second way in besides Discord: Name & Password. Enter a username and a password to log in or to create an account, with a small eye button next to the password line that shows or hides what you typed. The site now says Log in instead of Sign in, and on the test site this login works without any server."
+  },
+  {
+   "title": "Skins Browser page is back",
+   "text": "The Skins Browser item in the menu no longer leads to an error page. The page is back with an honest notice: skin uploading is temporarily disabled while moderation improves, your saved skins are kept, and the OK button takes you to the Avatar page with the built-in looks you can wear right now."
   }
  ]
 }

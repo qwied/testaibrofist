@@ -269,7 +269,7 @@ app.get('/favicon.ico', (req, res) => {
    раньше express.static (см. ниже) — иначе static успеет отдать файл
    первым, до того как маршрут до него доберётся. */
 const PAGE_FILES = ['arcade', 'avatar', 'clans', 'daily', 'editor', 'game', 'hide-and-seek',
-  'leaderboard', 'logs', 'mapsBrowser', 'messages', 'quests', 'race', 'servers', 'story', 'training', 'users'];
+  'leaderboard', 'logs', 'mapsBrowser', 'messages', 'quests', 'race', 'servers', 'skinsBrowser', 'story', 'training', 'users'];
 /* Превью ссылки на профиль (идея «og-meta профиля»): в мессенджерах и Discord ссылка
    users?name=… показывает ник игрока, а не общий заголовок сайта. */
 app.get('/users', (req, res, next) => {
