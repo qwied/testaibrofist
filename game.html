@@ -258,7 +258,7 @@ body.mob #msg h1{font-size:38px}
 body{background:#eef2f8;overflow:hidden}
 </style>
         <script src="offline.js?v=10"></script>
-        <script src="offlineServer.js?v=13"></script>
+        <script src="offlineServer.js?v=14"></script>
         <script src="offlineModes.js?v=11"></script>
 <script src="device.js?v=240"></script>
         <script src="sound.js?v=240"></script>
@@ -2097,6 +2097,13 @@ var practiceMode = false, lastSafePos = {x:0,y:0};
    оба переключаются снаружи (game.js), независимо друг от друга и от
    самого practiceMode, но кнопки для них видны игроку только в Practice. */
 var godMode = false, flyMode = false, specHideSelf = false;   // specHide — режим наблюдателя (см. game.js)
+/* Реактивный ранец (идея «Add jetpack. You can fly when you buy this», слот
+   gear в магазине косметики): держи «вверх» в воздухе — ранец тянет вверх,
+   пока не кончится топливо; на земле оно снова наполняется. Золотой ранец
+   несёт вдвое больше топлива. Рисует ранец cosmDraw.js (слот gear). */
+var jetOn = false, jetGold = false, jetFuel = 0, jetThrusting = false;
+function JET_MAX(){ return (jetGold ? 600 : 300) * TEMPO; }
+function jetPackOf(c){ var g = c && c.gear ? String(c.gear) : ''; return /jetpack/.test(g) ? g : null; }
 /* Сторож застревания в прятках — см. комментарий у STUCK_WINDOW ниже. */
 var stuckFrames = 0, stuckAir = 0, stuckHeld = 0, stuckSteer = 0, stuckMinX = 0, stuckMaxX = 0, stuckMinY = 0, stuckMaxY = 0;
 var deaths = 0, timeMs = 0, shake = 0, acc = 0, last = 0, lastStepAt = -9999;
@@ -3188,6 +3195,28 @@ function step(){
       if(window.BFSound) BFSound.jump();
     }
     if(keys.u && pl.selfJump && hold < 2) pl.djReady = false;
+    /* Реактивный ранец: «вверх» в воздухе — тяга против гравитации, пока
+       есть топливо. От земли сначала сработает обычный прыжок (код выше),
+       а продолжение подъёма уже берёт на себя ранец. Направление тяги —
+       против текущей гравитации (GF), так что и при перевёрнутой
+       гравитации ранец тянет «к потолку мира», где бы он ни был. */
+    var myGear = jetPackOf(BRIDGE && BRIDGE.myCosm);
+    jetOn = !!myGear && playing;
+    jetGold = myGear === 'jetpack_gold';
+    if(jetFuel > JET_MAX()) jetFuel = JET_MAX();
+    jetThrusting = false;
+    if(jetOn && !pl.dead && !frz && keys.u && !pl.ground && jetFuel > 0 && pl.climb == null && !pl.grab){
+      pl.vy -= GF * 0.46 * TEMPO;
+      var jetCap = 3.9 * TEMPO;
+      if(pl.vy * GF < -jetCap) pl.vy = GF * -jetCap;   // потолок скорости тяги
+      jetFuel -= TEMPO; if(jetFuel < 0) jetFuel = 0;
+      jetThrusting = true;
+      if(!PREFS.lowFx && Math.random() < 0.6){
+        var nozY = pl.gflip ? pl.y + pl.h * 0.1 : pl.y + pl.h * 0.9;   // сопло — против стороны головы
+        burst(pl.x + pl.w/2, nozY, 2, Math.random() < 0.5 ? "#fb923c" : "#facc15", 1.6, 12);
+      }
+    }
+    if(jetOn && pl.ground && jetFuel < JET_MAX()) jetFuel += 2.6 * TEMPO;   // на земле бак наполняется
     pl.vy += G() * zoneG * (pl.vy * GF >= 0 ? FALL_MULT : 1);
     // зажатое «вниз» в воздухе — падаем быстрее
     if(keys.dn && pl.vy * GF > 0) pl.vy += GF * G() * 0.9;
@@ -4557,6 +4586,13 @@ function paintFrame(){
       if(myC) BFCosm.drawFig(ctx, myC, pl.w, pl.h, pl.face || 1, "front");
     }
     if(pl.flag) drawCarriedFlag(pl.w, pl.h);     // несёт флаг шпиона
+    /* Индикатор топлива реактивного ранца: полоска над головой, пока бак
+       не полон или пока летим. Полный бак не показываем — не мешаем. */
+    if(jetOn && !pl.gflip && (jetThrusting || jetFuel < JET_MAX())){
+      var jw = pl.w + 6, jx = pl.w/2 - jw/2, jy = -13, jk = Math.max(0, Math.min(1, jetFuel / JET_MAX()));
+      ctx.fillStyle = "rgba(17,24,39,.55)"; ctx.fillRect(jx - 1, jy - 1, jw + 2, 7);
+      ctx.fillStyle = jetThrusting ? "#f97316" : "#38bdf8"; ctx.fillRect(jx, jy, jw * jk, 5);
+    }
     ctx.restore();
   }
   if(BRIDGE && BRIDGE.onDraw){ BRIDGE.viewScale = view.s; BRIDGE.onDraw(ctx); }
@@ -5981,12 +6017,12 @@ requestAnimationFrame(loop);
 <!-- Administrative/account panels are not part of the game screen. -->
 
 
-<script src="cosmDraw.js?v=242"></script>
+<script src="cosmDraw.js?v=243"></script>
 <script src="profanity.js?v=240"></script>
 <script src="noteblocks.js?v=1"></script>
 <script src="voice.js?v=1"></script>
-<script src="game.js?v=243"></script>
-        <script src="i18n.js?v=243"></script>
+<script src="game.js?v=244"></script>
+        <script src="i18n.js?v=244"></script>
         <script src="skinAvatar.js?v=240" defer></script>
 </body>
 </html>

@@ -400,6 +400,9 @@ require('./story.js').register(app, accounts);
 require('./arcadeServer.js').register(app, accounts); // мини-игры Arcade: рекорды и монеты за них
 require('./achievements.js').register(app, accounts); // достижения: вехи с разовыми наградами
 require('./reports.js').register(app, accounts);      // жалобы на игроков: кнопка в профиле и в списке игроков
+/* Сезонные события (идея «easter eggs on events»): зимние/праздничные яйца
+   на картах с монетами за находку. См. seasonEvent.js. */
+require('./seasonEvent.js').register(app, accounts);
 
 // адреса, на которые ссылается шапка сайта
 // автоподбор комнаты: та, где сейчас больше всего игроков этого режима

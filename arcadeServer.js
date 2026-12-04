@@ -25,7 +25,10 @@ const GAMES = {
   maze:    { per: 20, cap: 15, max: 9999 },
   dropper: { per: 5,  cap: 15, max: 5000 },
   lava:    { per: 5,  cap: 15, max: 5000 },
-  tourney: { per: 0,  cap: 25, max: 3 }   // не очки: 1 — победа в турнире
+  tourney: { per: 0,  cap: 25, max: 3 },  // не очки: 1 — победа в турнире
+  /* Гаунтлет (идея «challenges mode ... there'll be a winner or 3 places»):
+     не очки, а место на подиуме: 1/2/3 — золото/серебро/бронза. */
+  gauntlet: { per: 0, cap: 20, max: 3 }
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -78,7 +81,11 @@ function register(app, acc) {
     }
 
     const best = u.arcadeBest || (u.arcadeBest = {});
-    const isRecord = score > (best[game] || 0);
+    let isRecord = score > (best[game] || 0);
+    if (game === 'gauntlet') {
+      // у гаунтлета «лучше» = ниже место: рекорд — новое лучшее место на подиуме
+      isRecord = score >= 1 && (best[game] === undefined || score < best[game]);
+    }
     if (isRecord) best[game] = score;
 
     const today = fresh(u);
@@ -86,6 +93,10 @@ function register(app, acc) {
     if (game === 'tourney') {
       // победа в турнире — плоская награда раз в сутки, очки тут только 0/1
       if (score >= 1) coins = Math.max(0, g.cap - (today.tourney || 0));
+    } else if (game === 'gauntlet') {
+      // подиум гаунтлета: место = очки (1..3), награда плоская по месту, раз в сутки
+      const podium = { 1: 20, 2: 12, 3: 8 };
+      coins = Math.max(0, Math.min(podium[score] || 0, g.cap - (today.gauntlet || 0)));
     } else {
       coins = Math.min(g.cap, Math.floor(score / g.per)) - (today[game] || 0);
       if (coins < 0) coins = 0;

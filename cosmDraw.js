@@ -9,7 +9,8 @@
     trail_spark: 'Sparkle trail', trail_fire: 'Fire trail', trail_rainbow: 'Rainbow trail',
     pet_slime: 'Pet slime', pet_cat: 'Pet cat', pet_dog: 'Pet dog',
     death_confetti: 'Confetti death', death_ghost: 'Ghost death', glow_rgb: 'Rainbow glow',
-    nick_gold: 'Golden nick', nick_glow: 'Glowing nick'
+    nick_gold: 'Golden nick', nick_glow: 'Glowing nick',
+    jetpack: 'Jetpack', jetpack_gold: 'Golden jetpack'
   };
   function hat(ctx, id, w, h, face) {
     var r = w / 2, cx = w / 2, top = 0;
@@ -59,6 +60,25 @@
     }
     ctx.restore();
   }
+  /* Реактивный ранец (слот gear, см. cosmShop.js): бак со соплом за спиной.
+       Огонь из сопла — лёгкая постоянная «мерцательная» струя: настоящий
+       поток рисует игра частицами, пока игрок летит (см. game.html). */
+  function gear(ctx, id, w, h, face, t) {
+    var cx = w / 2, gold = id === 'jetpack_gold';
+    var body = gold ? '#f59e0b' : '#64748b', dark = gold ? '#b45309' : '#475569';
+    var fx = cx - face * w * 0.42;                    // ранец за спиной
+    ctx.save();
+    ctx.fillStyle = dark;
+    ctx.fillRect(fx - w * 0.16, h * 0.30, w * 0.32, h * 0.30);          // корпус
+    ctx.fillStyle = body;
+    ctx.fillRect(fx - w * 0.13, h * 0.33, w * 0.26, h * 0.16);          // бак
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(fx - w * 0.10, h * 0.60, w * 0.20, h * 0.05);          // сопло
+    // индикатор топлива на баке — полоска, «горит» попеременно
+    ctx.fillStyle = ((t / 320 | 0) % 2) ? '#4ade80' : '#22c55e';
+    ctx.fillRect(fx - w * 0.10, h * 0.37, w * 0.20, h * 0.03);
+    ctx.restore();
+  }
   function glow(ctx, w, h, t) {
     ctx.save();
     ctx.strokeStyle = 'hsl(' + ((t / 8) % 360) + ',95%,55%)'; ctx.lineWidth = 4; ctx.globalAlpha *= 0.85;
@@ -79,6 +99,7 @@
     };
     if (layer === 'back') {
       if (c.glow) ids(c.glow).forEach(function (id) { glow(ctx, w, h, t); });
+      if (c.gear) ids(c.gear).forEach(function (id) { gear(ctx, id, w, h, face, t); });
       if (c.back) ids(c.back).forEach(function (id) { back(ctx, id, w, h, face, t); });
     } else if (c.hat) ids(c.hat).forEach(function (id) { hat(ctx, id, w, h, face); });
   }
@@ -140,9 +161,14 @@
     /* слияние: показываем обе вещи — рисуем вторую рядом со сдвигом */
     var m = /^merge_(.+)__(.+)$/.exec(String(id || ''));
     if (m) { preview(cv, m[1]); var c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; preview(c2, m[2]); var px = cv.getContext('2d'); px.save(); px.globalAlpha = 0.72; px.drawImage(c2, 12, 0); px.restore(); return; }
-    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, slot = id.split('_')[0];
+    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    /* слот из id: у catalog-вещей имя вида 'jetpack_gold' не совпадает со
+       слотом 'gear' — берём префикс, а исключения перечисляем явно */
+    var SLOT_BY_PREFIX = { jetpack: 'gear' };
+    var head = id.split('_')[0];
+    var slot = SLOT_BY_PREFIX[head] || (head === 'cape' || head === 'wings' ? 'back' : head);
     ctx.clearRect(0, 0, W, H);
-    var c = {}; c[slot === 'cape' || slot === 'wings' ? 'back' : slot] = id;
+    var c = {}; c[slot] = id;
     var w = 18, h = 60, x0 = W / 2 - w / 2, y0 = H - h - 6, t = Date.now();
     if (slot === 'trail') { var pts = []; for (var i = 0; i < 12; i++) pts.push([10 + i * 3.4, H - 8 - Math.sin(i / 2) * 4]); ctx.save(); drawTrail(ctx, id, pts, t); ctx.restore(); }
     ctx.save(); ctx.translate(x0, y0);

@@ -73,7 +73,8 @@
     maze: { hint: 'arcadeMazeHint' },
     dropper: { hint: 'arcadeDropperHint' },
     lava: { hint: 'arcadeLavaHint' },
-    tourney: { hint: 'arcadeTourneyHint' }
+    tourney: { hint: 'arcadeTourneyHint' },
+    gauntlet: { hint: 'arcadeGauntletHint' }
   };
 
   /* ================= каркас: запуск, цикл, оверлей ================= */
@@ -1139,9 +1140,135 @@
 
   var GAME_IMPL = { tetris: tetris, match3: match3, clicker: clicker, bomber: bomber, maze: maze, dropper: dropper, lava: lava, tourney: tourney };
 
+  /* ================================================================
+     ГАУНТЛЕТ — идея «challenges mode where players compete in several
+     different challenges and there'll be a winner or 3 places»: три круга
+     разных дисциплин против четырёх братьев; после каждого круга выбывает
+     худший. Финал — подиум: топ-3 забирает монеты (золото/серебро/бронза).
+  ================================================================ */
+  function gauntletName(id) {
+    return T(id === 'clicker' ? 'arcadeClicker' : id === 'lava' ? 'arcadeLava' : 'arcadeDropper', id);
+  }
+  var gauntlet = {
+    BOTS: ['Rico', 'Max', 'Leo', 'Adele'],
+    init: function () {
+      var t = this;
+      t.stage = 0;
+      t.pendingRound = false;
+      t.plan = [];
+      var list = ['dropper', 'lava', 'clicker'];
+      for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var s = list[i]; list[i] = list[j]; list[j] = s; }
+      t.plan = list;
+      t.alive = [T('arcadeYou', 'You')].concat(t.BOTS.slice());
+      current.score = 0;
+      current.won = false;
+      current.hud = '';
+      t.showStage();
+    },
+    botScore: function (id, stage) {
+      // братья примерно одного уровня с игроком: сильнее к финалу
+      if (id === 'clicker') return irnd(9 + stage * 3, 21 + stage * 4);
+      if (id === 'lava') return irnd(40 + stage * 18, 105 + stage * 26);
+      return irnd(75 + stage * 25, 165 + stage * 28);   // dropper
+    },
+    showStage: function () {
+      var t = this;
+      running = false;
+      var d = t.plan[t.stage];
+      current.overTitle = T('arcadeGauntlet', 'Gauntlet');
+      current.overScoreText = T('arcadeRoundN', 'Round {n} of 3').replace('{n}', t.stage + 1)
+        + ' — ' + gauntletName(d)
+        + ' · ' + T('arcadeAliveN', '{n} bros left').replace('{n}', t.alive.length);
+      current.overCoinsText = t.stage === 2
+        ? T('arcadePodiumHint', 'The top 3 of the final take the podium!')
+        : T('arcadeWorstOut', 'The weakest of the round drops out.');
+      $('arOverTitle').textContent = current.overTitle;
+      $('arOverScore').textContent = current.overScoreText;
+      $('arOverCoins').textContent = current.overCoinsText;
+      $('arOverAgain').textContent = T('arcadeStart', 'Start');
+      $('arOver').style.display = '';
+      t.pendingRound = true;
+    },
+    again: function () {
+      var t = this;
+      t.pendingRound = false;
+      current.overTitle = current.overScoreText = current.overCoinsText = '';
+      $('arOver').style.display = 'none';
+      start(t.plan[t.stage], { gauntlet: true, onEnd: function (score) { t.stageEnd(score); } });
+    },
+    stageEnd: function (myScore) {
+      var t = this, you = T('arcadeYou', 'You');
+      var scores = {};
+      scores[you] = Math.floor(myScore);
+      t.BOTS.forEach(function (b) { if (t.alive.indexOf(b) !== -1) scores[b] = t.botScore(t.plan[t.stage], t.stage); });
+      // итоги круга: сортируем живых по счёту круга
+      var board = t.alive.slice().sort(function (a, b) { return scores[b] - scores[a]; });
+      t.lastBoard = board;
+      t.lastScores = scores;
+      var eliminated = board[board.length - 1];
+      t.alive = board.slice(0, board.length - 1);
+      var d = t.plan[t.stage];
+      if (eliminated === you) {
+        current.won = false;
+        current.overTitle = T('arcadeEliminated', 'You are out');
+        current.overScoreText = T('arcadeGauntletOut', '{r}: you scored {s} — the weakest of the round drops out.')
+          .replace('{r}', gauntletName(d)).replace('{s}', Math.floor(myScore));
+        current.overCoinsText = T('arcadeGauntletTry', 'Every bro drops out sometimes. Try again!');
+        submitScore('gauntlet', 0);
+        return;
+      }
+      if (t.stage < 2) {
+        t.stage++;
+        t.showStage();
+        return;
+      }
+      // финал: подиум из трёх лучших по счёту финального круга
+      var podium = t.alive.slice(0, 3);
+      var place = podium.indexOf(you) + 1;          // 1..3 — финалист всегда на подиуме
+      current.won = place === 1;
+      current.overTitle = T('arcadePodium', 'Podium');
+      current.overScoreText = podium.map(function (n, i) { return (i + 1) + '. ' + n + ' — ' + scores[n]; }).join('  ·  ');
+      current.overCoinsText = place === 1 ? T('arcadeGoldTxt', 'Gold! The gauntlet is yours.')
+        : place === 2 ? T('arcadeSilverTxt', 'Silver finish — so close to the top!')
+        : T('arcadeBronzeTxt', 'Bronze on the podium — well fought!');
+      submitScore('gauntlet', place);
+    },
+    key: function () {},
+    update: function () {},
+    draw: function () {
+      // табло между кругами: кто ещё в игре и как прошёл последний круг
+      var t = this;
+      ctx.fillStyle = 'rgba(248,250,252,.9)';
+      ctx.font = 'bold 17px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(T('arcadeGauntlet', 'Gauntlet') + ' — ' + T('arcadeRoundN', 'Round {n} of 3').replace('{n}', t.stage + 1), W / 2, 60);
+      ctx.font = '14px system-ui, sans-serif';
+      var list = t.lastBoard && t.lastBoard.length ? t.lastBoard : t.alive;
+      for (var i = 0; i < list.length; i++) {
+        var y = 120 + i * 44, me = list[i] === T('arcadeYou', 'You');
+        ctx.fillStyle = me ? 'rgba(56,189,248,.18)' : 'rgba(148,163,184,.10)';
+        ctx.strokeStyle = me ? '#38bdf8' : 'rgba(148,163,184,.55)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(180, y, 360, 34, 9); else ctx.rect(180, y, 360, 34);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'left';
+        ctx.fillText((i + 1) + '. ' + list[i], 200, y + 22);
+        if (t.lastScores && t.lastScores[list[i]] !== undefined) {
+          ctx.textAlign = 'right';
+          ctx.fillText(String(t.lastScores[list[i]]), 520, y + 22);
+        }
+      }
+      ctx.textAlign = 'left';
+    }
+  };
+  /* гаунтлет объявлен выше в этом блоке — добавляем его в общий список игр */
+  GAME_IMPL.gauntlet = gauntlet;
+
   /* ================= кнопки оверлея ================= */
   function onAgain() {
     if (current && current.id === 'tourney' && tourney.pendingRound) { tourney.again(); return; }
+    if (current && current.id === 'gauntlet' && gauntlet.pendingRound) { gauntlet.again(); return; }
     start(current.id);
   }
 
@@ -1187,6 +1314,11 @@
     else if (id === 'dropper') { x.fillRect(14, 8, 24, 8); x.fillRect(48, 22, 24, 8); x.fillRect(14, 36, 24, 8); x.fillStyle = '#38bdf8'; x.beginPath(); x.arc(43, 30, 7, 0, Math.PI * 2); x.fill(); }
     else if (id === 'lava') { x.fillStyle = '#f97316'; x.fillRect(14, 38, 58, 10); x.fillStyle = '#64748b'; x.fillRect(30, 18, 26, 8); x.fillStyle = '#38bdf8'; x.beginPath(); x.arc(43, 12, 6, 0, Math.PI * 2); x.fill(); }
     else if (id === 'tourney') { x.fillStyle = '#facc15'; x.beginPath(); x.arc(43, 27, 13, 0, Math.PI * 2); x.fill(); x.fillStyle = '#eab308'; x.fillRect(38, 10, 10, 8); x.fillRect(34, 8, 18, 4); }
+    else if (id === 'gauntlet') { // подиум: золото-серебро-бронза
+      x.fillStyle = '#facc15'; x.fillRect(33, 14, 20, 26);
+      x.fillStyle = '#cbd5e1'; x.fillRect(15, 22, 18, 18);
+      x.fillStyle = '#d97706'; x.fillRect(53, 26, 18, 14);
+    }
   }
 
   function init() {

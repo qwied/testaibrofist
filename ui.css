@@ -149,20 +149,25 @@ body.bfHasSidebar{padding-left:var(--sbw)}
 
 /* ---------- каркас страницы ---------- */
 .bfWrap{max-width:1080px;margin:0 auto;padding:16px 14px 90px}
-.bfTitle{font-size:24px;font-weight:800;margin:4px 0 2px}
+.bfTitle{font-size:26px;font-weight:800;margin:4px 0 2px;letter-spacing:.2px}
 .bfSub{color:var(--muted);font-size:14px;margin-bottom:14px}
 
-.bfPanel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;
+.bfPanel{border:2px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;
   box-shadow:var(--shadow-sm)}
-.bfBtn{display:block;width:100%;font-size:16px;font-weight:700;padding:12px 0;border-radius:12px;
-  border:1px solid var(--blue);background:var(--panel);color:var(--blue);cursor:pointer;margin-bottom:9px;
-  transition:transform .12s ease,box-shadow .12s ease,background .15s ease,color .15s ease}
+/* Чанки-стиль кнопок (референс — UI pack Кенни, CC0): плоская заливка,
+   плотная «толстая» нижняя грань и вдавливание при нажатии. Тень красится
+   через rgba(0,0,0,…) — работает с любым акцентом темы. */
+.bfBtn{display:block;width:100%;font-size:16px;font-weight:800;padding:12px 0;border-radius:12px;
+  border:2px solid var(--blue);background:var(--panel);color:var(--blue);cursor:pointer;margin-bottom:9px;
+  box-shadow:0 3px 0 rgba(0,0,0,.16);
+  transition:transform .1s ease,box-shadow .1s ease,background .15s ease,color .15s ease}
 .bfBtn:hover{background:var(--blue);color:var(--on-brand,#fff);
-  box-shadow:0 8px 18px -8px rgba(244,81,30,.55);transform:translateY(-1px)}
-.bfBtn.ghost{border-color:#cfd6de;color:var(--muted)}
-.bfBtn.ghost:hover{background:var(--hover);color:var(--ink);box-shadow:none;transform:none}
+  box-shadow:0 4px 0 rgba(0,0,0,.18),0 10px 20px -10px rgba(244,81,30,.5);transform:translateY(-1px)}
+.bfBtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.bfBtn.ghost{border-color:#cfd6de;color:var(--muted);box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.bfBtn.ghost:hover{background:var(--hover);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.08);transform:translateY(-1px)}
 .bfBtn.go{background:var(--grad,#f4511e);color:var(--on-brand,#fff);border-color:transparent;
-  box-shadow:0 8px 20px -8px rgba(244,81,30,.6)}
+  box-shadow:0 4px 0 rgba(0,0,0,.22),0 10px 22px -10px rgba(244,81,30,.6)}
 .bfBtn.go:hover{filter:brightness(1.06)}
 .bfInput,.bfSelect{width:100%;font-size:15px;padding:11px 12px;border:1px solid #cfd6de;
   border-radius:11px;background:var(--panel);color:var(--ink);margin-bottom:9px;
@@ -175,32 +180,38 @@ body.bfHasSidebar{padding-left:var(--sbw)}
 .bfGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .bfCard{border:2px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;background:var(--panel);
   transition:transform .12s ease,box-shadow .12s ease,border-color .15s ease}
-.bfCard:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-.bfCard.on{border-color:var(--blue);box-shadow:0 0 0 3px rgba(244,81,30,.15)}
+.bfCard:hover{transform:translateY(-3px);box-shadow:var(--shadow-md),0 3px 0 rgba(0,0,0,.10)}
+.bfCard:active{transform:translateY(1px)}
+.bfCard.on{border-color:var(--blue);box-shadow:0 0 0 3px rgba(244,81,30,.15),0 3px 0 rgba(0,0,0,.10)}
 .bfCard svg{display:block;margin:0 auto}
 .bfCardName{font-size:13px;color:#374151;margin:6px 0 2px;line-height:1.2;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bfCardMeta{font-size:12px;color:var(--muted);margin-bottom:6px}
-.bfMini{font-size:13px;font-weight:700;padding:8px 0;border-radius:9px;border:1px solid var(--blue);
-  background:var(--panel);color:var(--blue);cursor:pointer;width:100%;transition:background .15s ease,color .15s ease}
+.bfMini{font-size:13px;font-weight:800;padding:8px 0;border-radius:10px;border:2px solid var(--blue);
+  background:var(--panel);color:var(--blue);cursor:pointer;width:100%;box-shadow:0 2px 0 rgba(0,0,0,.14);
+  transition:background .15s ease,color .15s ease,transform .1s ease,box-shadow .1s ease}
 .bfMini:hover{background:var(--blue);color:var(--on-brand,#fff)}
+.bfMini:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.14)}
 .bfMini.own{border-color:var(--green);color:var(--green)}
 .bfMini.own:hover{background:var(--green);color:#fff}
-.bfMini[disabled]{border-color:#cbd5e1;color:#94a3b8;background:#f8fafc;cursor:default}
+.bfMini[disabled]{border-color:#cbd5e1;color:#94a3b8;background:#f8fafc;cursor:default;box-shadow:none}
 
 /* ---------- чипы-слоты ---------- */
 .bfChips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
-.bfChip{border:1px solid #d7dee6;border-radius:22px;padding:8px 16px;cursor:pointer;
-  font-size:14px;font-weight:600;background:var(--panel);white-space:nowrap;transition:background .15s ease,color .15s ease}
+.bfChip{border:2px solid #d7dee6;border-radius:22px;padding:7px 15px;cursor:pointer;
+  font-size:14px;font-weight:700;background:var(--panel);white-space:nowrap;
+  transition:background .15s ease,color .15s ease,transform .1s ease,box-shadow .1s ease}
+.bfChip:hover{border-color:var(--blue);color:var(--blue)}
+.bfChip:active{transform:translateY(1px)}
 .bfChip.on{background:var(--grad,#f4511e);border-color:transparent;color:var(--on-brand,#fff);
-  box-shadow:0 5px 14px -6px rgba(244,81,30,.55)}
+  box-shadow:0 3px 0 rgba(0,0,0,.18),0 5px 14px -6px rgba(244,81,30,.55)}
 
 /* ---------- вкладки ---------- */
 .bfTabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto;
   scrollbar-width:none}
 .bfTabs::-webkit-scrollbar{display:none}
-.bfTab{padding:11px 18px;cursor:pointer;font-weight:700;color:#8b93a1;
-  border-bottom:3px solid transparent;white-space:nowrap;transition:color .15s ease}
+.bfTab{padding:11px 18px;cursor:pointer;font-weight:800;color:#8b93a1;
+  border-bottom:4px solid transparent;white-space:nowrap;transition:color .15s ease,border-color .15s ease}
 .bfTab:hover{color:var(--ink)}
 .bfTab.on{color:var(--ink);border-bottom-color:var(--blue)}
 

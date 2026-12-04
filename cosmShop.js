@@ -22,11 +22,17 @@ const CATALOG = [
   { id: 'death_ghost',   slot: 'death', price: 80 },
   { id: 'glow_rgb',      slot: 'glow',  price: 300 },
   { id: 'nick_gold',     slot: 'nick',  price: 120 },
-  { id: 'nick_glow',     slot: 'nick',  price: 200 }
+  { id: 'nick_glow',     slot: 'nick',  price: 200 },
+  /* Реактивный ранец (идея «Add jetpack. You can fly when you buy this»):
+     слот gear. Купил — в игре держи «вверх» в воздухе, и ранец тянет вверх,
+     пока не кончится топливо; на земле оно снова наполняется. Золотой
+     держит вдвое больше топлива. Рисует cosmDraw.js, летает game.html. */
+  { id: 'jetpack',      slot: 'gear',  price: 400 },
+  { id: 'jetpack_gold', slot: 'gear',  price: 900 }
 ];
 const BY_ID = {};
 CATALOG.forEach(c => { BY_ID[c.id] = c; });
-const SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick'];
+const SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear'];
 const MERGE_PRICE = 200;   // слияние двух своих вещей одной категории — платное, чтобы не заспамили
 
 /* Слияние (идея #775 «Ability to merge skins»): две купленные вещи ОДНОГО

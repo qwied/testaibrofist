@@ -1875,7 +1875,7 @@
       + 'color:#111827;border:1px solid #d7dee7;border-radius:14px;box-shadow:0 20px 50px -20px rgba(15,23,42,.6);'
       + 'padding:12px 14px;font:13px sans-serif';
     box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:15px">'
-      + esc(TR('cosmTitle', 'Косметика')) + '</b><button data-cx="1" style="padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#f9fafb;cursor:pointer">&times;</button></div>'
+      + esc(TR('gCosmTitle', 'Косметика')) + '</b><button data-cx="1" style="padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#f9fafb;cursor:pointer">&times;</button></div>'
       + '<div id="gCosmList" style="color:#6b7280">' + esc(TR('loadTitle', 'Загрузка')) + '…</div>';
     document.body.appendChild(box);
     box.addEventListener('click', function (e) {
@@ -1898,7 +1898,7 @@
         var owned = (d.items || []).filter(function (it) { return (d.owned || []).indexOf(it.id) !== -1; });
         var bySlot = {};
         owned.forEach(function (it) { (bySlot[it.slot] = bySlot[it.slot] || []).push(it); });
-        var SLOTN = { hat: TR('slotHat', 'Шляпы'), back: TR('slotBack', 'Спина'), trail: TR('slotTrail', 'След'), pet: TR('slotPet', 'Питомцы'), death: TR('slotDeath', 'Смерть'), glow: TR('slotGlow', 'Свечение'), nick: TR('slotNick', 'Ник') };
+        var SLOTN = { hat: TR('slotHat', 'Шляпы'), back: TR('slotBack', 'Спина'), trail: TR('slotTrail', 'След'), pet: TR('slotPet', 'Питомцы'), death: TR('slotDeath', 'Смерть'), glow: TR('slotGlow', 'Свечение'), nick: TR('slotNick', 'Ник'), gear: TR('slotGear', 'Снаряжение') };
         var html = '';
         Object.keys(SLOTN).forEach(function (s) {
           var items = bySlot[s];
@@ -6141,6 +6141,157 @@
 
   // сенсорное управление берёт на себя движок:
   // при касании он сам показывает кнопки ◀ ▶ JUMP внизу экрана
+
+  /* ---------- сезонные события: охота за яйцами ----------
+     Идея «Add easter eggs on events (christmas, valentines day, easter)»
+     (см. seasonEvent.js на сервере). В дни праздников на каждой карте
+     спрятаны яйца: нашёл касанием — сервер начисляет монеты, до 5 яиц
+     в сутки. Позиции считаем сами из seed (карта + день), поэтому ни
+     комнатам, ни синхронизации они не нужны: у каждого игрока яйца на
+     тех же местах. */
+  var eggEv = null, eggDay = '', eggList = [], eggTaken = {}, eggMapKey = '';
+  var eggMsgAt = 0;
+
+  function eggHash(s) {                     // xmur3-lite: строка -> 32 бита
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function eggRng(seed) {                   // mulberry32: детерминированный поток чисел
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function eggLoadTaken() {
+    try {
+      if (localStorage.getItem('bfEggDay') !== eggDay) {
+        localStorage.setItem('bfEggDay', eggDay);
+        localStorage.removeItem('bfEggTaken');
+      }
+      eggTaken = JSON.parse(localStorage.getItem('bfEggTaken') || '{}');
+    } catch (e) { eggTaken = {}; }
+  }
+  function eggSaveTaken() {
+    try { localStorage.setItem('bfEggTaken', JSON.stringify(eggTaken)); } catch (e) {}
+  }
+
+  /* Яйца для текущей карты: сидим на верхних гранях прямоугольных
+     платформ (не невидимых и не меток спавна/камер). Мало платформ —
+     добираем точками по рамке карты. */
+  function eggCompute() {
+    eggList = [];
+    if (!eggEv || !GAME.objects || !GAME.objects.length) return;
+    var key = (currentMap ? (currentMap.author + '|' + currentMap.mapName) : 'draft') + '#' + eggDay + '#' + eggEv.id;
+    if (key === eggMapKey) return;
+    eggMapKey = key;
+    eggLoadTaken();
+    var solids = GAME.objects.filter(function (o) {
+      return o.type === 'rect' && !o.inv && o.w >= 46 && o.h >= 10 && (o.x !== undefined);
+    });
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    GAME.objects.forEach(function (o) {
+      if (o.x === undefined || o.w === undefined) return;
+      minX = Math.min(minX, o.x); minY = Math.min(minY, o.y);
+      maxX = Math.max(maxX, o.x + o.w); maxY = Math.max(maxY, o.y + o.h);
+    });
+    if (maxX < minX) return;
+    var rng = eggRng(eggHash(key));
+    var spots = [];
+    for (var i = 0; i < solids.length && spots.length < 6; i++) {
+      var o = solids[Math.floor(rng() * solids.length)];
+      var ex = o.x + 12 + rng() * Math.max(1, o.w - 24);
+      spots.push({ x: Math.round(ex), y: Math.round(o.y - 12) });
+    }
+    while (spots.length < 6) {
+      spots.push({ x: Math.round(minX + 30 + rng() * Math.max(1, maxX - minX - 60)),
+                   y: Math.round(minY - 30 + rng() * Math.max(1, maxY - minY)) });
+    }
+    // уникальные места: два яйца в одной точке не нужны
+    var seen = {};
+    eggList = spots.filter(function (s) {
+      var k = Math.round(s.x / 30) + ':' + Math.round(s.y / 30);
+      if (seen[k]) return false;
+      seen[k] = 1; return true;
+    }).slice(0, 5);
+  }
+
+  function eggTick() {
+    if (!eggEv || !GAME.playing || !GAME.pl || GAME.pl.dead || !eggList.length) return;
+    var p = GAME.pl, cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+    for (var i = 0; i < eggList.length; i++) {
+      if (eggTaken[i]) continue;
+      var e = eggList[i];
+      if (Math.abs(cx - e.x) < 42 && Math.abs(cy - e.y) < 46) {
+        eggTaken[i] = 1; eggSaveTaken();
+        var now = Date.now();
+        fetch('/event/egg/take', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ day: eggDay })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && d.status === 'success') {
+            log(TR('eggFound', 'Праздничное яйцо! +{c} монет ({n}/{l} за день)')
+              .replace('{c}', d.coins || 0).replace('{n}', d.found).replace('{l}', d.limit));
+            if (window.BFShell && BFShell.refreshCoins && typeof d.eggs === 'number') BFShell.refreshCoins(d.eggs);
+          } else if (d && d.message === 'Sign in first' && now - eggMsgAt > 8000) {
+            eggMsgAt = now;
+            log(TR('eggSign', 'Войди в аккаунт, чтобы яйца приносили монеты.'));
+          } else if (d && /eggs found/.test(d.message || '') && now - eggMsgAt > 8000) {
+            eggMsgAt = now;
+            log(TR('eggAll', 'Все яйца на сегодня найдены — заходи завтра!'));
+          }
+        }).catch(function () {});
+      }
+    }
+  }
+
+  function eggDraw(ctx) {
+    if (!eggEv || !eggList.length || !GAME.playing) return;
+    var t = Date.now(), col = eggEv.color || '#fbbf24';
+    for (var i = 0; i < eggList.length; i++) {
+      if (eggTaken[i]) continue;
+      var e = eggList[i], bob = Math.sin(t / 300 + i * 2.1) * 2.5;
+      ctx.save();
+      ctx.translate(e.x, e.y + bob);
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(0, 0, 8, 11, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.beginPath(); ctx.ellipse(-2.5, -3.5, 2.6, 3.6, -0.4, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#111827';
+      for (var k = 0; k < 3; k++) {
+        ctx.beginPath(); ctx.arc(-3 + k * 3.2, 2 + (k % 2) * 3, 1.3, 0, 6.2832); ctx.fill();
+      }
+      // искры вокруг — заметно, что это не часть карты
+      ctx.globalAlpha = 0.55 + 0.35 * Math.sin(t / 220 + i);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(9, -9, 1.6, 1.6); ctx.fillRect(-11, 6, 1.6, 1.6);
+      ctx.restore();
+    }
+  }
+
+  function eggRefresh() {
+    fetch('/event/info', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      var ev = (d && d.event) || null;
+      var changed = (!ev !== !eggEv) || (ev && eggEv && ev.id !== eggEv.id);
+      eggEv = ev;
+      eggDay = (d && d.day) || '';
+      if (changed) { eggMapKey = ''; eggCompute(); }
+    }).catch(function () {});
+  }
+
+  // хуки в движок: рисование — в кадр, сбор и смена карты — каждый тик
+  var prevOnDraw = GAME.onDraw;
+  GAME.onDraw = function (ctx) { if (prevOnDraw) prevOnDraw(ctx); eggDraw(ctx); };
+  var prevOnFrame = GAME.onFrame;
+  GAME.onFrame = function () { if (prevOnFrame) prevOnFrame(); eggCompute(); eggTick(); };
+  eggRefresh();
+  setInterval(eggRefresh, 10 * 60 * 1000);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

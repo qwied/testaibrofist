@@ -182,7 +182,7 @@
   /* ---------- модули сервера: исходники грузим разом, require — синхронно из кэша ---------- */
   var FILES = ['accounts', 'maps', 'ranks', 'quests', 'themes', 'extras', 'messages', 'notifications', 'clans',
                'userSkins', 'skins', 'dailyRewards', 'dailyChallenge', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social',
-               'arcadeServer', 'achievements', 'reports'];
+               'arcadeServer', 'achievements', 'reports', 'seasonEvent'];
   var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'brotower', 'crystaldefense', 'broarena'];
   var src = {}, cache = {};
   function env() {
@@ -281,6 +281,7 @@
     req('progress').register(app, acc);              // уровень, значки, промокоды, подарки монет
     req('cosmShop').register(app, acc);
     req('social').register(app, acc);
+    req('seasonEvent').register(app, acc);           // сезонные яйца — те же окна событий, что на сайте
     req('serversInfo').register(app, { snapshot: snapshot, extra: function () { return { maps: req('maps').allMaps().length, accounts: Object.keys(acc.getDb().users).length, discord: null }; } });
     // вышел из аккаунта — остаёшься гостем, как на сайте; войти снова — окно входа (account.js) или TestPanel
   }
