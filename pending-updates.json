@@ -2,6 +2,10 @@
   "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
   "updates": [
     {
+      "title": "Maps manager: folders, tournaments and moderation",
+      "text": "Maps Browser gained a My maps view with folder tabs, an Unsorted tab and a green + Add folder link. Every own map now has a green Edit button, a folder selector and a trophy button to nominate it for the tournament. Approved entries show a Tournament badge on the new Tournament maps tab, where the owner reviews nominations with a green check or red cross. The owner can also hide rule-breaking maps from the catalog with Exclude and bring them back with Restore, without deleting anything. Map cards got a subtle hover lift, and all new texts work in both English and Russian."
+    },
+    {
       "title": "New modes, minimap and December spirit",
       "text": "Hide and Seek learned three new modes: Tag (whoever is touched starts chasing, least time with the tag wins), Last Bro Standing (caught means out, last one standing wins) and Battle Royale (a shrinking purple circle kicks you out). The game now has a corner minimap, a map loading screen and quick emote buttons by the chat, and you can change your cosmetics right in the game from the player list. The editor gained size potions, gravity portals, sound triggers, multiline text, number keys for tools, a ghost preview of the instrument and an apply-look-to-all button. Profiles got comments and map votes now show who liked. Idle players are politely removed from rounds, rude nicknames are starred out, December turns the site into a winter theme with falling snow, and a small music button plays menu music."
     },

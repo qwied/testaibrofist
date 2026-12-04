@@ -57,6 +57,10 @@
 .mbRow{display:flex;flex-direction:column;gap:8px;
   padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel,#fff)}
 .mbRow:hover{border-color:var(--blue)}
+/* Карточка чуть приподнимается и получает мягкую тень при наведении:
+   список читается живее, а активная зона каждой карты видна с первого взгляда. */
+.mbRow{transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
+.mbRow:hover{box-shadow:0 6px 18px -10px rgba(15,23,42,.25);transform:translateY(-1px)}
 /* .mbPrev — миниатюра карты (canvas) в верхней части карточки: рисуется из
    компактной геометрии m.preview (см. drawPreview ниже и previewOf в maps.js).
    Ширина 100% — карточка и на телефоне остаётся одной колонкой. */
@@ -235,11 +239,51 @@
   border:1px solid var(--green);border-radius:10px;background:var(--soft);font-size:13.5px;color:var(--ink)}
 .mbNew.on{display:flex}
 .mbNew b{color:var(--green)}
+
+/* ---------- «Мои карты»: вкладки папок (идея с фото Maps) ----------
+   Все карты · мои папки · Unsorted · зелёная ссылка + Add folder. */
+.mbTabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 12px}
+.mbTabX{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid var(--line);
+  border-radius:10px;background:#fff;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;
+  box-shadow:0 2px 0 rgba(17,24,39,.06);transition:background .15s,color .15s,border-color .15s}
+.mbTabX:hover{color:var(--ink);border-color:#cfd6de}
+.mbTabX.on{color:var(--ink);border-color:var(--blue);background:var(--soft);box-shadow:0 2px 0 rgba(244,81,30,.18)}
+.mbTabX .dot{width:9px;height:9px;border-radius:3px;background:var(--tabc,#111827);flex:0 0 auto}
+.mbAddFolder{color:var(--green);font-weight:700;font-size:13px;background:none;border:none;cursor:pointer;
+  padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
+.mbAddFolder:hover{color:#1b7f4a}
+
+/* бейджи состояния карты рядом с названием */
+.mbTag{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 8px;border-radius:999px;
+  font-size:11px;font-style:normal;font-weight:700;vertical-align:1px;white-space:nowrap}
+.mbTag.tour{color:#8a5a00;background:#fff4d6;border:1px solid #ecd28a}
+.mbTag.pend{color:#556;background:#eef1f6;border:1px solid #d7dde5}
+.mbTag.hid{color:#a33;background:#fdecec;border:1px solid #efc2c2}
+
+/* зелёный Edit и второстепенные кнопки управления своей картой */
+.mbEdit{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9px;border:1.5px solid var(--green);
+  background:#fff;color:var(--green);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;
+  box-shadow:0 2px 0 rgba(34,164,93,.14)}
+.mbEdit:hover{background:var(--green);color:#fff}
+.mbFolderSel{padding:5px 8px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px;color:var(--ink);
+  background:#fff;max-width:170px}
+.mbNominate{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9px;border:1.5px solid #ecd28a;
+  background:#fffdf2;color:#8a5a00;font-size:12.5px;font-weight:700;cursor:pointer}
+.mbNominate:hover{background:#fff4d6}
+
+/* голосование владельца по номинациям турнира (✓/✗ на вкладке Tournament) */
+.mbRev{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;
+  font-size:15px;font-weight:800;cursor:pointer;user-select:none}
+.mbRev.yes{border:1.5px solid var(--green);color:var(--green);background:#f0fdf4}
+.mbRev.yes:hover{background:var(--green);color:#fff}
+.mbRev.no{border:1.5px solid var(--red);color:var(--red);background:#fef2f2}
+.mbRev.no:hover{background:var(--red);color:#fff}
 </style>
 <div class="bfWrap">
   <div class="bfTitle" data-i18n="mapsBrowser">Maps Browser</div>
   <div class="bfSub" data-i18n="mapsSub">Карты игроков. Открывайте, играйте и оценивайте.</div>
   <div class="mbNew" id="mbNew"></div>
+  <div class="mbTabs" id="mbTabs" style="display:none"></div>
 
   <div class="mbFilters">
     <select class="bfSelect" id="mbMode">
@@ -309,20 +353,80 @@
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=240">
-<script src="i18n.js?v=244"></script>
+<script src="i18n.js?v=245"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="skinAvatar.js?v=240" defer></script>
 <script src="shell.js?v=242"></script>
 <script src="abuseShow.js?v=240" defer></script>
 <script src="account.js?v=243" defer></script>
-<script src="owner.js?v=241" defer></script>
+<script src="owner.js?v=245" defer></script>
 <script>
 (function () {
   'use strict';
   var T = function (k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; };
   var $ = function (id) { return document.getElementById(id); };
-  var page = 1, pages = 1, me = null;
+  var page = 1, pages = 1, me = null, myFolders = [];
+
+  /* ---------- вкладки «Мои карты» (идея с фото Maps) ----------
+   all · my maps · папки · unsorted · tournament — одна переменная view
+   задаёт, какие параметры уходят в /getMapsForList. */
+  var view = 'all';
+  var TROPHY = '\uD83C\uDFC6';
+  function viewParams() {
+    if (view === 'mine') return '&mine=1&folderId=';
+    if (view === 'unsorted') return '&mine=1&folderId=none';
+    if (view.indexOf('folder:') === 0) return '&mine=1&folderId=' + encodeURIComponent(view.slice(7));
+    if (view === 'tournament') return '&tournament=1';
+    return '';
+  }
+  function renderTabs() {
+    var bar = $('mbTabs');
+    var sig = view;
+    var html = '';
+    // турнирные карты видны всем: approved — всем, pending — только владельцу (на сервере)
+    html += '<button class="mbTabX' + (view === 'tournament' ? ' on' : '') + '" data-view="tournament">'
+          + TROPHY + ' ' + T('tournamentMaps', 'Tournament maps')
+          + (view === 'tournament' && me && me.owner ? ' · ' + T('tournOwnerHint', 'review') : '') + '</button>';
+    if (me && !me.guest) {
+      html += '<button class="mbTabX' + (view === 'mine' ? ' on' : '') + '" data-view="mine">'
+            + T('myMapsTab', 'My maps') + '</button>';
+      for (var i = 0; i < myFolders.length; i++) {
+        var f = myFolders[i];
+        var key = 'folder:' + f.id;
+        html += '<button class="mbTabX' + (view === key ? ' on' : '') + '" data-view="' + esc(key) + '">'
+              + '<span class="dot" style="--tabc:' + esc(f.color || '#111827') + '"></span>' + esc(f.name) + '</button>';
+      }
+      html += '<button class="mbTabX' + (view === 'unsorted' ? ' on' : '') + '" data-view="unsorted">'
+            + T('unsortedTab', 'Unsorted') + '</button>';
+      html += '<button class="mbAddFolder" id="mbAddFolder">+ ' + T('addFolderTxt', 'Add folder') + '</button>';
+    }
+    bar.innerHTML = html;
+    bar.style.display = 'flex';
+    // защита от повторной перерисовки без изменения вида не нужна —
+    // bar перерисовывается только на load()/после создания папки
+    void sig;
+  }
+  function setView(v) {
+    view = v; page = 1;
+    renderTabs();
+    load();
+  }
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest && e.target.closest('.mbTabX');
+    if (tab && tab.dataset.view) { setView(tab.dataset.view); return; }
+    if (e.target.id === 'mbAddFolder') {
+      var name = (window.prompt(T('folderNamePh', 'Folder name'), '') || '').trim().slice(0, 30);
+      if (!name) return;
+      post('/mapFolders/create', { name: name })
+        .then(function (x) {
+          if (x.status !== 'success') { msg(x.message || T('errorTxt', 'Ошибка')); return; }
+          myFolders.push(x.folder);
+          msg(T('folderCreated', 'Folder added'), true);
+          setView('folder:' + x.folder.id);
+        }).catch(function () { msg(T('serverDown', 'Сервер недоступен')); });
+    }
+  });
 
   var THUMB_UP = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" '
     + 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px">'
@@ -398,13 +502,37 @@
     var mine = me && !me.guest &&
                String(me.name).toLowerCase() === String(m.author).toLowerCase();
     var rc = m.rating > 0 ? 'pos' : (m.rating < 0 ? 'neg' : 'zero');
-    return '<div class="mbRow" data-map="' + esc(m.mapName) + '" data-author="' + esc(m.author) + '" data-type="' + esc(m.mapType) + '">'
+    // бейджи состояния: одобрена в турнир · ждёт решения · скрыта владельцем
+    var tags = ''
+      + (m.tournament === 'approved' ? '<i class="mbTag tour">' + TROPHY + ' ' + T('tournApproved', 'Tournament') + '</i>' : '')
+      + (m.tournament === 'pending' ? '<i class="mbTag pend">' + T('tournPending', 'Pending review') + '</i>' : '')
+      + (m.excluded ? '<i class="mbTag hid">' + T('hiddenTag', 'Hidden') + '</i>' : '');
+    // в «моих картах» — зелёный Edit в редакторе, селектор папки и номинация в турнир
+    var mgmt = '';
+    if (mine) {
+      mgmt = '<div class="mbExtra mbMine">'
+           + '<a class="mbEdit" href="editor?editMap=' + encodeURIComponent(m.mapName) + '&editAuthor=' + encodeURIComponent(m.author) + '">'
+           + '✎ ' + T('editTxt', 'Edit') + '</a>'
+           + '<select class="mbFolderSel" data-folder="1" title="' + T('folderSet', 'Folder') + '">'
+           + '<option value="">' + T('unsortedTab', 'Unsorted') + '</option>'
+           + myFolders.map(function (f) {
+               return '<option value="' + esc(f.id) + '"' + (m.folderId === f.id ? ' selected' : '') + '>' + esc(f.name) + '</option>';
+             }).join('') + '</select>'
+           + (m.tournament ? '<button class="mbNominate" data-twithdraw="1">' + T('tournWithdraw', 'Withdraw from tournament') + '</button>'
+                           : '<button class="mbNominate" data-tnominate="1">' + TROPHY + ' ' + T('tournNominate', 'Nominate for tournament') + '</button>')
+           + '<button class="mbDel" data-del="1">' + T('removeTxt', 'Удалить') + '</button>'
+           + '</div>';
+    }
+    return '<div class="mbRow" data-map="' + esc(m.mapName) + '" data-author="' + esc(m.author) + '" data-type="' + esc(m.mapType) + '"'
+      + ' data-excluded="' + (m.excluded ? '1' : '0') + '" data-tournament="' + esc(m.tournament || '') + '"'
+      + (view === 'tournament' ? ' data-tview="1"' : '') + '>'
       + (m.preview && m.preview.objs && m.preview.objs.length ? '<canvas class="mbPrev" width="760" height="220" aria-hidden="true"></canvas>' : '')
       + '<div class="mbRowMain">'
       + '<div class="mbName" title="' + esc(m.mapName) + '">'
       +   '<button class="mbFav' + (m.myFavorite ? ' on' : '') + '" data-fav="1" title="'
       +     T('favToggle', 'В избранное') + '">' + (m.myFavorite ? STAR_ON : STAR_OFF) + '</button>'
       +   '<span>' + esc(m.mapName) + '</span>'
+      +   tags
       +   (m.promoted ? '<i class="mbPromo">' + T('promotedTag', 'Promoted') + '</i>' : '')
       +   (m.category ? '<i class="mbCatTag">' + esc(catName(m.category)) + '</i>' : '') + '</div>'
       + '<div class="mbRate ' + rc + '">' + m.rating + '</div>'
@@ -450,8 +578,8 @@
                   return '<option value="' + c + '"' + (m.category === c ? ' selected' : '') + '>' + esc(catName(c)) + '</option>';
                 }).join('') + '</select>'
                 + '<button class="mbPromoBtn" data-promote="1">' + T('promoteBtn', 'Promote for 50 coins (24h)') + '</button>'
-                + '<button class="mbDel" data-del="1">'
-                + T('removeTxt', 'Удалить') + '</button></div>' : '')
+                + '</div>' : '')
+      + mgmt
       + '</div>';
   }
 
@@ -580,7 +708,8 @@
           + '&sortBy=' + $('mbSort').value
           + '&category=' + encodeURIComponent($('mbCat').value)
           + '&seed=' + shuffleSeed
-          + '&favoritesOnly=' + ($('mbFavOnly').checked ? '1' : '0');
+          + '&favoritesOnly=' + ($('mbFavOnly').checked ? '1' : '0')
+          + viewParams();
     fetch('/getMapsForList' + q, { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
@@ -592,9 +721,14 @@
         $('mbNext').disabled = page >= pages;
         $('mbFirst').disabled = page <= 1;
         $('mbLast').disabled = page >= pages;
+        // папки приходят с тем же запросом: вкладки всегда в актуальном виде
+        if (Array.isArray(d.myFolders)) myFolders = d.myFolders;
+        renderTabs();
         $('mbList').innerHTML = (d.maps && d.maps.length)
           ? '<div class="mbList">' + d.maps.map(row).join('') + '</div>'
-          : '<div class="bfHint">' + T('noMaps', 'Карты не найдены') + '</div>';
+          : '<div class="bfHint">' + (view === 'tournament'
+              ? T('noTournMaps', 'No tournament maps yet — nominate yours from "My maps"!')
+              : T('noMaps', 'No maps found')) + '</div>';
         drawPreviews(d.maps || []);
         // панель владельца дорисует свои кнопки, если она загружена
         window.dispatchEvent(new CustomEvent('bf-maps-drawn', { detail: { maps: d.maps || [] } }));
@@ -603,6 +737,10 @@
         $('mbList').innerHTML = '<div class="bfHint">' + T('serverDown', 'Сервер недоступен') + '</div>';
       });
   }
+
+  // owner.js меняет состояние карты (Exclude / Tournament ✓✗) и просит
+  // перерисовать список этим событием
+  window.addEventListener('bf-maps-reload', function () { load(); });
 
   // Неуязвимость/полёт видны, только пока отмечена сама Practice — иначе
   // включённые галочки простаивают, а карточка выглядит захламлённой.
@@ -623,6 +761,18 @@
     if (!e.target.checked) {
       Array.prototype.forEach.call(opts.querySelectorAll('input[type=checkbox]'), function (cb) { cb.checked = false; });
     }
+  });
+
+  // выбор папки прямо в строке своей карты (см. вкладки «Мои карты»)
+  document.addEventListener('change', function (e) {
+    if (!e.target.matches('[data-folder]')) return;
+    var fr = e.target.closest('.mbRow');
+    post('/mapFolders/assign', { mapName: fr.dataset.map, folderId: e.target.value })
+      .then(function (x) {
+        if (x.status !== 'success') { msg(x.message || T('errorTxt', 'Ошибка')); return; }
+        msg(T('folderSaved', 'Folder updated'), true);
+        load();
+      }).catch(function () { msg(T('serverDown', 'Сервер недоступен')); });
   });
 
   /* Карта дня (идея «daily map + стрики»): одна гоночная карта на сутки для всех, своя комната;
@@ -762,6 +912,27 @@
           else msg(x.message || T('errorTxt', 'Ошибка'));
         })
         .catch(function () { msg(T('serverDown', 'Сервер недоступен')); });
+      return;
+    }
+
+    // номинация своей карты в турнир и снятие ещё не одобренной номинации
+    if (e.target.closest('[data-tnominate]')) {
+      post('/maps/tournament/nominate', { mapName: r.dataset.map })
+        .then(function (x) {
+          if (x.status !== 'success') { msg(x.message || T('errorTxt', 'Ошибка')); return; }
+          msg(x.tournament === 'approved' ? T('tournAlready', 'Already in the tournament')
+                                          : T('tournSent', 'Sent for review'), true);
+          load();
+        }).catch(function () { msg(T('serverDown', 'Сервер недоступен')); });
+      return;
+    }
+    if (e.target.closest('[data-twithdraw]')) {
+      post('/maps/tournament/withdraw', { mapName: r.dataset.map })
+        .then(function (x) {
+          if (x.status !== 'success') { msg(x.message || T('errorTxt', 'Ошибка')); return; }
+          msg(T('tournOut', 'Withdrawn'), true);
+          load();
+        }).catch(function () { msg(T('serverDown', 'Сервер недоступен')); });
       return;
     }
 

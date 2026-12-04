@@ -594,6 +594,18 @@ function register(app, getUser, acc, cleanText) {
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const per = 10;
 
+    /* ---------- «Мои карты» с папками (идея с фото: вкладки папок) ----------
+       mine=1 — только свои карты; folderId: '' — все мои, 'none' — без папки
+       (вкладка Unsorted), иначе — конкретная папка. */
+    const mine = req.query.mine === '1' && !!me;
+    const folderId = String(req.query.folderId || '');
+    const myFolders = mine && Array.isArray(me.mapFolders) ? me.mapFolders : [];
+    const myFolderOf = (mine && me.mapFolderOf) || {};
+    /* ---------- Турнирные карты (вкладка Tournament maps с фото) ---------- */
+    const tView = req.query.tournament === '1';
+    // владелец видит и скрытые, и неодобренные номинации; автор — свою скрытую
+    const ownerView = !!(me && isOwnerName(me.name));
+
     let out = maps.slice();
     if (mapType) out = out.filter(m => m.mapType === mapType);
     if (author) out = out.filter(m => low(m.author).indexOf(author) !== -1);
@@ -601,6 +613,17 @@ function register(app, getUser, acc, cleanText) {
     if (favoritesOnly) out = out.filter(m => myFavs.indexOf(favKey(m.author, m.mapName)) !== -1);
     const category = String(req.query.category || '');
     if (category) out = out.filter(m => m.category === category);
+    if (mine) {
+      out = out.filter(m => low(m.author) === low(me.name));
+      if (folderId === 'none') out = out.filter(m => !myFolderOf[favKey(m.author, m.mapName)]);
+      else if (folderId) out = out.filter(m => myFolderOf[favKey(m.author, m.mapName)] === folderId);
+    }
+    if (tView) out = out.filter(m => m.tournament === 'approved' ||
+                                    (ownerView && m.tournament === 'pending'));
+    /* Exclude (владелец): карта спрятана из общего каталога, но не удалена —
+       владелец видит её с пометкой, автор — во вкладке «Мои карты». */
+    out = out.filter(m => !m.excluded || ownerView ||
+                          (me && low(m.author) === low(me.name)));
     /* «Вперемешку»: порядок задаёт seed клиента, чтобы страницы не повторяли друг друга */
     const seed = String(req.query.seed || '').slice(0, 20);
     const mix = m => { let h = 2166136261; const k = seed + '|' + low(m.author) + '|' + low(m.mapName);
@@ -637,12 +660,19 @@ function register(app, getUser, acc, cleanText) {
         promoted: promoted(m),
         copyable: (function () { try { return !!JSON.parse(m.mapData).copyable; } catch (e) { return false; } })(),
         preview: previewOf(m),
-        record: Array.isArray(m.records) && m.records[0] ? { name: m.records[0].name, ms: m.records[0].ms } : null
+        record: Array.isArray(m.records) && m.records[0] ? { name: m.records[0].name, ms: m.records[0].ms } : null,
+        /* состояние для управления картами: папка, скрытие, турнир (идеи с фото) */
+        excluded: !!m.excluded,
+        tournament: m.tournament || '',
+        folderId: me ? (me.mapFolderOf || {})[favKey(m.author, m.mapName)] || '' : ''
       };
     });
 
     res.json({ page: String(curPage) + '/' + pages,
-               pages, count: out.length, maps: slice });
+               pages, count: out.length, maps: slice,
+               /* папки отдаём вместе со списком: вкладка «Мои карты»
+                  перерисовывается тем же запросом (см. mapsBrowser.html) */
+               myFolders: myFolders });
   }
   app.get('/getMaps', list);
   app.get('/getMapsForList', list);
@@ -991,6 +1021,64 @@ function register(app, getUser, acc, cleanText) {
     }
     if (acc && typeof acc.save === 'function') acc.save();
     res.json({ status: 'success' });
+  });
+
+  // ---------- Exclude (идея с фото: кнопка Exclude рядом с Remove) ----------
+  /* Владелец прячет карту из общего каталога, НЕ удаляя её: автор видит свою
+     карту с пометкой «Hidden» и может исправить и перезалить, а владелец в
+     любой момент вернуть её кнопкой Restore. */
+  app.post('/maps/exclude', (req, res) => {
+    const u = getUser(req);
+    if (!u || !isOwnerName(u.name))
+      return res.json({ status: 'error', message: 'Not available' });
+    const m = find(req.body.author, req.body.mapName);
+    if (!m) return res.json({ status: 'error', message: 'Map not found' });
+    const on = req.body.on === '1' || req.body.on === 'true';
+    if (on) m.excluded = true; else delete m.excluded;
+    save();
+    res.json({ status: 'success', excluded: !!m.excluded });
+  });
+
+  // ---------- Турнирные карты (вкладка «Tournament maps» с ✓/✗ с фото) ----------
+  /* Игрок номинирует СВОЮ карту: она попадает в очередь на рассмотрение
+     (tournament: 'pending'). Владелец в Maps Browser на вкладке Tournament
+     видит очередь и решает: ✓ — одобрить (карта получает трофей и видна
+     всем во вкладке Tournament), ✗ — отклонить (метка снимается). */
+  app.post('/maps/tournament/nominate', (req, res) => {
+    const u = getUser(req);
+    if (!u) return res.json({ status: 'error', message: 'Sign in first' });
+    const m = find(u.name, req.body.mapName);
+    if (!m) return res.json({ status: 'error', message: 'Map not found' });
+    if (m.tournament) return res.json({ status: 'success', tournament: m.tournament });
+    m.tournament = 'pending';
+    save();
+    res.json({ status: 'success', tournament: 'pending' });
+  });
+
+  // автор снимает свою ещё не одобренную номинацию
+  app.post('/maps/tournament/withdraw', (req, res) => {
+    const u = getUser(req);
+    if (!u) return res.json({ status: 'error', message: 'Sign in first' });
+    const m = find(u.name, req.body.mapName);
+    if (!m) return res.json({ status: 'error', message: 'Map not found' });
+    if (m.tournament === 'approved')
+      return res.json({ status: 'error', message: 'Approved by the owner — ask them to remove it' });
+    delete m.tournament;
+    save();
+    res.json({ status: 'success' });
+  });
+
+  // решение владельца: ok=1 — одобрить, иначе — отклонить/убрать из турнира
+  app.post('/maps/tournament/review', (req, res) => {
+    const u = getUser(req);
+    if (!u || !isOwnerName(u.name))
+      return res.json({ status: 'error', message: 'Not available' });
+    const m = find(req.body.author, req.body.mapName);
+    if (!m) return res.json({ status: 'error', message: 'Map not found' });
+    const ok = req.body.ok === '1' || req.body.ok === 'true';
+    if (ok) m.tournament = 'approved'; else delete m.tournament;
+    save();
+    res.json({ status: 'success', tournament: m.tournament || '' });
   });
 
   // ---------- удаление ----------

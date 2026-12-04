@@ -149,6 +149,9 @@
     + '.ow-tag.vote{border-color:#d97706;color:#d97706}.ow-tag.vote:hover{background:#d97706;color:#fff}'
     + '.ow-tag.rank{border-color:#7c3aed;color:#7c3aed}.ow-tag.rank:hover{background:#7c3aed;color:#fff}'
     + '.ow-tag.del{border-color:#dc2626;color:#dc2626}.ow-tag.del:hover{background:#dc2626;color:#fff}'
+    + '.ow-tag.excl{border-color:#b45309;color:#b45309}.ow-tag.excl:hover{background:#b45309;color:#fff}'
+    + '.ow-tag.excl.off{border-color:#2e9b2e;color:#2e9b2e}.ow-tag.excl.off:hover{background:#2e9b2e;color:#fff}'
+    + '.ow-tag.tour{border-color:#8a5a00;color:#8a5a00}.ow-tag.tour:hover{background:#8a5a00;color:#fff}'
     + '.ow-modes{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;width:100%;align-items:center}'
     + '.ow-mode{border:1px solid #94a3b8;color:#475569;border-radius:12px;padding:4px 9px;'
     + 'font-size:11px;font-weight:600;cursor:pointer;background:var(--panel);white-space:nowrap;transition:background .15s,color .15s}'
@@ -579,6 +582,75 @@
       });
     };
 
+    /* Exclude / Restore (идея с фото — кнопка Exclude рядом с Remove):
+       спрятать карту из общего каталога, не удаляя её. Состояние приходит
+       в data-excluded из mapsBrowser.html, после смены просим страницу
+       перерисовать список (см. bf-maps-reload). */
+    var excluded = row.dataset.excluded === '1';
+    var ex = document.createElement('span');
+    ex.className = 'ow-tag excl' + (excluded ? ' off' : '');
+    ex.textContent = excluded ? T('restoreTxt', 'Restore') : T('excludeTxt', 'Exclude');
+    ex.onclick = function (e) {
+      e.stopPropagation();
+      var prev = ex.textContent;
+      ex.textContent = '…';
+      post('/maps/exclude', { author: info.author, mapName: info.mapName,
+        on: excluded ? '0' : '1' }).then(function (r) {
+        if (r.status !== 'success') { ex.textContent = r.message || T('errorTxt', 'Ошибка'); return; }
+        window.dispatchEvent(new CustomEvent('bf-maps-reload'));
+      }).catch(function () { ex.textContent = prev; });
+    };
+
+    /* Турнирные карты (вкладка «Tournament maps» с ✓/✗ с фото). В турнирной
+       вкладке у номинации два решения — зелёная ✓ и красная ✗; в общем
+       списке владелец может добавить карту в турнир или убрать из него
+       одной кнопкой. */
+    var tstate = row.dataset.tournament || '';
+    var tourBtns = [];
+    if (row.dataset.tview === '1' && tstate === 'pending') {
+      var yes = document.createElement('span');
+      yes.className = 'ow-tag add';
+      yes.innerHTML = ICN.trophy + ' ✓';
+      yes.title = T('tournApproveT', 'Approve for tournament');
+      yes.onclick = function (e) {
+        e.stopPropagation();
+        post('/maps/tournament/review', { author: info.author, mapName: info.mapName, ok: '1' })
+          .then(function (r) {
+            if (r.status !== 'success') { yes.textContent = T('errorTxt', 'Ошибка'); return; }
+            window.dispatchEvent(new CustomEvent('bf-maps-reload'));
+          }).catch(function () { yes.textContent = '✓'; });
+      };
+      var no = document.createElement('span');
+      no.className = 'ow-tag del';
+      no.innerHTML = '✗';
+      no.title = T('tournRejectT', 'Reject nomination');
+      no.onclick = function (e) {
+        e.stopPropagation();
+        post('/maps/tournament/review', { author: info.author, mapName: info.mapName, ok: '0' })
+          .then(function (r) {
+            if (r.status !== 'success') { no.textContent = T('errorTxt', 'Ошибка'); return; }
+            window.dispatchEvent(new CustomEvent('bf-maps-reload'));
+          }).catch(function () { no.textContent = '✗'; });
+      };
+      tourBtns = [yes, no];
+    } else {
+      var tt = document.createElement('span');
+      tt.className = 'ow-tag tour';
+      tt.innerHTML = ICN.trophy + ' ' + (tstate === 'approved'
+        ? T('tournRemove', '\u2212 Tournament') : T('tournAdd', '+ Tournament'));
+      tt.onclick = function (e) {
+        e.stopPropagation();
+        var prev = tt.textContent;
+        tt.textContent = '…';
+        post('/maps/tournament/review', { author: info.author, mapName: info.mapName,
+          ok: tstate === 'approved' ? '0' : '1' }).then(function (r) {
+          if (r.status !== 'success') { tt.textContent = r.message || T('errorTxt', 'Ошибка'); return; }
+          window.dispatchEvent(new CustomEvent('bf-maps-reload'));
+        }).catch(function () { tt.textContent = prev; });
+      };
+      tourBtns = [tt];
+    }
+
     var del = document.createElement('span');
     del.className = 'ow-tag del';
     del.textContent = T('removeTxt', 'Удалить');
@@ -652,6 +724,8 @@
 
     host.appendChild(vote);
     host.appendChild(rankTag);
+    host.appendChild(ex);
+    for (var tb = 0; tb < tourBtns.length; tb++) host.appendChild(tourBtns[tb]);
     host.appendChild(del);
     host.appendChild(modes);
   }
