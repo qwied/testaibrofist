@@ -45,6 +45,15 @@ const ADV = {
 };
 const VARIANTS = ['quest', 'defense'];
 function isAdv(v) { return VARIANTS.indexOf(v) !== -1; }
+/* Сложность (фото IMG_3208 «Two Player Adventure»): Easy зелёный +1 монета,
+   Normal оранжевый +3, Hard красный +5. Умножает здоровье и урон врагов;
+   победителям платится ровно монеты сложности, без случайной надбавки. */
+const DIFFS = {
+  easy:   { hp: 0.7,  dmg: 0.6,  coins: 1 },
+  normal: { hp: 1,    dmg: 1,    coins: 3 },
+  hard:   { hp: 1.45, dmg: 1.35, coins: 5 }
+};
+const diffOf = a => DIFFS[a && (a.diff || a.advDiff)] || DIFFS.normal;
 
 const fin = (v, lo, hi, d) => Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : d;
 /* Описание приключения из JSON встроенной карты — с проверкой: числа в разумных пределах, враги —
@@ -140,11 +149,11 @@ module.exports = function createAdventure(d) {
     a.timers.add(t);
   }
   // сколько здоровья у врагов: на команду больше — их тоже крепче
-  function scale(a, k) { return k === 'boss' ? 1 + 0.6 * (a.n - 1) : 1 + 0.4 * (a.n - 1); }
+  function scale(a, k) { return diffOf(a).hp * (k === 'boss' ? 1 + 0.6 * (a.n - 1) : 1 + 0.4 * (a.n - 1)); }
   function spawn(st, k, x, y, x0, x1) {
     const a = st.adv, K = KINDS[k];
     const max = Math.round(K.hp * scale(a, k));
-    const e = { id: a.next++, k, x, y: y - K.fly, floorY: y, home: x, x0, x1, hp: max, max, dir: -1, atk: 0, dmg: Math.round(K.dmg * ADV.dmgMul) };
+    const e = { id: a.next++, k, x, y: y - K.fly, floorY: y, home: x, x0, x1, hp: max, max, dir: -1, atk: 0, dmg: Math.round(K.dmg * diffOf(a).dmg * ADV.dmgMul) };
     a.en.push(e);
     return e;
   }
@@ -161,7 +170,9 @@ module.exports = function createAdventure(d) {
     const a = st.adv = { v: st.variant, meta: st.advMap, n: Math.max(1, members.length), hp: new Map(), max: new Map(), down: new Map(),
                          kills: new Map(), last: new Map(), healAt: new Map(), shots: new Map(), en: [], next: 1, floor: 0, gates: [],
                          core: null, wave: -1, queue: [], timers: new Set(), tickT: null, over: false, win: null, slam: null,
-                         ghost: new Map(), ghostCd: new Map() };
+                         ghost: new Map(), ghostCd: new Map(),
+                         /* сложность комнаты: Easy/Normal/Hard (фото IMG_3208) */
+                         diff: (st.advDiff === 'easy' || st.advDiff === 'hard') ? st.advDiff : 'normal' };
     members.forEach(m => addPlayer(st, m.id));
     if (a.v === 'quest') spawnFloor(st, 0);
     else {
@@ -408,16 +419,17 @@ module.exports = function createAdventure(d) {
       wave: a.wave + 1, waves: a.waves ? a.waves.length : 0, core: a.core ? a.core.hp : 0, kills });
     return true;
   }
-  // победа — монеты и очко режима всем, кто был в команде до конца
+  // победа — монеты сложности (Easy +1, Normal +3, Hard +5) и очко режима всем, кто был в команде до конца
   function award(st, room) {
     const a = st.adv;
     if (!a || !a.win) return;
+    const got = diffOf(a).coins;
     hsMembers(room).forEach((m) => {
       if (!a.hp.has(m.id)) return;
       const sock = io.sockets.sockets.get(m.id);
       const acct = sock && sessionName(sock.handshake.headers.cookie);
       if (!acct) return;
-      credit(sock, acct, 2 + Math.floor(Math.random() * 5), 'hsWin');
+      credit(sock, acct, got, 'hsWin');
       creditScore(acct);
     });
   }

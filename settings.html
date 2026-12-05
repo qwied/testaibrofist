@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AIBrofist — Settings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="ui.css?v=248">
+<script src="offline.js?v=11"></script>
+<script src="offlineServer.js?v=16"></script>
+<script src="theme.js?v=245"></script>
+<script src="device.js?v=240"></script>
+<script src="sound.js?v=240"></script>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#000000">
+<style>
+/* Настройки — по фото IMG_3215: шапка «логотип | Settings | аватар+ник+монеты»,
+   под ней ряды настроек (пароль, имя, привязанные аккаунты), ниже — лента
+   разделов и подвал. Всё выровнено по одной сетке: логотип и профиль на
+   одной строке, подписи слева, кнопки справа. */
+.stHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.stLogo{font-size:19px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.stTitle{font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;
+  margin:0 auto;padding:0 10px;border-bottom:3px solid #000}
+.stUser{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px}
+.stUser .bfAvatar{width:30px;height:30px}
+.stCoin{display:inline-flex;align-items:center;gap:5px;font-weight:800}
+.stCoin img{width:16px;height:16px}
+.stCard{max-width:640px;margin:0 auto 16px;background:var(--panel);border:2px solid #000;
+  padding:18px 20px;box-shadow:8px 8px 0 0 #000}
+.stCard h2{margin:0 0 4px;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.stHint{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 12px}
+.stRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stRow label{font-weight:700;font-size:14px;min-width:90px}
+.stVal{font-size:14.5px;font-weight:600;flex:1 1 auto;min-width:120px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stBtn{padding:10px 18px;border:2px solid #000;background:var(--panel);color:#000;cursor:pointer;
+  font-size:13.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+.stBtn:hover{background:#000;color:#fff}
+.stBtn:active{transform:translate(1px,1px)}
+.stBtn.go{background:#000;color:#fff}
+.stBtn.go:hover{background:var(--panel);color:#000}
+.stFields{display:none;margin-top:12px}
+.stFields.open{display:block}
+.stFields input{width:100%;font-size:15px;padding:11px 12px;border:2px solid #000;
+  background:var(--panel);color:var(--ink);margin-bottom:9px}
+.stFields input:focus{outline:none;box-shadow:3px 3px 0 0 #000}
+.stMsg{min-height:18px;margin-top:8px;font-size:13.5px;font-weight:700}
+.stMsg.good{color:var(--green)}
+.stMsg.bad{color:var(--red)}
+.stLinkRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;
+  border-top:1px solid #d9d9d9}
+.stLinkRow:first-of-type{border-top:none;padding-top:0}
+.stLinkName{font-weight:700;font-size:14px;min-width:90px}
+.stLinkVal{flex:1 1 auto;font-size:14px;color:var(--muted);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.stLinkVal.on{color:var(--ink);font-weight:600}
+/* нижняя лента разделов и подвал — как на фото brofist.io */
+.stNav{margin-top:26px;padding-top:14px;border-top:2px solid #000;display:flex;
+  flex-wrap:wrap;gap:6px 0;align-items:center;justify-content:center;font-size:13.5px;font-weight:600}
+.stNav a{color:var(--ink);text-decoration:none;padding:4px 10px;white-space:nowrap}
+.stNav a:hover{background:#000;color:#fff}
+.stNav i{font-style:normal;color:var(--muted)}
+.stLogs{margin-top:10px;text-align:center;font-size:12.5px;color:var(--muted)}
+.stLogs a{color:var(--ink);text-decoration:none;border-bottom:2px solid #000}
+.stFoot{margin-top:12px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+.stFoot a{color:var(--ink);text-decoration:none}
+.stFoot a:hover{text-decoration:underline}
+@media (max-width:640px){
+  .stTitle{margin:0 auto}
+  .stHead{gap:10px}
+  .stTitle{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<div class="bfWrap">
+  <div class="stHead">
+    <div class="stLogo">AIBROFIST</div>
+    <h1 class="stTitle" data-i18n="settingsTitle">Settings</h1>
+    <div class="stUser" id="stUser" style="display:none">
+      <span class="bfAvatar" id="stAv"></span>
+      <span id="stName"></span>
+      <span class="stCoin"><img src="coin.png" alt="coins"><span id="stCoins"></span></span>
+    </div>
+  </div>
+  <p class="stHint" id="stGuest" style="display:none;text-align:center;max-width:640px;margin:0 auto 16px"
+     data-i18n="setGuestHint">Sign in to change your password and name.</p>
+
+  <!-- Пароль: поле прикрыто маской, кнопка Change раскрывает два поля -->
+  <div class="stCard" id="stPassCard">
+    <h2 data-i18n="setPassword">Password</h2>
+    <p class="stHint" data-i18n="setPassHint">The password works on all your devices: after the change, other sessions are signed out.</p>
+    <div class="stRow">
+      <span class="stVal">••••••••</span>
+      <button class="stBtn" id="stPassOpen" data-i18n="setChange">Change</button>
+    </div>
+    <div class="stFields" id="stPassFields">
+      <input type="password" id="stOld" autocomplete="current-password" placeholder="Current password" aria-label="Current password">
+      <input type="password" id="stNew" autocomplete="new-password" placeholder="New password" aria-label="New password">
+      <button class="stBtn go" id="stPassSave" data-i18n="setSave2">Save</button>
+      <div class="stMsg" id="stPassMsg"></div>
+    </div>
+  </div>
+
+  <!-- Имя: смена за монеты (на фото у brofist.io это «for Ultra Bro») -->
+  <div class="stCard" id="stNameCard">
+    <h2 data-i18n="setName">Name</h2>
+    <p class="stHint" data-i18n="setNickHint">A new name costs 1500 coins. Maps, clan and friends keep following you.</p>
+    <div class="stRow">
+      <span class="stVal" id="stNameVal"></span>
+      <button class="stBtn" id="stNameOpen" data-i18n="setChange">Change</button>
+    </div>
+    <div class="stFields" id="stNameFields">
+      <input type="text" id="stNewName" maxlength="18" autocomplete="off" placeholder="New name" aria-label="New name">
+      <button class="stBtn go" id="stNameSave" data-i18n="setSave2">Save</button>
+      <div class="stMsg" id="stNameMsg"></div>
+    </div>
+  </div>
+
+  <!-- Привязанные аккаунты: Discord (фото: Google/Discord rows) -->
+  <div class="stCard">
+    <h2 data-i18n="setLinks">Linked accounts</h2>
+    <div class="stLinkRow">
+      <span class="stLinkName" data-i18n="setDiscord">Discord</span>
+      <span class="stLinkVal" id="stDiscordVal" data-i18n="setNoAccount">Not linked</span>
+      <a class="stBtn" id="stDiscordBtn" href="/auth/discord" data-i18n="setLinkAccount">Link Account</a>
+    </div>
+  </div>
+
+  <div class="stNav">
+    <a href="editor" data-i18n="mapEditor">Map editor</a><i>·</i>
+    <a href="avatar" data-i18n="skinEditor">Skin editor</a><i>·</i>
+    <a href="mapsBrowser" data-i18n="mapsBrowser">Maps browser</a><i>·</i>
+    <a href="skinsBrowser" data-i18n="skinsBrowser">Skins browser</a><i>·</i>
+    <a href="avatar" data-i18n="shop">Shop</a><i>·</i>
+    <a href="avatar" data-i18n="avatar">Avatar</a><i>·</i>
+    <a href="./#tutorial" data-i18n="navTutorial">Tutorial</a><i>·</i>
+    <a href="promocodes" data-i18n="navPromocodes">Promocodes</a>
+  </div>
+  <div class="stLogs"><a href="logs" data-i18n="logs">Logs</a> — <span data-i18n="logsNote">site update journal</span></div>
+  <div class="stFoot">
+    <a href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">Support (Discord)</a> ·
+    <a href="terms" data-i18n="terms">Terms &amp; Conditions</a> ·
+    <a href="privacy" data-i18n="privacy">Privacy policy</a><br>
+    Copyright © 2026, aibrofist.online
+  </div>
+</div>
+
+<script src="i18n.js?v=254"></script>
+<script src="fontSwitch.js?v=240"></script>
+<script src="coin.js?v=240"></script>
+<script src="skinRender.js?v=240"></script>
+<script src="skinAvatar.js?v=240" defer></script>
+<script src="shell.js?v=249"></script>
+<script src="abuseShow.js?v=240" defer></script>
+<script src="account.js?v=245" defer></script>
+<script>
+(function () {
+  function T(k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; }
+  function msg(id, text, good) {
+    var el = document.getElementById(id);
+    el.textContent = text || '';
+    el.className = 'stMsg ' + (good ? 'good' : 'bad');
+  }
+  var ME = null;
+  fetch('/whoAmI', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.name) return;
+    ME = d;
+    document.getElementById('stUser').style.display = '';
+    document.getElementById('stName').textContent = d.name;
+    document.getElementById('stNameVal').textContent = d.name;
+    document.getElementById('stCoins').textContent = d.coins || 0;
+    var av = document.getElementById('stAv');
+    av.dataset.bfName = d.name;
+    if (window.BFAvatar && BFAvatar.scan) { try { BFAvatar.scan(document); } catch (e) {} }
+    refreshDiscord();
+  }).catch(function () {});
+  function refreshDiscord() {
+    fetch('/getMySettings', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (s) {
+      var dn = s && s.data && s.data.discordName;
+      var val = document.getElementById('stDiscordVal');
+      if (dn) { val.textContent = dn; val.className = 'stLinkVal on'; document.getElementById('stDiscordBtn').style.display = 'none'; }
+    }).catch(function () {});
+  }
+  /* Раскрытие полей */
+  function wireOpen(btnId, boxId, focusId) {
+    document.getElementById(btnId).addEventListener('click', function () {
+      var f = document.getElementById(boxId);
+      f.className = 'stFields' + (f.className.indexOf('open') === -1 ? ' open' : '');
+      if (focusId) { var i = document.getElementById(focusId); if (i && f.className.indexOf('open') !== -1) i.focus(); }
+    });
+  }
+  wireOpen('stPassOpen', 'stPassFields', 'stOld');
+  wireOpen('stNameOpen', 'stNameFields', 'stNewName');
+  /* Пароль: POST /changePassword { oldPassword, newPassword } */
+  document.getElementById('stPassSave').addEventListener('click', function () {
+    fetch('/changePassword', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ oldPassword: document.getElementById('stOld').value, newPassword: document.getElementById('stNew').value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.status === 'success') {
+          msg('stPassMsg', T('setSaved', 'Saved'), true);
+          document.getElementById('stOld').value = ''; document.getElementById('stNew').value = '';
+          document.getElementById('stPassFields').className = 'stFields';
+        } else msg('stPassMsg', (d && d.message) || T('setWrongPass', 'Wrong password'), false);
+      })
+      .catch(function () { msg('stPassMsg', T('setWrongPass', 'Wrong password'), false); });
+  });
+  /* Имя: POST /changeNickname { name } — списывает 1500 монет */
+  document.getElementById('stNameSave').addEventListener('click', function () {
+    var to = document.getElementById('stNewName').value.trim();
+    if (!to) { msg('stNameMsg', T('setName', 'Name') + '?', false); return; }
+    fetch('/changeNickname', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: to }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.status === 'success') {
+          msg('stNameMsg', d.message || T('setSaved', 'Saved'), true);
+          document.getElementById('stNameVal').textContent = d.name || to;
+          document.getElementById('stName').textContent = d.name || to;
+          document.getElementById('stCoins').textContent = d.coins;
+          document.getElementById('stNameFields').className = 'stFields';
+        } else msg('stNameMsg', (d && d.message) || T('promoErr', 'Wrong promocode'), false);
+      })
+      .catch(function () { msg('stNameMsg', T('promoErr', 'Wrong promocode'), false); });
+  });
+})();
+</script>
+</body>
+</html>

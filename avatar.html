@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>AIBrofist — Avatar</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="ui.css?v=247">
+<link rel="stylesheet" href="ui.css?v=248">
 <script src="offline.js?v=11"></script>
 <script src="offlineServer.js?v=16"></script>
 <script src="theme.js?v=245"></script>
@@ -137,13 +137,13 @@
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=243">
-<script src="i18n.js?v=253"></script>
+<script src="i18n.js?v=254"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="cosmDraw.js?v=243"></script>
 <script src="skinAvatar.js?v=240" defer></script>
-<script src="shell.js?v=248"></script>
+<script src="shell.js?v=249"></script>
 <script src="abuseShow.js?v=240" defer></script>
 <script src="account.js?v=245" defer></script>
 <script src="owner.js?v=246" defer></script>
@@ -356,7 +356,7 @@
                   : second ? T('cosmMergeFuse', 'Fuse!') : T('cosmMergePick', 'Merge')) + '</button>';
             } else btn = on ? '<button class="bfBtn" data-off="' + it.slot + '">' + T('cosmOff', 'Take off') + '</button>'
               : own ? '<button class="bfBtn go" data-eq="' + it.id + '" data-slot="' + it.slot + '">' + T('cosmOn', 'Wear') + '</button>'
-              : '<div class="avBuyRow"><button class="bfBtn go" data-buy="' + it.id + '">' + (window.BFCoin ? BFCoin.svg(13) : '') + ' ' + it.price + '</button>'
+              : '<div class="avBuyRow"><button class="bfBtn go" data-buy="' + it.id + '">' + (window.BFCoin ? BFCoin.svg(13) : '') + ' ' + (it.price ? it.price : 'FREE') + '</button>'
                 + '<button class="bfBtn avCartBtn' + (inCart ? ' in' : '') + '" data-cart="' + it.id + '" title="'
                 + (inCart ? T('cosmCartIn', 'In cart') : T('cosmCartTip', 'Add to cart'))
                 + '" aria-label="' + T('cosmCartTip', 'Add to cart') + '">' + (inCart ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : '+') + '</button></div>';

@@ -3263,7 +3263,9 @@
         var signed = res[0], pick = res[1];
         me.name = (signed && signed.data && !signed.data.guest) ? signed.data.name : guestName();
         ROOM = pick.room || 'room1';
-        socket.emit('join', { playerName: me.name, gameMode: MODE, room: ROOM, spectator: SPEC });
+        socket.emit('join', { playerName: me.name, gameMode: MODE, room: ROOM, spectator: SPEC,
+          /* сложность приключения из URL страницы режима (?diff=easy|normal|hard, фото IMG_3208) */
+          diff: (q.get('diff') || '').toLowerCase() });
         if (hsPref) socket.emit('hsPref', { pref: hsPref });
         // старый сервер общих раундов гонки не ведёт — тогда, как раньше, карту берём сами
         setTimeout(function () {
@@ -3830,6 +3832,14 @@
         log(d.winnerName ? TR('partyWin', 'Победил {n}!').replace('{n}', '<b>' + esc(d.winnerName) + '</b>')
           + (d.top && d.top[0] ? ' (' + d.top[0].pts + ')' : '') : TR('warDraw', 'В этом раунде без победителя.'));
         if (window.BFSound && d.winnerName && d.winnerName === me.name) BFSound.win();
+      } else if (d.variant === 'classic' || d.variant === 'tag') {
+        /* Итоговый экран классических пряток (фото IMG_3209): чёрная
+           плашка «Hide and Seek», слева прятавшиеся (оранжевый), справа
+           искатель (синий), внизу две фигурки. Исчезает сам и при
+           следующей фазе. */
+        hsResultsShow(d);
+        log(TR('hsClassicEnd', 'Раунд закончен: {s} спрятались до конца, {c} пойманы.')
+          .replace('{s}', String(d.survived || 0)).replace('{c}', String(d.caught || 0)));
       } else if (d.variant === 'ffa' || d.variant === 'hunger') {
         log(d.winnerName ? TR('warWin', 'Раунд выиграл {n}!').replace('{n}', '<b>' + esc(d.winnerName) + '</b>') : TR('warDraw', 'В этом раунде без победителя.'));
         if (window.BFSound && d.winnerName && d.winnerName === me.name) BFSound.win();
@@ -3843,6 +3853,61 @@
           : TR('robbersWin', 'Грабители победили — на свободе: {n}').replace('{n}', String(d.free || 0)));
       }
     });
+
+    /* ---------- итоговый экран классических пряток (фото IMG_3209) ---------- */
+    var hsResBox = null, hsResTimer = null;
+    function hsResultsHide() {
+      if (hsResTimer) { clearTimeout(hsResTimer); hsResTimer = null; }
+      if (hsResBox) { hsResBox.style.display = 'none'; }
+    }
+    function hsResultsShow(d) {
+      if (!hsResBox) {
+        hsResBox = document.createElement('div');
+        hsResBox.id = 'hsResults';
+        hsResBox.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:88;'
+          + 'width:320px;max-width:calc(100vw - 24px);background:#fff;border:2px solid #000;'
+          + 'box-shadow:8px 8px 0 0 #000;font:14px sans-serif;color:#000;display:none;text-align:center';
+        hsResBox.innerHTML =
+          '<div style="background:#000;color:#fff;font-weight:800;letter-spacing:1px;'
+          + 'text-transform:uppercase;padding:12px 8px;font-size:17px">Hide and Seek</div>'
+          + '<div style="display:flex;align-items:stretch">'
+          +   '<div style="flex:1;padding:14px 8px">'
+          +     '<div style="font-weight:800;color:#ea8a00;font-size:15px" data-r="lbl"></div>'
+          +     '<div style="font-size:26px;font-weight:800;margin:6px 0" data-r="surv"></div>'
+          +     '<div style="color:#595959;font-size:12.5px" data-r="survL"></div>'
+          +   '</div>'
+          +   '<div style="width:2px;background:#000"></div>'
+          +   '<div style="flex:1;padding:14px 8px">'
+          +     '<div style="font-weight:800;color:#2456c9;font-size:15px" data-r="lbl2"></div>'
+          +     '<div style="font-size:26px;font-weight:800;margin:6px 0" data-r="cgt"></div>'
+          +     '<div style="color:#595959;font-size:12.5px" data-r="cgtL"></div>'
+          +   '</div>'
+          + '</div>'
+          + '<div style="border-top:2px solid #000;padding:10px 0 12px;display:flex;'
+          + 'justify-content:center;gap:22px">'
+          +   figSvg('#ea8a00') + figSvg('#2456c9')
+          + '</div>';
+        document.body.appendChild(hsResBox);
+      }
+      var q = function (k) { return hsResBox.querySelector('[data-r="' + k + '"]'); };
+      q('lbl').textContent = TR('hsResHiders', 'Hiders');
+      q('lbl2').textContent = TR('hsResSeeker', 'Seeker');
+      q('surv').textContent = String(d.survived || 0);
+      q('cgt').textContent = String(d.caught || 0);
+      q('survL').textContent = TR('hsResSurvived', 'survived the round');
+      q('cgtL').textContent = d.seeker ? TR('hsResCaughtBy', 'caught by {n}').replace('{n}', d.seeker)
+                                       : TR('hsResCaught', 'caught this round');
+      hsResBox.style.display = 'block';
+      if (hsResTimer) clearTimeout(hsResTimer);
+      hsResTimer = setTimeout(hsResultsHide, 6500);
+    }
+    function figSvg(col) {
+      return '<svg viewBox="0 0 20 34" width="22" height="37" aria-hidden="true">'
+        + '<circle cx="10" cy="6" r="5" fill="' + col + '"/>'
+        + '<rect x="5" y="12" width="10" height="14" fill="' + col + '"/>'
+        + '<rect x="6" y="27" width="3" height="6" fill="' + col + '"/>'
+        + '<rect x="11" y="27" width="3" height="6" fill="' + col + '"/></svg>';
+    }
 
     // смена фазы: конец рулетки/прятаний — начало охоты и обратно
     /* ---------- голосование за следующую карту (см. hsOpenVote в server.js) ----------
@@ -3879,6 +3944,7 @@
       hsSync = true; hsEver = true;
       if (MODE !== 'hideAndSeek' || !d || !d.phase) return;
       banner('', '', false);        // предыдущее состояние уже не актуально
+      if (typeof hsResultsHide === 'function') hsResultsHide();   // итоговый экран тоже закрывается
       $('gTimeBox').style.display = '';
       if (d.phase === 'round') {
         roulStop();

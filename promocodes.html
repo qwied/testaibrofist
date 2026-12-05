@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AIBrofist — Promocodes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="ui.css?v=248">
+<script src="offline.js?v=11"></script>
+<script src="offlineServer.js?v=16"></script>
+<script src="theme.js?v=245"></script>
+<script src="device.js?v=240"></script>
+<script src="sound.js?v=240"></script>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#000000">
+<style>
+/* Промокоды — по фото: чёрный фон сайта, в центре белая карточка с
+   заголовком «Promocodes», полем ввода и строкой результата. Каркас
+   страницы — общий с остальным сайтом (сайдбар shell.js), карточка
+   выровнена по центру колонки: всё по одной сетке, ничего не съехало. */
+.pcHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.pcLogo{font-size:19px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.pcHeadSp{flex:1 1 auto;min-width:12px}
+.pcUser{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px}
+.pcUser .bfAvatar{width:30px;height:30px}
+.pcCoin{display:inline-flex;align-items:center;gap:5px;font-weight:800}
+.pcCoin img{width:16px;height:16px}
+.pcCard{max-width:560px;margin:0 auto;background:var(--panel);border:2px solid #000;
+  padding:24px 24px 20px;box-shadow:8px 8px 0 0 #000}
+.pcCard h1{margin:0 0 6px;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.pcHint{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 16px}
+.pcRow{display:flex;gap:10px;flex-wrap:wrap}
+.pcRow input{flex:1 1 220px;min-width:0;font-size:15px;padding:12px 14px;border:2px solid #000;
+  background:var(--panel);color:var(--ink);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.pcRow input:focus{outline:none;box-shadow:3px 3px 0 0 #000}
+.pcRow button{padding:12px 26px;border:2px solid #000;background:#000;color:#fff;cursor:pointer;
+  font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.pcRow button:hover{background:var(--panel);color:#000}
+.pcRow button:active{transform:translate(1px,1px)}
+.pcMsg{min-height:20px;margin-top:14px;font-size:14.5px;font-weight:700;text-align:center}
+.pcMsg.good{color:var(--green)}
+.pcMsg.bad{color:var(--red)}
+/* Нижняя навигация разделов — как на фото Settings/Promocodes у brofist.io:
+   ряд текстовых ссылок с надписями, разделённых точкой. */
+.pcNav{margin-top:26px;padding-top:14px;border-top:2px solid #000;display:flex;
+  flex-wrap:wrap;gap:6px 0;align-items:center;justify-content:center;font-size:13.5px;font-weight:600}
+.pcNav a{color:var(--ink);text-decoration:none;padding:4px 10px;white-space:nowrap}
+.pcNav a:hover{background:#000;color:#fff}
+.pcNav i{font-style:normal;color:var(--muted)}
+.pcLogs{margin-top:10px;text-align:center;font-size:12.5px;color:var(--muted)}
+.pcLogs a{color:var(--ink);text-decoration:none;border-bottom:2px solid #000}
+.pcFoot{margin-top:12px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+.pcFoot a{color:var(--ink);text-decoration:none}
+.pcFoot a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="bfWrap">
+  <div class="pcHead">
+    <div class="pcLogo">AIBROFIST</div>
+    <div class="pcHeadSp"></div>
+    <div class="pcUser" id="pcUser" style="display:none">
+      <span class="bfAvatar" id="pcAv"></span>
+      <span id="pcName"></span>
+      <span class="pcCoin"><img src="coin.png" alt="coins"><span id="pcCoins"></span></span>
+    </div>
+  </div>
+
+  <div class="pcCard">
+    <h1 data-i18n="promoTitle">Promocodes</h1>
+    <p class="pcHint" data-i18n="promoHint">Enter a promocode and get coins. One code works once per player. Starter codes: AIBRO, BROFIST, PARK2026.</p>
+    <div class="pcRow">
+      <input id="pcCode" maxlength="24" autocomplete="off" spellcheck="false" placeholder="AIBRO" data-i18n-ph="promoPh" aria-label="Promocode">
+      <button id="pcGo" data-i18n="promoActivate">Activate</button>
+    </div>
+    <div class="pcMsg" id="pcMsg"></div>
+  </div>
+
+  <div class="pcNav" id="pcNav">
+    <a href="editor" data-i18n="mapEditor">Map editor</a><i>·</i>
+    <a href="avatar" data-i18n="skinEditor">Skin editor</a><i>·</i>
+    <a href="mapsBrowser" data-i18n="mapsBrowser">Maps browser</a><i>·</i>
+    <a href="skinsBrowser" data-i18n="skinsBrowser">Skins browser</a><i>·</i>
+    <a href="avatar" data-i18n="shop">Shop</a><i>·</i>
+    <a href="avatar" data-i18n="avatar">Avatar</a><i>·</i>
+    <a href="./#tutorial" data-i18n="navTutorial">Tutorial</a><i>·</i>
+    <a href="promocodes" data-i18n="navPromocodes">Promocodes</a>
+  </div>
+  <div class="pcLogs"><a href="logs" data-i18n="logs">Logs</a> — <span data-i18n="logsNote">site update journal</span></div>
+  <div class="pcFoot">
+    <a href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">Support (Discord)</a> ·
+    <a href="terms" data-i18n="terms">Terms &amp; Conditions</a> ·
+    <a href="privacy" data-i18n="privacy">Privacy policy</a><br>
+    Copyright © 2026, aibrofist.online
+  </div>
+</div>
+
+<script src="i18n.js?v=254"></script>
+<script src="fontSwitch.js?v=240"></script>
+<script src="coin.js?v=240"></script>
+<script src="skinRender.js?v=240"></script>
+<script src="skinAvatar.js?v=240" defer></script>
+<script src="shell.js?v=249"></script>
+<script src="abuseShow.js?v=240" defer></script>
+<script src="account.js?v=245" defer></script>
+<script>
+(function () {
+  var msg = document.getElementById('pcMsg');
+  function T(k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; }
+  /* Кто вошёл: шапка с аватаром, ником и монетами — как на фото */
+  fetch('/whoAmI', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.name) return;
+    var u = document.getElementById('pcUser');
+    document.getElementById('pcName').textContent = d.name;
+    document.getElementById('pcCoins').textContent = d.coins || 0;
+    u.style.display = '';
+    var av = document.getElementById('pcAv');
+    av.dataset.bfName = d.name;                 // скин подставит skinAvatar.js (автоскан)
+    if (window.BFAvatar && BFAvatar.scan) { try { BFAvatar.scan(document); } catch (e) {} }
+  }).catch(function () {});
+  /* Активация кода: POST /promo/redeem — тот же маршрут, что у ботов */
+  function activate() {
+    var inp = document.getElementById('pcCode');
+    var code = (inp.value || '').trim();
+    msg.className = 'pcMsg';
+    if (!code) { msg.textContent = T('promoEmpty', 'Enter a promocode first'); msg.className = 'pcMsg bad'; return; }
+    var btn = document.getElementById('pcGo');
+    btn.disabled = true;
+    fetch('/promo/redeem', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        btn.disabled = false;
+        if (d && d.status === 'success') {
+          msg.textContent = T('promoOk', 'Promocode activated! Reward') + ': ' + d.got + ' coins';
+          msg.className = 'pcMsg good';
+          inp.value = '';
+          var cc = document.getElementById('pcCoins');
+          if (cc && d.coins !== undefined) cc.textContent = d.coins;
+          if (window.coin && coin.sync) { try { coin.sync(); } catch (e2) {} }
+        } else {
+          msg.textContent = (d && d.message) || T('promoErr', 'Wrong promocode');
+          msg.className = 'pcMsg bad';
+        }
+      })
+      .catch(function () { btn.disabled = false; msg.textContent = T('promoErr', 'Wrong promocode'); msg.className = 'pcMsg bad'; });
+  }
+  document.getElementById('pcGo').addEventListener('click', activate);
+  document.getElementById('pcCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') activate(); });
+})();
+</script>
+</body>
+</html>

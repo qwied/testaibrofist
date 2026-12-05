@@ -381,3 +381,21 @@ body.bfHasSidebar{padding-left:calc(var(--sbw) + env(safe-area-inset-left,0px));
 #bfNewVer button{font:inherit;border:0;cursor:pointer;border-radius:0;padding:6px 12px;background:#fff;color:#000;font-weight:700}
 #bfNewVer button.bfNewVerX{background:transparent;color:inherit;opacity:.7;padding:4px 8px;font-size:18px;line-height:1}
 #bfNewVer button.bfNewVerX:hover{opacity:1}
+
+/* ---------- тост «заявка в друзья» (shell.js) ----------
+   Фото-идея IMG_3212: белая карточка на тёмном фоне, красное «Now»,
+   чёрный текст «... sent you a friend request.». Липнет к левому нижнему
+   углу, над плашкой обновления, клик ведёт в Messages. */
+#frToast{position:fixed;left:14px;bottom:52px;z-index:96;display:flex;align-items:baseline;gap:10px;
+  max-width:min(92vw,420px);padding:12px 16px;background:#fff;color:#000;border:2px solid #000;
+  box-shadow:6px 6px 0 0 #000;font:600 14px/1.45 system-ui,sans-serif;
+  opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;cursor:pointer}
+#frToast.on{opacity:1;transform:none;pointer-events:auto}
+#frToast i{font-style:normal;font-weight:800;font-size:13px;color:#dc2626;
+  text-transform:uppercase;letter-spacing:.6px;flex:0 0 auto}
+#frToast span{min-width:0}
+#frToast b{font-weight:800}
+@media (max-width:860px){
+  #frToast{left:calc(var(--sbw-m) + 10px);bottom:14px;max-width:calc(100vw - var(--sbw-m) - 24px)}
+}

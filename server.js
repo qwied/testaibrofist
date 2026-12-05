@@ -274,7 +274,7 @@ app.get('/favicon.ico', (req, res) => {
    раньше express.static (см. ниже) — иначе static успеет отдать файл
    первым, до того как маршрут до него доберётся. */
 const PAGE_FILES = ['arcade', 'avatar', 'clans', 'daily', 'editor', 'game', 'hide-and-seek',
-  'leaderboard', 'logs', 'mapsBrowser', 'messages', 'quests', 'race', 'servers', 'skinsBrowser', 'story', 'training', 'users'];
+  'leaderboard', 'logs', 'mapsBrowser', 'messages', 'promocodes', 'quests', 'race', 'servers', 'settings', 'skinsBrowser', 'story', 'terms', 'training', 'users', 'privacy'];
 /* Превью ссылки на профиль (идея «og-meta профиля»): в мессенджерах и Discord ссылка
    users?name=… показывает ник игрока, а не общий заголовок сайта. */
 app.get('/users', (req, res, next) => {
@@ -1649,6 +1649,17 @@ function hsRevealRound(io, room, st) {
     io.to(room).emit('hsReveal', { variant: st.variant, winner: hsTeamWinner(st), score: (st.ctf || st.dom || st.soc).score });
     return;
   }
+  /* Классические прятки (и «Салка»): фото IMG_3209 — итоговый экран
+     «Hide and Seek»: чёрная плашка с названием, слева прятавшиеся
+     (оранжевая колонка), справа искатель (синяя). Сколько выжило и
+     сколько поймано — честные числа из caughtSet раунда. */
+  if (!st.variant || st.variant === 'classic' || st.variant === 'tag') {
+    const members = st.roundMembers || [];
+    const caught = members.filter(m => st.caughtSet && st.caughtSet.has(m.id)).length;
+    const survived = Math.max(0, members.length - caught);
+    io.to(room).emit('hsReveal', { variant: st.variant || 'classic', seeker: st.seekerName || '', survived: survived, caught: caught });
+    return;
+  }
   if (st.variant !== 'murder' && st.variant !== 'cops') return;
   const free = (st.roundMembers || []).filter(m => !st.caughtSet.has(m.id) && gameState.players.get(m.id)).length;
   if (st.variant === 'murder') {
@@ -2296,8 +2307,17 @@ io.on('connection', (socket) => {
           }
         }
         hsRooms.set(room, st);
+        /* Сложность приключения (фото IMG_3208: Easy +1 / Normal +3 /
+           Hard +5 монет): приходит из URL страницы режима (?diff=...) и
+           действует на всю комнату — масштабирует врагов и награду
+           (см. adventure.js, DIFFS). */
+        if (st.fixedVariant === 'adventure' && ['easy', 'normal', 'hard'].indexOf(data.diff) !== -1)
+          st.advDiff = data.diff;
         hsStartLobby(io, room, st);
       } else {
+        /* вошедшие в лобби приключения тоже могут выбрать сложность */
+        if (st.fixedVariant === 'adventure' && st.phase === 'lobby' && ['easy', 'normal', 'hard'].indexOf(data.diff) !== -1)
+          st.advDiff = data.diff;
         // искатель мог переподключиться с новым сокетом — возвращаем ему роль
         // Murder Mystery: вернувшийся шериф снова шериф — молча, роль тайная
         if (st.phase === 'round' && st.variant === 'murder' && st.sheriffName && st.sheriffName === name

@@ -28,7 +28,12 @@ const CATALOG = [
      пока не кончится топливо; на земле оно снова наполняется. Золотой
      держит вдвое больше топлива. Рисует cosmDraw.js, летает game.html. */
   { id: 'jetpack',      slot: 'gear',  price: 400 },
-  { id: 'jetpack_gold', slot: 'gear',  price: 900 }
+  { id: 'jetpack_gold', slot: 'gear',  price: 900 },
+  /* Гитара и усилитель (фото IMG_3207: электрогитара с молнией за 75 монет,
+     усилитель FREE). Гитара — на спине за гитарный ремень; усилитель
+     стоит за спиной и «играет» вместе с игроком. Рисует cosmDraw.js. */
+  { id: 'guitar',  slot: 'gear',  price: 75 },
+  { id: 'speaker', slot: 'gear',  price: 0 }
 ];
 const BY_ID = {};
 CATALOG.forEach(c => { BY_ID[c.id] = c; });

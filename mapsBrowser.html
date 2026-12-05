@@ -11,7 +11,7 @@
      фактором масштаба. Теперь полноразмерный масштаб 1:1, а колонки
      Play/Vote доступны свайпом вбок внутри каждой строки, как и раньше. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="ui.css?v=247">
+<link rel="stylesheet" href="ui.css?v=248">
 <script src="offline.js?v=11"></script>
 <script src="offlineServer.js?v=16"></script>
 <script src="theme.js?v=245"></script>
@@ -280,6 +280,16 @@
 .mbRev.no:hover{background:var(--red);color:#fff}
 </style>
 <div class="bfWrap">
+  <!-- Диалог бана Maps Browser (фото IMG_3216): белый прямоугольник по центру,
+       красный текст бана, ниже кнопка-признание. Пока бан не истёк, список карт
+       под ним скрывается. -->
+  <div id="mbBanBox" style="display:none">
+    <div class="mbBanCard">
+      <div class="mbBanText"></div>
+      <button class="mbBanBtn" type="button">Okay, I know I'm an idiot.</button>
+    </div>
+  </div>
+  <div id="mbContent">
   <div class="bfTitle" data-i18n="mapsBrowser">Maps Browser</div>
   <div class="bfSub" data-i18n="mapsSub">Карты игроков. Открывайте, играйте и оценивайте.</div>
   <div class="mbNew" id="mbNew"></div>
@@ -344,7 +354,22 @@
     </div></div>
   </div>
   <div class="bfMsg" id="mbMsg"></div>
+  </div><!-- /mbContent -->
 </div>
+
+<style>
+/* Диалог бана Maps Browser (фото IMG_3216): белый прямоугольник на тёмном
+   фоне страницы, красный текст, под ним кнопка-признание. */
+#mbBanBox{display:none;align-items:center;justify-content:center;padding:40px 14px;min-height:50vh}
+#mbBanBox.on{display:flex}
+.mbBanCard{max-width:420px;width:100%;background:#fff;border:3px solid #000;box-shadow:8px 8px 0 0 #000;
+  padding:24px 22px 18px;text-align:center}
+.mbBanText{font-size:15.5px;font-weight:800;color:var(--red);line-height:1.6;margin-bottom:18px}
+.mbBanBtn{width:100%;padding:13px 0;border:2px solid #2196f3;background:#fff;color:#000;cursor:pointer;
+  font-size:14px;font-weight:800}
+.mbBanBtn:hover{background:#2196f3;color:#fff}
+.mbBanBtn:active{transform:translate(1px,1px)}
+</style>
 
 <div class="mbOverlay" id="mbOverlay">
   <div class="mbWindow">
@@ -353,12 +378,12 @@
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=243">
-<script src="i18n.js?v=253"></script>
+<script src="i18n.js?v=254"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="skinAvatar.js?v=240" defer></script>
-<script src="shell.js?v=248"></script>
+<script src="shell.js?v=249"></script>
 <script src="abuseShow.js?v=240" defer></script>
 <script src="account.js?v=245" defer></script>
 <script src="owner.js?v=246" defer></script>
@@ -1100,8 +1125,36 @@
 
   fetch('/whoAmI', { credentials: 'same-origin' })
     .then(function (r) { return r.json(); })
-    .then(function (d) { me = d; prefillFromUrl(); load(); showNewMaps(); showDaily(); showPack(); })
-    .catch(function () { prefillFromUrl(); load(); });
+    .then(function (d) { me = d; prefillFromUrl(); checkBan().then(function (ok) { if (ok) load(); }); showNewMaps(); showDaily(); showPack(); })
+    .catch(function () { prefillFromUrl(); checkBan().then(function (ok) { if (ok) load(); }); });
+
+  /* ---------- бан Maps Browser (фото IMG_3216) ----------
+     Пока бан действует: список карт не грузится, вместо него — белый
+     диалог с красным текстом и кнопкой-признанием. Клик по кнопке
+     прячет диалог (превращая его в короткую памятку сверху). */
+  function checkBan() {
+    return fetch('/maps/banStatus', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (b) {
+        if (!b || !b.banned) return true;
+        var box = $('mbBanBox');
+        box.querySelector('.mbBanText').textContent =
+          'You have been banned from Maps Browser for ' + b.days +
+          ' days for ' + (b.reason || 'map spamming') + '.';
+        box.className = 'on';
+        var btn = box.querySelector('.mbBanBtn');
+        btn.onclick = function () {
+          box.className = '';
+          var note = $('mbMsg');
+          note.textContent = 'You are banned from Maps Browser for ' + b.days +
+            ' days for ' + (b.reason || 'map spamming') + '.';
+          note.style.color = 'var(--red)';
+          note.style.fontWeight = '700';
+        };
+        return false;
+      })
+      .catch(function () { return true; });
+  }
 
   /* Ссылки из профиля (вкладка «Рекорды») и из игры: ?author=..&mapName=..
      сразу открывают поиск по этой карте, а не пустой каталог. */

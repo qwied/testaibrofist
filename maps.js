@@ -32,6 +32,10 @@ const COIN_LIMIT  = 3;                 // максимум монет в одн�
 const OBJ_LIMIT   = 2000;              // максимум объектов в карте, одинаково во всех режимах
 const OBJ_MIN     = 100;               // минимум объектов для публикации — иначе награду накрутить проще, чем карту построить
 const TEXT_MAX_RATIO = 0.3;
+/* Бан Maps Browser за спам (фото IMG_3216): 21 день, порог — больше шести
+   новых карт за час (обычная публикация в этот порог не попадает). */
+const MAP_BAN_DAYS = 21;
+const MAP_SPAM_HOURLY = 6;
 /* Волна 23: категории карт, продвижение за монеты, монеты автору за лайки, недельная подборка. */
 const CATEGORIES   = ['parkour', 'speedrun', 'minigame', 'puzzle', 'troll', 'layout', 'model'];
 const PROMO_PRICE  = 50;               // монет за сутки продвижения карты
@@ -227,6 +231,29 @@ function publishedToday(u) {
 function countPublish(u) {
   if (!u.mapDay || Date.now() - u.mapDay > 864e5) { u.mapDay = Date.now(); u.mapCount = 0; }
   u.mapCount = (u.mapCount || 0) + 1;
+  /* Бан Maps Browser за спам картами (фото IMG_3216: «You have been banned
+     from Maps Browser for 21 days for map spamming.»): больше шести НОВЫХ
+     карт за час — все они удаляются, автор теряет доступ к Maps Browser
+     на 21 день. Лимит не касается владельца сайта. */
+  u.mapPubLog = (Array.isArray(u.mapPubLog) ? u.mapPubLog : []).filter(t => Date.now() - t < 3600000);
+  u.mapPubLog.push(Date.now());
+  if (u.mapPubLog.length > MAP_SPAM_HOURLY && !isOwnerName(u.name)) {
+    u.mapBanUntil = Date.now() + MAP_BAN_DAYS * 864e5;
+    u.mapBanReason = 'map spamming';
+    u.mapPubLog = [];
+    // спам-пачка удаляется: оставляем только карты до бана
+    const cutoff = Date.now();
+    for (let i = maps.length - 1; i >= 0; i--) {
+      const m = maps[i];
+      if (low(m.author) === low(u.name) && (m.created || m.date || 0) > cutoff - 3700000) maps.splice(i, 1);
+    }
+    save();
+  }
+}
+function mapBanOf(u) {
+  if (!u || !u.mapBanUntil || Date.now() >= u.mapBanUntil) return null;
+  if (isOwnerName(u.name)) return null;
+  return { until: u.mapBanUntil, days: Math.ceil((u.mapBanUntil - Date.now()) / 864e5), reason: u.mapBanReason || 'map spamming' };
 }
 function publishWait(u) {
   const left = (u.mapDay || Date.now()) + 864e5 - Date.now();
@@ -267,6 +294,9 @@ const BUILTIN = [
   // «Towerfall» (идея из сообщений: коллаб-карта пряток по мотивах карты Towerfall из Minecraft Murder Mystery, в 2d):
   // пять башен с мостами и ящиками-укрытиями, в центре — бассейн с водой (в ней можно плыть, см. воду в step())
   { file: 'towerfall.json', mapName: 'Towerfall', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
+  // «Park» (фото IMG_3211): социальная карта-парк — фонтан, скамейки, деревья
+  // и дорога с разметкой. Место, где игроки встречаются и гуляют между раундами.
+  { file: 'park.json', mapName: 'Park', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
   // Training (страница /training с фото): 12 прогрессивных карт гонки — C → C+ → B → B+, по три в уровне
   { file: 'training-c1.json', mapName: 'Training (C)', author: 'qwied', mapType: 'race', ver: 1, play: true },
   { file: 'training-c2.json', mapName: 'Training (C) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
@@ -462,6 +492,14 @@ function register(app, getUser, acc, cleanText) {
     const u = getUser(req);
     if (!u) return res.json({ status: 'error', message: 'Sign in first' });
 
+    /* Бан Maps Browser (фото IMG_3216): пока действует — публиковать нельзя */
+    const ban = mapBanOf(u);
+    if (ban) return res.json({
+      status: 'error', banned: true,
+      message: 'You have been banned from Maps Browser for ' + ban.days +
+               ' days for ' + ban.reason + '.'
+    });
+
     const mapName = String(req.body.mapName || '').trim();
     const mapType = String(req.body.mapType || 'hideAndSeek');
     const mapData = String(req.body.mapData || '');
@@ -606,6 +644,14 @@ function register(app, getUser, acc, cleanText) {
       message: 'Map published. +' + REWARD + ' coins  ·  left today: ' +
                Math.max(0, left) + ' of ' + DAILY_LIMIT
     });
+  });
+
+  /* Статус бана Maps Browser (фото IMG_3216): Maps Browser показывает
+     по нему диалог «You have been banned from Maps Browser for 21 days
+     for map spamming.» с кнопкой-признанием. */
+  app.get('/maps/banStatus', (req, res) => {
+    const ban = mapBanOf(getUser(req));
+    res.json({ banned: !!ban, days: ban ? ban.days : 0, reason: ban ? ban.reason : '', until: ban ? ban.until : 0 });
   });
 
   app.get('/getUploadLimit', (req, res) => {

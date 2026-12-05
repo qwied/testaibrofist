@@ -41,6 +41,15 @@ let promos = {};
 function loadPromos() {
   try { if (fs.existsSync(PROMO_FILE)) promos = JSON.parse(fs.readFileSync(PROMO_FILE, 'utf8')) || {}; } catch (e) { promos = {}; }
   if (typeof promos !== 'object' || Array.isArray(promos)) promos = {};
+  /* Стартовые коды для страницы Promocodes (фото IMG_3210: «Promocode
+     activated! Reward: 10 coins»): лежат в репозитории и создаются при
+     первом запуске, если владелец своих ещё не завёл. */
+  const STARTER = { 'AIBRO': 10, 'BROFIST': 25, 'PARK2026': 15 };
+  let seeded = false;
+  Object.keys(STARTER).forEach(c => {
+    if (!promos[c]) { promos[c] = { coins: STARTER[c], uses: 1000000, used: 0, by: [], at: Date.now() }; seeded = true; }
+  });
+  if (seeded) savePromos();
 }
 function savePromos() {
   try {

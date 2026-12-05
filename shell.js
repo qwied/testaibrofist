@@ -47,6 +47,8 @@
     gear:    icon('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
     server:  icon('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>'),
     chart:   icon('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'),
+    // билет промокода (страница Promocodes с фото): прямоугольник с насечками
+    tag:     icon('<path d="M4 8h16v8H4Z"/><path d="M8 8v8M16 8v8"/><path d="M10.5 12h.01M13.5 12h.01"/>'),
     // официальный знак Discord (заливка, не обводка) — узнаваемый «блоб»
     // с лапками и глазами, а не абстрактная фигура, как раньше
     // мелкая деталировка (глаза/лапки) смазывается при 18px — иконке нужно
@@ -64,6 +66,7 @@
     { key: 'servers',     href: 'servers',     txt: 'Servers',      icon: ICONS.server },
     { key: 'quests',      href: 'quests',      txt: 'Quests',       icon: ICONS.target },
     { key: 'daily',       href: 'daily',       txt: 'Daily Reward', icon: ICONS.gift },
+    { key: 'navPromocodes', href: 'promocodes', txt: 'Promocodes', icon: ICONS.tag },
     { key: 'arcade',      href: 'arcade',      txt: 'Arcade',       icon: ICONS.gamepad },
     { key: 'story',       href: 'story',       txt: 'Story Mode',   icon: ICONS.book },
     { key: 'clans',       href: 'clans',       txt: 'Clans',        icon: ICONS.shield },
@@ -183,9 +186,43 @@
         paintDot('mapsBrowser', mp.count || 0,
                  (mp.authors || []).length ? T('newMapsFrom', 'New maps from') + ' ' + mp.authors.join(', ') : '');
         paintDot('clans', cl.requests || 0, T('clDotTip', 'Join requests waiting for you'));
+        /* Заявка в друзья — всплывашка (фото IMG_3212): белая карточка,
+           красное «Now», чёрный текст. Показываем только НОВЫЕ заявки:
+           счётчик сравнивается с прошлым опросом, старые не беспокоят. */
+        var fr = d.friendReq || { count: 0, from: [] };
+        if (fr.count > frSeen) {
+          var fresh = (fr.from || []).slice(0, 3);
+          if (fresh.length) frToast(fresh);
+          else frToast(null, fr.count);
+        }
+        frSeen = fr.count;
         window.dispatchEvent(new CustomEvent('bf-notify', { detail: d }));
       })
       .catch(function () {});
+  }
+
+  /* ---------- тост «заявка в друзья» ---------- */
+  var frSeen = 0, frBox = null, frHide = null;
+  function frToast(names, total) {
+    if (!frBox) {
+      frBox = document.createElement('div');
+      frBox.id = 'frToast';
+      document.body.appendChild(frBox);
+    }
+    var body = names
+      ? names.map(function (n) { return '<b>' + String(n).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }) + '</b>'; }).join(', ')
+      : String(total);
+    frBox.innerHTML = '<i>' + T('frToastNow', 'Now') + '</i><span>'
+      + (names && names.length === 1
+          ? T('frToastBody', '{n} sent you a friend request.').replace('{n}', body)
+          : names && names.length > 1
+            ? T('frToastMany', '{n} sent you friend requests.').replace('{n}', body)
+            : T('frToastCount', '{n} players sent you friend requests.').replace('{n}', body))
+      + '</span>';
+    frBox.className = 'on';
+    clearTimeout(frHide);
+    frHide = setTimeout(function () { frBox.className = ''; }, 9000);
+    frBox.onclick = function () { location.href = 'messages'; };
   }
 
   function startNotifications() {

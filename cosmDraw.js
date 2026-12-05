@@ -10,7 +10,8 @@
     pet_slime: 'Pet slime', pet_cat: 'Pet cat', pet_dog: 'Pet dog',
     death_confetti: 'Confetti death', death_ghost: 'Ghost death', glow_rgb: 'Rainbow glow',
     nick_gold: 'Golden nick', nick_glow: 'Glowing nick',
-    jetpack: 'Jetpack', jetpack_gold: 'Golden jetpack'
+    jetpack: 'Jetpack', jetpack_gold: 'Golden jetpack',
+    guitar: 'Electric guitar', speaker: 'Amp speaker'
   };
   function hat(ctx, id, w, h, face) {
     var r = w / 2, cx = w / 2, top = 0;
@@ -65,6 +66,61 @@
        поток рисует игра частицами, пока игрок летит (см. game.html). */
   function gear(ctx, id, w, h, face, t) {
     var cx = w / 2, gold = id === 'jetpack_gold';
+    if (id === 'guitar') {
+      /* Электрогитара (фото IMG_3207): синий корпус-звезда с молнией,
+         гриф вверх, за спиной на ремне. */
+      var gx = cx - face * w * 0.40;
+      ctx.save();
+      ctx.fillStyle = '#3b3b3b';
+      ctx.fillRect(gx - w * 0.05, h * 0.06, w * 0.10, h * 0.34);          // гриф
+      ctx.fillStyle = '#2456c9';
+      ctx.beginPath();                                                     // корпус-звезда
+      var cy0 = h * 0.55, r1 = w * 0.26;
+      for (var i = 0; i < 10; i++) {
+        var ang = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r1 * 0.46 : r1;
+        var px = gx + Math.cos(ang) * rr, py = cy0 + Math.sin(ang) * rr * 0.9;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#173a8a'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fde047';                                           // молния
+      ctx.beginPath();
+      ctx.moveTo(gx - w * 0.05, cy0 - h * 0.10);
+      ctx.lineTo(gx + w * 0.10, cy0 - h * 0.02);
+      ctx.lineTo(gx - w * 0.01, cy0 - h * 0.01);
+      ctx.lineTo(gx + w * 0.07, cy0 + h * 0.14);
+      ctx.lineTo(gx - w * 0.10, cy0 + h * 0.03);
+      ctx.lineTo(gx, cy0 - h * 0.02);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      return;
+    }
+    if (id === 'speaker') {
+      /* Усилитель (фото IMG_3207 FREE): чёрный шкафчик с серым динамиком
+         и решёткой сверху. */
+      var sx = cx - face * w * 0.42;
+      ctx.save();
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(sx - w * 0.24, h * 0.22, w * 0.48, h * 0.52);           // корпус
+      ctx.strokeStyle = '#000000'; ctx.lineWidth = 2;
+      ctx.strokeRect(sx - w * 0.24, h * 0.22, w * 0.48, h * 0.52);
+      ctx.fillStyle = '#9ca3af';
+      ctx.fillRect(sx - w * 0.19, h * 0.26, w * 0.38, h * 0.20);           // решётка
+      ctx.beginPath();                                                     // динамик
+      ctx.arc(sx, h * 0.60, w * 0.15, 0, 6.2832);
+      ctx.fill();
+      ctx.fillStyle = '#111111';
+      ctx.beginPath();
+      ctx.arc(sx, h * 0.60, w * 0.06, 0, 6.2832);
+      ctx.fill();
+      // «дышит» в такт: светлое кольцо пульсирует
+      ctx.strokeStyle = ((t / 400 | 0) % 2) ? '#d1d5db' : '#6b7280';
+      ctx.beginPath();
+      ctx.arc(sx, h * 0.60, w * 0.19, 0, 6.2832);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     var body = gold ? '#f59e0b' : '#64748b', dark = gold ? '#b45309' : '#475569';
     var fx = cx - face * w * 0.42;                    // ранец за спиной
     ctx.save();

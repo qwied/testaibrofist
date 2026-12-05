@@ -2,6 +2,38 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Promocodes page",
+   "text": "New Promocodes page in the menu: type a code, press Activate and get coins. Starter codes AIBRO, BROFIST and PARK2026 are live right now, and codes made by the owner work the same way."
+  },
+  {
+   "title": "Settings page",
+   "text": "A real Settings page with the AIBROFIST header: change your password (signs out other devices), change your name for 1500 coins, see your linked Discord account, plus the site section strip and footer with Terms, Privacy and support links."
+  },
+  {
+   "title": "Maps Browser bans for map spamming",
+   "text": "Publishing more than six maps in an hour now deletes the spam batch and bans the author from Maps Browser for 21 days. Banned players see a clear dialog with the days left and an Okay, I know I am an idiot button, and publishing is blocked while the ban lasts."
+  },
+  {
+   "title": "Adventure difficulty: Easy, Normal, Hard",
+   "text": "The Adventure page has a difficulty picker like the two-player classic: Easy +1 coin, Normal +3, Hard +5. The choice scales enemy health and damage for the whole room, and winners get exactly the coins of the chosen difficulty."
+  },
+  {
+   "title": "Guitar and amp in the shop",
+   "text": "Two new cosmetics in the Avatar shop: a blue electric guitar with a lightning bolt for 75 coins and a pulsing amp speaker that is completely FREE."
+  },
+  {
+   "title": "Friend request toasts",
+   "text": "When someone sends you a friend request, a small white card pops up on every page with a red Now label and the name of the sender. Clicking it opens Messages."
+  },
+  {
+   "title": "Park map",
+   "text": "New built-in map Park: a lawn with a two-tier orange fountain, wooden benches, trees and a gray road with lane markings. A calm social spot for Hide and Seek rounds with friends."
+  },
+  {
+   "title": "Hide and Seek round results",
+   "text": "Classic rounds now end with a results card: a black Hide and Seek banner, the Hiders column in orange with survivors count and the Seeker column in blue with the catch count, two little figures below. It hides itself when the next round starts."
+  },
+  {
    "title": "Add friends right from the player list",
    "text": "Press Tab in a room and every player now has an Add friend button next to Mute and Hide. If you already sent a request it turns into Cancel request, if someone invited you it turns into Accept request, and friends show Remove friend. The result appears right in the popup."
   },

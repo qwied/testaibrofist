@@ -19,14 +19,20 @@ function register(app, acc) {
   app.get('/notifications', (req, res) => {
     const u = currentUser(req);
     if (!u) return res.json({ guest: true, messages: { total: 0, from: [] },
-                              maps: { count: 0, authors: [] }, clans: { requests: 0 } });
+                              maps: { count: 0, authors: [] }, clans: { requests: 0 },
+                              friendReq: { count: 0, from: [] } });
     const un = messages.unreadFor(u.name);
     const nm = maps.newFromFriends(u);
+    /* Входящие заявки в друзья (фото IMG_3212: тост «Now — X sent you a
+       friend request.»): имена берём из того же списка incoming, что
+       читает страница Messages, — отдельного хранилища нет. */
+    const inc = Array.isArray(u.incoming) ? u.incoming.filter(Boolean).slice(0, 8) : [];
     res.json({
       guest: false,
       messages: { total: un.total, from: un.from.slice(0, 8), threads: un.threads },
       maps: { count: nm.count, authors: nm.authors.slice(0, 8) },
-      clans: { requests: clans.pendingFor(u.name) }      // заявки в клан, ждущие решения лидера/офицера
+      clans: { requests: clans.pendingFor(u.name) },      // заявки в клан, ждущие решения лидера/офицера
+      friendReq: { count: inc.length, from: inc }
     });
   });
 
