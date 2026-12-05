@@ -27,7 +27,7 @@
       ctx.fillStyle = '#93c5fd'; ctx.fillRect(cx - r * 1.04, top + r * 0.4, r * 2.08, r * 0.32);
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, top - r * 0.5, r * 0.3, 0, 6.2832); ctx.fill();
     } else if (id === 'hat_top') {
-      ctx.fillStyle = '#111827'; ctx.fillRect(cx - r * 1.35, top + r * 0.2, r * 2.7, r * 0.25);
+      ctx.fillStyle = '#000000'; ctx.fillRect(cx - r * 1.35, top + r * 0.2, r * 2.7, r * 0.25);
       ctx.fillRect(cx - r * 0.8, top - r * 1.5, r * 1.6, r * 1.75);
       ctx.fillStyle = '#dc2626'; ctx.fillRect(cx - r * 0.8, top - r * 0.15, r * 1.6, r * 0.28);
     } else if (id === 'hat_crown') {
@@ -72,7 +72,7 @@
     ctx.fillRect(fx - w * 0.16, h * 0.30, w * 0.32, h * 0.30);          // корпус
     ctx.fillStyle = body;
     ctx.fillRect(fx - w * 0.13, h * 0.33, w * 0.26, h * 0.16);          // бак
-    ctx.fillStyle = '#111827';
+    ctx.fillStyle = '#000000';
     ctx.fillRect(fx - w * 0.10, h * 0.60, w * 0.20, h * 0.05);          // сопло
     // индикатор топлива на баке — полоска, «горит» попеременно
     ctx.fillStyle = ((t / 320 | 0) % 2) ? '#4ade80' : '#22c55e';
@@ -140,7 +140,7 @@
     if (id === 'pet_slime') {
       var sq = 1 + Math.sin(t / 160) * 0.08;
       ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(0, -9 * sq, 12 / sq, 9 * sq, 0, Math.PI, 0); ctx.lineTo(12 / sq, 0); ctx.lineTo(-12 / sq, 0); ctx.fill();
-      ctx.fillStyle = '#111827'; ctx.fillRect(2, -12, 2.5, 3.5); ctx.fillRect(7, -12, 2.5, 3.5);
+      ctx.fillStyle = '#000000'; ctx.fillRect(2, -12, 2.5, 3.5); ctx.fillRect(7, -12, 2.5, 3.5);
     } else {
       var col = id === 'pet_cat' ? '#f97316' : '#a16207';
       ctx.translate(0, -bob);
@@ -152,7 +152,7 @@
       else { ctx.beginPath(); ctx.ellipse(8.5, -15, 2.5, 5, 0.3, 0, 6.2832); ctx.fill(); }
       ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-11, -11); ctx.quadraticCurveTo(-18, -18 + Math.sin(t / 150) * 4, -16, -24); ctx.stroke(); // хвост
-      ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(14.5, -18, 1.3, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(14.5, -18, 1.3, 0, 6.2832); ctx.fill();
     }
     ctx.restore();
   }
@@ -173,7 +173,7 @@
     if (slot === 'trail') { var pts = []; for (var i = 0; i < 12; i++) pts.push([10 + i * 3.4, H - 8 - Math.sin(i / 2) * 4]); ctx.save(); drawTrail(ctx, id, pts, t); ctx.restore(); }
     ctx.save(); ctx.translate(x0, y0);
     drawFig(ctx, c, w, h, 1, 'back', t);
-    ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(w / 2, w / 2, w / 2, 0, 6.2832); ctx.fill(); ctx.fillRect(0, w + 2, w, h - w - 2);
+    ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(w / 2, w / 2, w / 2, 0, 6.2832); ctx.fill(); ctx.fillRect(0, w + 2, w, h - w - 2);
     drawFig(ctx, c, w, h, 1, 'front', t);
     ctx.restore();
     if (slot === 'pet') drawPet(ctx, id, W / 2 + 22, H - 6, -1, t);

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>AIBrofist — Clans</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="ui.css?v=245">
-<script src="offline.js?v=10"></script>
-<script src="offlineServer.js?v=15"></script>
-<script src="theme.js?v=244"></script>
+<link rel="stylesheet" href="ui.css?v=246">
+<script src="offline.js?v=11"></script>
+<script src="offlineServer.js?v=16"></script>
+<script src="theme.js?v=245"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
 <style>
@@ -15,32 +15,32 @@
 .clBar .bfInput{margin-bottom:0;flex:1 1 220px}
 .clBar .bfSelect{margin-bottom:0;flex:0 1 190px;width:auto}
 .clBar .bfBtn{margin:0;width:auto;padding:11px 18px}
-.clFree{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.22);
+.clFree{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:0;background:rgba(255,255,255,.22);
   font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;vertical-align:1px}
 .clNote{color:var(--muted);font-size:13px;margin:0 0 10px}
-.clTag{display:inline-block;min-width:40px;text-align:center;padding:3px 9px;border-radius:7px;
-  font-weight:800;font-size:13px;letter-spacing:.4px;background:var(--c,#111827);color:var(--t,#fff)}
+.clTag{display:inline-block;min-width:40px;text-align:center;padding:3px 9px;border-radius:0;
+  font-weight:800;font-size:13px;letter-spacing:.4px;background:var(--c,#000000);color:var(--t,#fff)}
 .clRow{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);
-  border-radius:12px;background:var(--panel);margin-bottom:8px;color:var(--ink);text-decoration:none}
+  border-radius:0;background:var(--panel);margin-bottom:8px;color:var(--ink);text-decoration:none}
 .clRow:hover{background:var(--soft)}
 .clRow .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .clRow .meta{color:var(--muted);font-size:13px;white-space:nowrap}
 .clRow .acc{flex:none;font-size:11px;letter-spacing:.3px;text-transform:uppercase;border:1px solid var(--line);
-  border-radius:999px;padding:2px 8px;color:var(--muted)}
-.clMine{border:1px solid var(--blue);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;
+  border-radius:0;padding:2px 8px;color:var(--muted)}
+.clMine{border:1px solid var(--blue);border-radius:0;padding:12px 14px;margin-bottom:14px;display:flex;
   align-items:center;gap:12px;flex-wrap:wrap}
 .clMine .lbl{color:var(--muted);font-size:13px}
 .clMine .bfBtn{margin:0 0 0 auto;width:auto;padding:8px 18px;font-size:14px;text-decoration:none}
 .clBack{color:var(--muted);text-decoration:none;font-size:14px}
 .clBack:hover{color:var(--ink)}
 .clPager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;font-size:13px;color:var(--muted)}
-.clPager button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:4px 12px;cursor:pointer}
+.clPager button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:0;padding:4px 12px;cursor:pointer}
 .clPager button:disabled{opacity:.4;cursor:default}
-.clForm{display:none;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;max-width:520px}
+.clForm{display:none;border:1px solid var(--line);border-radius:0;padding:14px;margin-bottom:14px;max-width:520px}
 .clForm.on{display:block}
 .clField{margin-bottom:12px}
 .clField label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
-.clField input[type=color]{width:48px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.clField input[type=color]{width:48px;height:36px;padding:2px;border:1px solid var(--line);border-radius:0;background:var(--panel)}
 .clField .bfInput,.clField .bfSelect{margin-bottom:0}
 .clHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .clHead h1{margin:0;font-size:24px}
@@ -51,14 +51,14 @@
 .clActs .bfBtn{margin:0;width:auto;padding:9px 18px;font-size:14px}
 .clSec{font-size:15px;font-weight:800;margin:18px 0 8px}
 .clMem{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);
-  border-radius:10px;background:var(--panel);margin-bottom:6px;flex-wrap:wrap}
+  border-radius:0;background:var(--panel);margin-bottom:6px;flex-wrap:wrap}
 .clMem a{color:var(--ink);font-weight:700;text-decoration:none}
 .clMem .role{font-size:11px;letter-spacing:.3px;text-transform:uppercase;border:1px solid var(--line);
-  border-radius:999px;padding:2px 8px;color:var(--muted)}
+  border-radius:0;padding:2px 8px;color:var(--muted)}
 .clMem .role.leader{border-color:var(--blue);color:var(--blue)}
 .clMem .pts{color:var(--muted);font-size:13px;margin-left:auto}
 .clMem .ops{display:flex;gap:6px;flex-wrap:wrap}
-.clMem .ops button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;
+.clMem .ops button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:0;
   padding:4px 10px;font-size:12.5px;cursor:pointer}
 .clMem .ops button:hover{background:var(--soft)}
 .clMem .ops button.bad{color:var(--red)}
@@ -67,7 +67,7 @@
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
         <link rel="manifest" href="site.webmanifest">
-        <meta name="theme-color" content="#111827">
+        <meta name="theme-color" content="#000000">
         <link rel="canonical" href="https://aibrofist.online/clans">
         <meta name="description" content="Clans — team up with other players.">
         <meta property="og:type" content="website">
@@ -85,15 +85,15 @@
   <div class="bfHint" data-i18n="loading">Загрузка…</div>
 </div>
 
-<link rel="stylesheet" href="mobile.css?v=241">
+<link rel="stylesheet" href="mobile.css?v=243">
 <script src="i18n.js?v=253"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="skinAvatar.js?v=240" defer></script>
-<script src="shell.js?v=246"></script>
+<script src="shell.js?v=247"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=244" defer></script>
+<script src="account.js?v=245" defer></script>
 <script src="owner.js?v=246" defer></script>
 <script>
 (function () {
@@ -129,7 +129,7 @@
   // тег читается на любом цвете: светлый фон — тёмные буквы
   function textOn(c) {
     var n = parseInt(String(c).slice(1), 16);
-    return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 170 ? '#111827' : '#ffffff';
+    return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 170 ? '#000000' : '#ffffff';
   }
   function chip(c) {
     return '<span class="clTag" style="--c:' + esc(c.color) + ';--t:' + textOn(c.color) + '">' + esc(c.tag) + '</span>';
@@ -149,7 +149,7 @@
       +   '<div class="clField"><label>' + T('clName', 'Clan name') + '</label><input class="bfInput" id="clfName" maxlength="20"></div>'
       +   '<div class="clField"><label>' + T('clTag', 'Tag (2 to 5 letters or digits)') + '</label><input class="bfInput" id="clfTag" maxlength="5" style="text-transform:uppercase"></div>'
       +   '<div class="clField"><label>' + T('clDesc', 'Description (optional)') + '</label><input class="bfInput" id="clfDesc" maxlength="200"></div>'
-      +   '<div class="clField"><label>' + T('clColor', 'Tag color') + '</label><input type="color" id="clfColor" value="#111827"></div>'
+      +   '<div class="clField"><label>' + T('clColor', 'Tag color') + '</label><input type="color" id="clfColor" value="#000000"></div>'
       +   '<div class="clField"><label>' + T('clAccess', 'Who can join') + '</label><select class="bfSelect" id="clfOpen">'
       +     '<option value="true">' + T('clAccessOpen', 'Anyone can join') + '</option>'
       +     '<option value="false">' + T('clAccessClosed', 'By request') + '</option></select></div>'

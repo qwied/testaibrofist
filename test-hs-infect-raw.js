@@ -54,7 +54,7 @@ function once(socket, event, timeoutMs) {
   console.log('  seekerId=' + seekerId + ' hiderId=' + hiderId);
 
   // прячущийся стоит на месте на своей позиции
-  hider.emit('movePlayer', { position: { x: 900, y: 300, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+  hider.emit('movePlayer', { position: { x: 900, y: 300, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
 
   // искатель честно "идёт" мелкими шагами до упора в 200px одометра —
   // раздельно от финальной позиции: сперва набираем путь вдалеке от цели,
@@ -62,11 +62,11 @@ function once(socket, event, timeoutMs) {
   let sx = 0, sy = 300;
   for (let i = 0; i < 5; i++) {
     sx += 50;
-    seeker.emit('movePlayer', { position: { x: sx, y: sy, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+    seeker.emit('movePlayer', { position: { x: sx, y: sy, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
     await sleep(40);
   }
   // теперь честный подход к жертве вплотную (в пределах дистанции ловли, шаг < MAX_STEP)
-  seeker.emit('movePlayer', { position: { x: 895, y: 300, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+  seeker.emit('movePlayer', { position: { x: 895, y: 300, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
   await sleep(60);
 
   const outOnSeeker = once(seeker, 'hsOut', 5000).catch(() => null);

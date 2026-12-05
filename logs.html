@@ -5,11 +5,11 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <link rel="stylesheet" type="text/css" href="style.css?v=240">
-        <script src="offline.js?v=10"></script>
-<script src="offlineServer.js?v=15"></script>
+        <script src="offline.js?v=11"></script>
+<script src="offlineServer.js?v=16"></script>
 <script src="device.js?v=240"></script>
         <script src="sound.js?v=240"></script>
-        <link rel="stylesheet" type="text/css" href="mobile.css?v=241">
+        <link rel="stylesheet" type="text/css" href="mobile.css?v=243">
         <style>
                 /* Обёртка страницы — .bfWrap (см. разметку ниже), тот же левый
                    край и ширина 1080px, что у остальных страниц, вместо
@@ -17,40 +17,40 @@
                    двигает колонку контента на лишние пиксели. */
                 .logItem{border-bottom:1px solid var(--line,#e6ebf0);padding:15px 0}
                 .logItem h3{margin:0 0 5px;font-size:17px;color:var(--ink,#191919)}
-                .logItem .date{color:var(--muted,#8b93a1);font-size:12px;margin-bottom:7px}
+                .logItem .date{color:var(--muted,#595959);font-size:12px;margin-bottom:7px}
                 .logItem p{margin:0;line-height:1.55;white-space:pre-wrap;word-break:break-word;font-size:14.5px}
-                .logDel,.logEdit{float:right;border:1px solid #e74c3c;color:#e74c3c;background:transparent;border-radius:5px;
+                .logDel,.logEdit{float:right;border:1px solid #e74c3c;color:#e74c3c;background:transparent;border-radius:0;
                         padding:3px 10px;cursor:pointer;font-size:12px;margin-left:6px}
-                .logEdit{border-color:var(--blue, #111827);color:var(--blue, #111827)}
-                .empty{color:var(--muted,#8b93a1);text-align:center;padding:50px 10px}
-                #editor{display:none;border:1px solid var(--line,#dfe3ea);border-radius:8px;padding:14px;margin-bottom:22px;
+                .logEdit{border-color:var(--blue, #000000);color:var(--blue, #000000)}
+                .empty{color:var(--muted,#595959);text-align:center;padding:50px 10px}
+                #editor{display:none;border:1px solid var(--line,#d9d9d9);border-radius:0;padding:14px;margin-bottom:22px;
                         background:var(--panel,#fafbfc)}
                 #editor input[type=text],#editor textarea{width:100%;box-sizing:border-box;padding:10px;margin-bottom:9px;
-                        border:1px solid var(--line,#cfd6de);border-radius:5px;font:14px sans-serif;
+                        border:1px solid var(--line,#bfbfbf);border-radius:0;font:14px sans-serif;
                         background:var(--soft,#fff);color:var(--ink,#191919)}
                 #editor textarea{min-height:110px;resize:vertical}
-                #editor button{border:1px solid var(--blue, #111827);background:var(--blue, #111827);color:#fff;border-radius:5px;
+                #editor button{border:1px solid var(--blue, #000000);background:var(--blue, #000000);color:#fff;border-radius:0;
                         padding:9px 20px;cursor:pointer;font-size:14px}
                 #editor button[disabled]{opacity:.55;cursor:default}
-                #lCancel{background:transparent;color:var(--muted,#8b93a1);border-color:var(--line,#cfd6de);margin-left:8px}
+                #lCancel{background:transparent;color:var(--muted,#595959);border-color:var(--line,#bfbfbf);margin-left:8px}
 
                 /* ---- панель картинок ---- */
-                #lDrop{border:1px dashed var(--line,#cfd6de);border-radius:6px;padding:11px 12px;margin-bottom:9px;
+                #lDrop{border:1px dashed var(--line,#bfbfbf);border-radius:0;padding:11px 12px;margin-bottom:9px;
                         display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-                #lDrop.over{border-color:var(--blue, #111827);background:rgba(17,24,39,.08)}
+                #lDrop.over{border-color:var(--blue, #000000);background:rgba(0,0,0,.08)}
                 #lPick{padding:7px 14px;font-size:13px}
-                #lHint{color:var(--muted,#8b93a1);font-size:12px}
+                #lHint{color:var(--muted,#595959);font-size:12px}
                 #lThumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}
                 #lThumbs:empty{display:none}
-                .lTh{position:relative;width:92px;height:92px;border-radius:6px;overflow:hidden;
-                        border:1px solid var(--line,#dfe3ea);background:var(--soft,#f2f4f7)}
+                .lTh{position:relative;width:92px;height:92px;border-radius:0;overflow:hidden;
+                        border:1px solid var(--line,#d9d9d9);background:var(--soft,#f2f4f7)}
                 .lTh img{width:100%;height:100%;object-fit:cover;display:block}
                 .lTh b{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;
                         font:11px/1.5 sans-serif;text-align:center;font-weight:400}
                 .lTh i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;
                         background:rgba(0,0,0,.62);color:#fff;font:14px/20px sans-serif;font-style:normal;
                         text-align:center;cursor:pointer}
-                #lBusy{color:var(--muted,#8b93a1);font-size:12.5px;margin-bottom:9px;min-height:16px}
+                #lBusy{color:var(--muted,#595959);font-size:12.5px;margin-bottom:9px;min-height:16px}
                 #lBusy.err{color:#e74c3c}
 
                 /* ---- картинки в ленте ----
@@ -58,7 +58,7 @@
                    поэтому текст под картинкой не прыгает, пока она грузится. */
                 .logImgs{margin:10px 0 2px;display:flex;flex-wrap:wrap;gap:8px}
                 .logImgs.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-                .logImg{display:block;width:100%;max-width:100%;border-radius:8px;overflow:hidden;
+                .logImg{display:block;width:100%;max-width:100%;border-radius:0;overflow:hidden;
                         background:var(--soft,#f2f4f7);border:1px solid var(--line,#e6ebf0);position:relative}
                 .logImg img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
                 .logImgs.many .logImg{aspect-ratio:4/3}
@@ -67,13 +67,13 @@
                 .logImg.bad img{display:none}
                 .logImg.bad{aspect-ratio:auto!important;max-width:100%!important;min-height:64px}
                 .logImg.bad::after{content:'Image unavailable';display:block;padding:22px 10px;text-align:center;
-                        color:var(--muted,#8b93a1);font-size:13px}
+                        color:var(--muted,#595959);font-size:13px}
 
                 /* ---- просмотр во весь экран ---- */
                 #lbox{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;background:rgba(0,0,0,.9);display:none;z-index:99999;
                         align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
                 #lbox.on{display:flex}
-                #lbox img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:6px}
+                #lbox img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:0}
                 #lboxX{position:absolute;top:10px;right:14px;color:#fff;font-size:30px;line-height:1;
                         background:none;border:0;cursor:pointer;opacity:.85}
                 @media (max-width:640px){
@@ -81,13 +81,13 @@
                         .lTh{width:78px;height:78px}
                 }
         </style>
-        <link rel="stylesheet" href="ui.css?v=245">
-        <script src="theme.js?v=244"></script>
+        <link rel="stylesheet" href="ui.css?v=246">
+        <script src="theme.js?v=245"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
         <link rel="manifest" href="site.webmanifest">
-        <meta name="theme-color" content="#111827">
+        <meta name="theme-color" content="#000000">
         <link rel="canonical" href="https://aibrofist.online/logs">
         <meta name="description" content="AIBrofist updates and announcements.">
         <meta property="og:type" content="website">
@@ -127,7 +127,7 @@
 
 <div id="lbox"><button id="lboxX" type="button">&times;</button><img alt=""></div>
 
-<script src="account.js?v=244" defer></script>
+<script src="account.js?v=245" defer></script>
 <script>
 (function () {
         var list = document.getElementById('list');
@@ -485,7 +485,7 @@
         <script src="coin.js?v=240"></script>
         <script src="skinRender.js?v=240"></script>
         <script src="skinAvatar.js?v=240" defer></script>
-        <script src="shell.js?v=246"></script>
+        <script src="shell.js?v=247"></script>
 <script src="abuseShow.js?v=240" defer></script>
 </body>
 </html>

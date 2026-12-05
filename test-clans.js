@@ -65,7 +65,7 @@ ok(post('/clan/create', 'Lead', { name: 'Other', tag: 'OT' }).message === 'Leave
 ok(post('/clan/create', 'Bob', { name: 'red-wolves', tag: 'ZZ' }).status === 'error', 'то же название с другими знаками занято');
 ok(post('/clan/create', 'Bob', { name: 'Blue Hawks', tag: 'Rw' }).status === 'error', 'тег занят без учёта регистра');
 r = post('/clan/create', 'Bob', { name: 'Blue Hawks', tag: 'bh', color: 'red' });
-ok(r.status === 'success' && r.clan.color === '#111827', 'неверный цвет заменён на стандартный');
+ok(r.status === 'success' && r.clan.color === '#000000', 'неверный цвет заменён на стандартный');
 const id2 = r.clan.id;
 ok(post('/clan/disband', 'Bob').status === 'success', 'вторая группа распущена');
 

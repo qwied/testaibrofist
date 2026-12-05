@@ -85,8 +85,8 @@ function server(port) {
     ok(sp && Math.abs(sp.dx) < 400 && Math.abs(sp.dy) < 400, '«К точке старта» показывает старт', JSON.stringify(sp));
     await ed.click('#bViewBox'); await sleep(200);
     ok(await ed.evaluate(() => document.getElementById('bViewBox').classList.contains('on')), 'рамка обзора включается');
-    await ed.evaluate(() => { const i = document.getElementById('bBg'); i.value = '#9ca3af'; i.dispatchEvent(new Event('input')); });
-    ok(await ed.evaluate(() => localStorage.getItem('bfEdBg') === '#9ca3af'), 'цвет фона редактора запоминается');
+    await ed.evaluate(() => { const i = document.getElementById('bBg'); i.value = '#595959'; i.dispatchEvent(new Event('input')); });
+    ok(await ed.evaluate(() => localStorage.getItem('bfEdBg') === '#595959'), 'цвет фона редактора запоминается');
     await sleep(200);
     await ed.screenshot({ path: path.join(os.tmpdir(), 'wave5-editor.png') });
 

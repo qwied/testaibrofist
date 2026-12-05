@@ -177,7 +177,7 @@ function cleanupUsers() {
     // честные мелкие шаги от спавна к финишу: RACE_MIN_MOVES=8 и RACE_MIN_DIST=200
     // (здесь даже больше — gate.dist по прямой спавн-финиш 700px тоже требует запаса)
     for (let i = 1; i <= 10; i++) {
-      runner.emit('movePlayer', { position: { x: i * 100, y: 900, w: 30, h: 100, color: '#111827', say: '', fin: false, hid: false } });
+      runner.emit('movePlayer', { position: { x: i * 100, y: 900, w: 30, h: 100, color: '#000000', say: '', fin: false, hid: false } });
       await sleep(60);
     }
     await sleep(1200); // RACE_MIN_MS=1500 — финиш раньше этого честным не считается

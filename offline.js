@@ -145,7 +145,7 @@
   function readClans() {
     var c = read('clans', null);
     if (!Array.isArray(c)) c = write('clans', [
-      { id: '1', name: 'Local Test Crew', tag: 'LTC', color: '#111827', desc: 'Sample clan: anyone can join.', open: true, created: now() - 86400000,
+      { id: '1', name: 'Local Test Crew', tag: 'LTC', color: '#000000', desc: 'Sample clan: anyone can join.', open: true, created: now() - 86400000,
         leader: 'Local Bot', officers: [], members: ['Local Bot', 'Test Pilot'], requests: [] },
       { id: '2', name: 'Closed Sample', tag: 'CLS', color: '#16a34a', desc: 'Sample clan that takes join requests.', open: false, created: now() - 3600000,
         leader: 'Sample Boss', officers: [], members: ['Sample Boss'], requests: [] }
@@ -200,7 +200,7 @@
       if (clans.some(function (x) { return clanSquash(x.name) === clanSquash(name); })) return err('A clan with this name already exists');
       if (clans.some(function (x) { return x.tag.toLowerCase() === tag.toLowerCase(); })) return err('This tag is already taken');
       var nid = String(clans.reduce(function (m, x) { return Math.max(m, parseInt(x.id, 10) || 0); }, 0) + 1);
-      var nc = { id: nid, name: name, tag: tag, desc: String(data.desc || '').trim().slice(0, 200), color: /^#[0-9a-f]{6}$/i.test(data.color || '') ? String(data.color).toLowerCase() : '#111827',
+      var nc = { id: nid, name: name, tag: tag, desc: String(data.desc || '').trim().slice(0, 200), color: /^#[0-9a-f]{6}$/i.test(data.color || '') ? String(data.color).toLowerCase() : '#000000',
         open: yes(data.open), created: now(), leader: me, officers: [], members: [me], requests: [] };
       clans.push(nc); save();
       return ok({ message: 'Clan created', clan: summary(nc) });

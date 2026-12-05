@@ -47,50 +47,50 @@
 <title>AIBrofist — Map Editor</title>
 <style>
 :root{
-  --accent:#111827; --accent-dark:#000000; --ink:#1e2530; --muted:#8b93a1;
-  --line:#dfe3ea; --panel:#ffffff; --shadow:0 6px 24px rgba(23,32,50,.10), 0 1px 3px rgba(23,32,50,.08);
+  --accent:#000000; --accent-dark:#000000; --ink:#000000; --muted:#595959;
+  --line:#d9d9d9; --panel:#ffffff; --shadow:0 6px 24px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.08);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;overflow:hidden;height:100%;width:100%;touch-action:none;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  background:#f4f6fa;color:var(--ink);-webkit-font-smoothing:antialiased}
+  background:#ffffff;color:var(--ink);-webkit-font-smoothing:antialiased}
 canvas{display:block;position:absolute;inset:0;touch-action:none}
 
 
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);user-select:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:0;box-shadow:var(--shadow);user-select:none}
 
 /* modes */
 /* все семь режимов — равные кнопки в одну строку с обычным ползунком (как карточки режимов
    на главной): панель кончается до панели сцены, а что не влезло — листается */
 #modes{position:fixed;top:76px;left:14px;display:flex;padding:4px;gap:2px;z-index:11;
   max-width:calc(100vw - 28px);overflow-x:auto;overflow-y:hidden;
-  scrollbar-width:auto;scrollbar-color:#9ca3af #eef0f3}
+  scrollbar-width:auto;scrollbar-color:#595959 #f0f0f0}
 #modes::-webkit-scrollbar{height:12px}
-#modes::-webkit-scrollbar-track{background:#eef0f3;border-radius:6px}
-#modes::-webkit-scrollbar-thumb{background:#9ca3af;border-radius:6px;border:2px solid #eef0f3}
-#modes::-webkit-scrollbar-thumb:hover{background:#6b7280}
+#modes::-webkit-scrollbar-track{background:#f0f0f0;border-radius:0}
+#modes::-webkit-scrollbar-thumb{background:#595959;border-radius:0;border:2px solid #f0f0f0}
+#modes::-webkit-scrollbar-thumb:hover{background:#595959}
 .modeBtn{flex:0 0 auto}
-.modeBtn{padding:8px 13px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;
+.modeBtn{padding:8px 13px;border-radius:0;cursor:pointer;font-size:12.5px;font-weight:600;
   color:var(--muted);transition:.14s;white-space:nowrap}
-.modeBtn:hover{background:#eef2f8;color:var(--ink)}
+.modeBtn:hover{background:#f0f0f0;color:var(--ink)}
 /* чёрное, как и .tab.on/.sBtn.on — монохромный акцент редактора вместо
    голубого цвета остального сайта (раньше тут был var(--accent)). */
-.modeBtn.on{background:#111827;color:#fff;box-shadow:0 2px 8px rgba(17,24,39,.3)}
+.modeBtn.on{background:#000000;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 /* Модификация карты — отдельной строкой под режимом: режим решает, какие
    объекты вообще есть, а модификация — по каким правилам в них играют. */
 #apoc{position:fixed;top:130px;left:14px;display:flex;padding:4px;gap:2px;z-index:10}
-.apocBtn{padding:7px 12px;border-radius:8px;cursor:pointer;font-size:11.5px;font-weight:600;
+.apocBtn{padding:7px 12px;border-radius:0;cursor:pointer;font-size:11.5px;font-weight:600;
   color:var(--muted);transition:.14s;white-space:nowrap}
-.apocBtn:hover{background:#eef2f8;color:var(--ink)}
+.apocBtn:hover{background:#f0f0f0;color:var(--ink)}
 /* тот же чёрный, что у выбора режима (.modeBtn.on) выше */
-.apocBtn.on{background:#111827;color:#fff;box-shadow:0 2px 8px rgba(17,24,39,.3)}
+.apocBtn.on{background:#000000;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 /* правила гонки — в той же строке (в гонке модификации пряток нет): «Lives ∞ 1 3 5 · Time 2 5 10 min» */
-.rrBtn{padding:7px 10px;border-radius:8px;cursor:pointer;font-size:11.5px;font-weight:600;
+.rrBtn{padding:7px 10px;border-radius:0;cursor:pointer;font-size:11.5px;font-weight:600;
   color:var(--muted);transition:.14s;white-space:nowrap}
-.rrBtn:hover{background:#eef2f8;color:var(--ink)}
-.rrBtn.on{background:#111827;color:#fff;box-shadow:0 2px 8px rgba(17,24,39,.3)}
+.rrBtn:hover{background:#f0f0f0;color:var(--ink)}
+.rrBtn.on{background:#000000;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .rrLbl{padding:7px 2px 7px 8px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
-.rrLbl.rrGap{margin-left:6px;border-left:1px solid var(--line,#e5e7eb);padding-left:10px}
+.rrLbl.rrGap{margin-left:6px;border-left:1px solid var(--line,#dcdcdc);padding-left:10px}
 #apoc{flex-wrap:wrap;max-width:calc(100vw - 28px)}
 .rrGrp{display:flex;gap:2px;align-items:center}
 
@@ -102,8 +102,8 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
   flex-wrap:wrap;justify-content:center;padding:4px;gap:2px;z-index:10}
 /* кнопка с подписью: иконка сверху, слово под ней — все кнопки одного размера */
 .sBtn{width:50px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:2px;padding:4px 2px;border-radius:8px;cursor:pointer;transition:.14s;position:relative;box-sizing:border-box}
-.sBtn:hover{background:#f1f3f6}
+  gap:2px;padding:4px 2px;border-radius:0;cursor:pointer;transition:.14s;position:relative;box-sizing:border-box}
+.sBtn:hover{background:#f2f2f2}
 .sBtn:active{transform:scale(.93)}
 .sBtn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:0 0 auto}
 .sBtn .sLbl{font-size:8.5px;line-height:1.15;font-weight:700;letter-spacing:.2px;color:var(--muted);
@@ -111,13 +111,13 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
 .sBtn:hover .sLbl{color:var(--ink)}
 /* Играть — главное действие: сплошная чёрная кнопка с белой подписью
    (зелёной в строгом чёрно-белом редакторе больше нет) */
-.sBtn.play{background:#111827}
+.sBtn.play{background:#000000}
 .sBtn.play svg{fill:#fff;stroke:#fff}
 .sBtn.play .sLbl{color:#fff}
 .sBtn.play:hover{background:#000}
 /* активное состояние — чёрное, как и .tab.on в инспекторе: тот же
    монохромный акцент редактора вместо голубого цвета остального сайта. */
-.sBtn.on{background:#111827}
+.sBtn.on{background:#000000}
 .sBtn.on svg{stroke:#fff;fill:none}
 .sBtn.on .sLbl{color:#fff}
 /* Удалить — тем же красным акцентом, что и #inspDel в инспекторе: единый
@@ -126,16 +126,16 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
 #bDel:hover svg{stroke:#dc2626}
 .sep{width:1px;background:var(--line);margin:6px 3px;flex:0 0 auto}
 .sBtn[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:52px;left:50%;transform:translateX(-50%);
-  background:#1e2530;color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:5}
+  background:#000000;color:#fff;font-size:11px;padding:4px 8px;border-radius:0;white-space:nowrap;pointer-events:none;z-index:5}
 
 /* tools */
 #tools{position:fixed;left:14px;top:50%;transform:translateY(-50%);width:46px;padding:5px;
   display:flex;flex-direction:column;gap:2px;z-index:10;max-height:82vh;overflow-y:auto;scrollbar-width:thin}
 #tools::-webkit-scrollbar{width:0}
-.tool{width:36px;height:36px;display:none;align-items:center;justify-content:center;border-radius:8px;
+.tool{width:36px;height:36px;display:none;align-items:center;justify-content:center;border-radius:0;
   cursor:pointer;transition:.12s;flex-shrink:0;position:relative}
-.tool:hover{background:#eef2f8}
-.tool.on{background:var(--accent);box-shadow:0 2px 8px rgba(17,24,39,.3)}
+.tool:hover{background:#f0f0f0}
+.tool.on{background:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .tool canvas{position:static;width:24px;height:24px;pointer-events:none}
 .tool.on canvas{filter:brightness(0) invert(1)}
 .tool[data-tip]:hover::after{content:none}
@@ -143,17 +143,17 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
    (см. toolTip в скрипте): ::after самой кнопки обрезала прокручиваемая
    панель #tools, и названий не было видно */
 #toolTip{position:fixed;z-index:60;display:none;transform:translateY(-50%);
-  background:#1e2530;color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+  background:#000000;color:#fff;font-size:11px;padding:4px 8px;border-radius:0;white-space:nowrap;pointer-events:none}
 
 /* inspector */
 #insp{position:fixed;right:14px;top:50%;transform:translateY(-50%);width:248px;z-index:10;display:none;
   max-height:78vh;overflow:hidden;display:none;flex-direction:column}
 #inspHead{display:flex;align-items:center;padding:4px;gap:2px;border-bottom:1px solid var(--line)}
-.tab{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
+.tab{flex:1;text-align:center;padding:7px 0;border-radius:0;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
 /* активная вкладка — чёрная, не синяя: сам редактор держит отдельную,
    монохромную палитру (белый холст, чёрные акценты), отличную от
    голубых акцентов остального сайта — так его и присылали в макете. */
-.tab.on{background:#111827;color:#fff}
+.tab.on{background:#000000;color:#fff}
 /* flex-child, не absolute: при 4 вкладках (вместо прежних 2) абсолютный
    крестик наезжал на текст последней вкладки — flex сам резервирует
    под него место вместо того, чтобы вкладки занимали всю строку. */
@@ -165,7 +165,7 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
    меняет размер уголком справа снизу — см. скрипт у #inspHead. */
 #inspGrip{flex:none;height:14px;display:flex;align-items:center;justify-content:center;
   cursor:grab;touch-action:none}
-#inspGrip i{width:36px;height:4px;border-radius:2px;background:#d4d9e1}
+#inspGrip i{width:36px;height:4px;border-radius:0;background:#d4d9e1}
 #inspGrip:hover i{background:#9aa3af}
 #inspHead{touch-action:none}
 /* уголок — отдельной полоской внизу окна, а не поверх содержимого: иначе
@@ -177,7 +177,7 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
 /* окно, которое автор сам поставил, — поверх зума, «на главную» и
    инструментов (как лист свойств на телефоне), раз он сам его туда передвинул */
 #insp.userBox{z-index:20}
-#insp.dragging{user-select:none;-webkit-user-select:none;box-shadow:0 14px 40px rgba(15,23,42,.22)}
+#insp.dragging{user-select:none;-webkit-user-select:none;box-shadow:0 14px 40px rgba(0,0,0,.22)}
 #insp.dragging #inspGrip{cursor:grabbing}
 /* размер задал сам автор — вкладка тянется на всю высоту окна и
    прокручивается внутри него, а не обрезается */
@@ -192,11 +192,11 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
    действия НАД объектом целиком, а не одно из его свойств. duplicate()/
    removeSel() уже существовали (горячие клавиши) — тут их впервые видно. */
 #inspActs{display:flex;gap:6px;padding:9px 12px 0}
-#inspActs div{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:11.5px;font-weight:600;
+#inspActs div{flex:1;text-align:center;padding:7px 0;border-radius:0;font-size:11.5px;font-weight:600;
   cursor:pointer;border:1px solid var(--line);color:var(--ink);display:flex;align-items:center;
   justify-content:center;gap:5px}
 #inspActs div svg{width:12px;height:12px;flex:none}
-#inspActs #inspDup:hover{background:#f4f6fa}
+#inspActs #inspDup:hover{background:#ffffff}
 #inspActs #inspDel{color:#dc2626;border-color:#fecaca}
 #inspActs #inspDel:hover{background:#fef2f2}
 #visuals,#passive,#active,#automatic{padding:10px 12px;overflow-y:auto;font-size:12.5px}
@@ -208,42 +208,42 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
 /* Стрелки у числовых полей (идея Gamer999 #10 «Изменение цифры по стрелкам»):
    шаг влево-вверх с зажатым Shift — 10, с Alt — 0.1; удержание повторяет шаг. */
 .numWrap{display:flex;align-items:center;gap:3px}
-.numSpin{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff;height:30px}
+.numSpin{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:0;overflow:hidden;background:#fff;height:30px}
 .numSpin button{width:19px;height:15px;display:flex;align-items:center;justify-content:center;border:none;background:#fff;color:#5b6472;cursor:pointer;padding:0}
-.numSpin button:hover{background:var(--soft,#f1f5f9);color:var(--accent,#111827)}
+.numSpin button:hover{background:var(--soft,#f1f5f9);color:var(--accent,#000000)}
 .numSpin button:active{background:#e2e8f0}
 .numSpin svg{width:11px;height:11px;display:block}
 .chkLabel{display:flex;flex-direction:column;gap:2px;min-width:0}
 .chkDesc{font-size:10.5px;color:var(--muted);line-height:1.35}
 .pRow input[type=number],.pRow input[type=text],.pRow select{width:94px;padding:5px 8px;border:1px solid var(--line);
-  border-radius:7px;font-size:12px;font-family:inherit;color:var(--ink);background:#fafbfd;outline:none}
+  border-radius:0;font-size:12px;font-family:inherit;color:var(--ink);background:#fafbfd;outline:none}
 .pRow input:focus,.pRow select:focus{border-color:var(--accent);background:#fff}
-.pRow input[type=color]{width:44px;height:26px;padding:1px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer}
+.pRow input[type=color]{width:44px;height:26px;padding:1px;border:1px solid var(--line);border-radius:0;background:#fff;cursor:pointer}
 /* Переключатель-пилюля вместо обычного чекбокса — тот же квадратный
    инпут, просто перерисован через appearance:none, чтобы не тащить для
    этого JS-виджет: разметка (chk() в скрипте ниже) не меняется. */
-.pRow input[type=checkbox]{appearance:none;-webkit-appearance:none;width:34px;height:20px;border-radius:20px;
-  background:#e5e7eb;border:1px solid var(--line);position:relative;cursor:pointer;flex:none;
+.pRow input[type=checkbox]{appearance:none;-webkit-appearance:none;width:34px;height:20px;border-radius:0;
+  background:#dcdcdc;border:1px solid var(--line);position:relative;cursor:pointer;flex:none;
   transition:background .15s}
 .pRow input[type=checkbox]::before{content:"";position:absolute;top:1px;left:1px;width:16px;height:16px;
   border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
-.pRow input[type=checkbox]:checked{background:#111827;border-color:#111827}
+.pRow input[type=checkbox]:checked{background:#000000;border-color:#000000}
 .pRow input[type=checkbox]:checked::before{transform:translateX(14px)}
 .pRow input[type=range]{width:100px;accent-color:var(--accent)}
 /* объяснение связей механизмов — свёрнуто, разворачивается по клику */
 .pHelp{margin:6px 0 2px}
 .pHelpHead{font-size:11.5px;color:var(--accent);cursor:pointer;padding:6px 0;user-select:none}
 .pHelpBody{display:none;font-size:11.5px;line-height:1.7;color:#5b6673;
-  background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-top:4px}
-.pHelpBody code{background:#e6ebf2;border-radius:4px;padding:1px 5px;font-size:11px}
+  background:#f6f8fb;border:1px solid var(--line);border-radius:0;padding:9px 10px;margin-top:4px}
+.pHelpBody code{background:#e6ebf2;border-radius:0;padding:1px 5px;font-size:11px}
 .grp{margin:13px 0 5px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;font-weight:700;
   letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
 .pClearWrap{display:flex;align-items:center;gap:5px}
-.pClearBtn{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:6px;
+.pClearBtn{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:0;
   width:24px;height:24px;line-height:1;cursor:pointer;font-size:14px;flex:0 0 auto;padding:0}
 .pClearBtn:hover{background:#ef4444;color:#fff;border-color:#ef4444}
 .zBtns{display:flex;gap:5px;margin-top:5px}
-.zBtns div{flex:1;text-align:center;padding:6px 3px;border:1px solid var(--line);border-radius:7px;
+.zBtns div{flex:1;text-align:center;padding:6px 3px;border:1px solid var(--line);border-radius:0;
   font-size:11px;cursor:pointer;background:#fafbfd}
 .zBtns div:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 .zBtns div.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -256,17 +256,17 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
 /* Связи кликом: уже выбранные цели — чипами, добавление — одной кнопкой вместо ручного ввода ID */
 .lnkChips{display:flex;flex-wrap:wrap;gap:5px}
 .lnkEmpty{font-size:11px;color:var(--muted)}
-.lnkChip{display:inline-flex;align-items:center;gap:4px;background:#eef2f8;border:1px solid var(--line);
-  border-radius:999px;padding:3px 4px 3px 9px;font-size:11px;color:var(--ink)}
+.lnkChip{display:inline-flex;align-items:center;gap:4px;background:#f0f0f0;border:1px solid var(--line);
+  border-radius:0;padding:3px 4px 3px 9px;font-size:11px;color:var(--ink)}
 .lnkChipX{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;
   width:16px;height:16px;line-height:1;border-radius:50%;padding:0}
 .lnkChipX:hover{background:#ef4444;color:#fff}
-.lnkAdd{text-align:center;padding:7px 0;border:1px dashed var(--line);border-radius:7px;
+.lnkAdd{text-align:center;padding:7px 0;border:1px dashed var(--line);border-radius:0;
   font-size:11.5px;cursor:pointer;background:#fafbfd;color:var(--accent)}
-.lnkAdd:hover{background:#eef2f8}
+.lnkAdd:hover{background:#f0f0f0}
 .lnkAdd.on{background:var(--accent);border-style:solid;color:#fff}
 #widgets{color:#5b6472;line-height:1.65}
-#visuals code,#passive code,#active code,#automatic code{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:11px;color:var(--accent-dark)}
+#visuals code,#passive code,#active code,#automatic code{background:#f0f0f0;padding:1px 5px;border-radius:0;font-size:11px;color:var(--accent-dark)}
 #widgets b{color:var(--ink)}
 
 /* bottom-left cluster */
@@ -276,9 +276,9 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
 
 /* публикация — теперь обычная .sBtn-иконка в #scene (см. ниже), своего
    CSS не требует вовсе */
-.zBtn{min-width:32px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:7px;
+.zBtn{min-width:32px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:0;
   cursor:pointer;font-size:15px;color:#5b6472;transition:.12s}
-.zBtn:hover{background:#eef2f8;color:var(--ink)}
+.zBtn:hover{background:#f0f0f0;color:var(--ink)}
 #zLabel{font-size:12px;font-weight:600;min-width:48px}
 
 /* play */
@@ -291,17 +291,17 @@ body.play #genBox,body.play #aaPanel,body.play #draftBar{display:none!important}
    налезал на панель и заслонял карту. Стал компактнее — иконки вместо
    слов, подписи остались во всплывающих подсказках. */
 #hud{display:none;position:fixed;right:14px;bottom:14px;left:auto;top:auto;transform:none;
-  z-index:12;padding:6px 7px;align-items:center;gap:4px;border-radius:12px}
+  z-index:12;padding:6px 7px;align-items:center;gap:4px;border-radius:0}
 body.play #hud{display:flex}
 /* на телефоне низ занят падом — HUD уходит наверх (сцена в игре скрыта, там
    пусто), а кнопка «на главную» в игре прячется: она ложилась под ◀ */
 body.play.mob #hud{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;
   right:calc(8px + env(safe-area-inset-right,0px))}
 body.play.mob #bfHome{display:none}
-.stat{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;
-  background:#f4f6fa;font-size:12px;font-weight:600;white-space:nowrap}
+.stat{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:0;
+  background:#ffffff;font-size:12px;font-weight:600;white-space:nowrap}
 .stat i{font-style:normal;font-size:13px}
-#exitBtn{padding:6px 13px;border-radius:8px;background:#fee2e2;color:#dc2626;font-size:12px;
+#exitBtn{padding:6px 13px;border-radius:0;background:#fee2e2;color:#dc2626;font-size:12px;
   font-weight:600;cursor:pointer;transition:.14s}
 #exitBtn:hover{background:#dc2626;color:#fff}
 #msg{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:13;text-align:center;
@@ -340,16 +340,16 @@ body.play.mob #pad{display:flex}
 
 /* dialog */
 #dlg{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;z-index:200;display:none}
-#dlg .bd{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;background:rgba(15,23,42,.5);backdrop-filter:blur(3px)}
+#dlg .bd{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;background:rgba(0,0,0,.5);backdrop-filter:blur(3px)}
 #dlg .card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:300px;max-width:430px;
-  background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);padding:20px 22px}
+  background:#fff;border-radius:0;box-shadow:0 20px 50px rgba(0,0,0,.3);padding:20px 22px}
 #dlg h3{margin:0 0 7px;font-size:15px}
 #dlg p{margin:0 0 16px;font-size:13px;color:#5b6472;line-height:1.6}
 #dlg .acts{display:flex;gap:8px;justify-content:flex-end}
 #dIn{width:100%;box-sizing:border-box;padding:11px 12px;margin:0 0 14px;border:1px solid var(--line);
-  border-radius:9px;font-size:16px;font-family:inherit;color:var(--ink);background:#fafbfd;outline:none}
+  border-radius:0;font-size:16px;font-family:inherit;color:var(--ink);background:#fafbfd;outline:none}
 #dIn:focus{border-color:var(--accent);background:#fff}
-#dlg button{padding:8px 15px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12.5px;
+#dlg button{padding:8px 15px;border:1px solid var(--line);background:#fff;border-radius:0;font-size:12.5px;
   font-family:inherit;font-weight:600;cursor:pointer}
 #dlg .ok{background:var(--accent);color:#fff;border-color:var(--accent)}
 #file{display:none}
@@ -380,8 +380,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body.mob #toolTip{display:none!important}
 body.mob #hint{display:none}
 </style>
-        <script src="offline.js?v=10"></script>
-<script src="offlineServer.js?v=15"></script>
+        <script src="offline.js?v=11"></script>
+<script src="offlineServer.js?v=16"></script>
 <script src="device.js?v=240"></script>
         <script src="sound.js?v=240"></script>
         <script src="skinRender.js?v=240"></script>
@@ -389,13 +389,13 @@ body.mob #hint{display:none}
         <script src="gifuct.bundle.js?v=240"></script>
         <script src="gifPlayer.js?v=240"></script>
         <script src="coin.js?v=240"></script>
-        <link rel="stylesheet" type="text/css" href="mobile.css?v=241">
-        <script src="theme.js?v=244"></script>
+        <link rel="stylesheet" type="text/css" href="mobile.css?v=243">
+        <script src="theme.js?v=245"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
         <link rel="manifest" href="site.webmanifest">
-        <meta name="theme-color" content="#111827">
+        <meta name="theme-color" content="#000000">
         <link rel="canonical" href="https://aibrofist.online/editor">
         <meta name="description" content="Map Editor: build your own map and publish it in the game.">
         <meta property="og:type" content="website">
@@ -522,10 +522,10 @@ var VW = function(){ return cv.width / DPR; }, VH = function(){ return cv.height
    MODEL DEFINITIONS  — every shape drawn by hand
    ══════════════════════════════════════════════════ */
 var C = {
-  stone1:"#4b5563", stone2:"#374151", stone3:"#1f2937",
+  stone1:"#4d4d4d", stone2:"#333333", stone3:"#1f2937",
   wood1:"#b45309", wood2:"#92400e",
   poison1:"#4ade80", poison2:"#16a34a", poison3:"#15803d",
-  metal1:"#cbd5e1", metal2:"#94a3b8", metal3:"#64748b",
+  metal1:"#bfbfbf", metal2:"#94a3b8", metal3:"#64748b",
   spring1:"#c084fc", spring2:"#9333ea",
   gate1:"#60a5fa", gate2:"#2563eb",
   gold1:"#fde047", gold2:"#f59e0b",
@@ -689,10 +689,10 @@ function texCanvas(k){
     g.fillStyle = "#4d7c0f"; g.fillRect(0,0,64,64);
     for(i = 0; i < 120; i++){ g.fillStyle = rnd() < 0.5 ? "#65a30d" : "#3f6212"; var gx = rnd()*64, gy = rnd()*64; g.fillRect(gx, gy, 1.5, 4 + rnd()*4); }
   } else if(k === "stone"){
-    g.fillStyle = "#6b7280"; g.fillRect(0,0,64,64);
-    for(i = 0; i < 9; i++){ g.fillStyle = ["#9ca3af","#78716c","#a8a29e"][i % 3]; g.beginPath(); g.ellipse((i % 3)*22 + 10 + rnd()*4, Math.floor(i/3)*22 + 10 + rnd()*4, 9 + rnd()*3, 8 + rnd()*2, rnd(), 0, 6.2832); g.fill(); }
+    g.fillStyle = "#595959"; g.fillRect(0,0,64,64);
+    for(i = 0; i < 9; i++){ g.fillStyle = ["#595959","#78716c","#a8a29e"][i % 3]; g.beginPath(); g.ellipse((i % 3)*22 + 10 + rnd()*4, Math.floor(i/3)*22 + 10 + rnd()*4, 9 + rnd()*3, 8 + rnd()*2, rnd(), 0, 6.2832); g.fill(); }
   } else if(k === "metal"){
-    var mg = g.createLinearGradient(0,0,64,64); mg.addColorStop(0, "#cbd5e1"); mg.addColorStop(1, "#94a3b8");
+    var mg = g.createLinearGradient(0,0,64,64); mg.addColorStop(0, "#bfbfbf"); mg.addColorStop(1, "#94a3b8");
     g.fillStyle = mg; g.fillRect(0,0,64,64); g.strokeStyle = "#64748b"; g.lineWidth = 2; g.strokeRect(1,1,62,62);
     g.fillStyle = "#475569"; [[6,6],[58,6],[6,58],[58,58]].forEach(function(p){ g.beginPath(); g.arc(p[0], p[1], 2.4, 0, 6.2832); g.fill(); });
   } else {
@@ -875,7 +875,7 @@ var PAINT = {
      см. step()/drive()) — кнопка никогда не меняла вид при нажатии. */
   button: function(o){
     var pressed = o._act;
-    ctx.fillStyle = "#111827";
+    ctx.fillStyle = "#000000";
     rr(0, o.h*0.52, o.w, o.h*0.48, Math.min(5,o.w*0.14)); ctx.fill();
     var capH = o.h*0.42, capY = pressed ? o.h*0.38 : o.h*0.1;
     ctx.fillStyle = pressed ? "#2563eb" : "#f16d63";        // нажата — синяя, как на макете игрока
@@ -884,7 +884,7 @@ var PAINT = {
   /* Тот же баг с o._active чинится здесь же — реальный флаг o._act. */
   lever: function(o){
     var on = o._act;
-    ctx.fillStyle = "#111827";
+    ctx.fillStyle = "#000000";
     rr(0, o.h*0.8, o.w, o.h*0.2, Math.min(4,o.w*0.14)); ctx.fill();
     ctx.save();
     ctx.translate(o.w*0.5, o.h*0.82);
@@ -1037,7 +1037,7 @@ var PAINT = {
     }
     function eye(x,y,r){
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
-      ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(x+r*0.16,y,r*0.48,0,6.2832); ctx.fill();
+      ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.arc(x+r*0.16,y,r*0.48,0,6.2832); ctx.fill();
     }
     if(kind === "slime"){
       shape(function(){
@@ -1053,9 +1053,9 @@ var PAINT = {
       ctx.strokeStyle = "#17351e"; ctx.lineWidth = sw*.8;
       ctx.beginPath(); ctx.moveTo(w*.44,h*.68); ctx.quadraticCurveTo(cx,h*.73,w*.57,h*.68); ctx.stroke();
     } else if(kind === "skeleton"){
-      ctx.fillStyle = "#e5e7eb"; ctx.strokeStyle = edge;
+      ctx.fillStyle = "#dcdcdc"; ctx.strokeStyle = edge;
       ctx.beginPath(); ctx.ellipse(cx,h*.24,w*.25,h*.18,0,0,6.2832); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#374151";
+      ctx.fillStyle = "#333333";
       ctx.beginPath(); ctx.ellipse(w*.41,h*.23,w*.055,h*.07,0,0,6.2832); ctx.ellipse(w*.59,h*.23,w*.055,h*.07,0,0,6.2832); ctx.fill();
       ctx.beginPath(); ctx.moveTo(cx,h*.32); ctx.lineTo(cx-w*.045,h*.38); ctx.lineTo(cx+w*.045,h*.38); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#d1d5db"; ctx.fillRect(w*.36,h*.38,w*.28,h*.07);
@@ -1085,15 +1085,15 @@ var PAINT = {
       ctx.fillStyle = "#fca5a5";
       ctx.beginPath(); ctx.arc(w*.45,h*.46,w*.025,0,6.2832); ctx.arc(w*.55,h*.46,w*.025,0,6.2832); ctx.fill();
     } else if(kind === "knight"){
-      ctx.fillStyle = "#374151"; ctx.strokeStyle = edge;
+      ctx.fillStyle = "#333333"; ctx.strokeStyle = edge;
       rr(w*.23,h*.5,w*.54,h*.39,w*.1); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#9ca3af"; ctx.strokeStyle = edge;
+      ctx.fillStyle = "#595959"; ctx.strokeStyle = edge;
       ctx.beginPath(); ctx.moveTo(w*.25,h*.38); ctx.lineTo(w*.3,h*.16);
       ctx.quadraticCurveTo(cx,h*.02,w*.7,h*.16); ctx.lineTo(w*.75,h*.38);
       ctx.lineTo(w*.65,h*.48); ctx.lineTo(w*.35,h*.48); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#1f2937"; ctx.fillRect(w*.34,h*.29,w*.32,h*.075);
       ctx.fillStyle = "#fbbf24"; ctx.fillRect(w*.46,h*.29,w*.08,h*.04);
-      ctx.fillStyle = "#6b7280"; ctx.strokeStyle = edge;
+      ctx.fillStyle = "#595959"; ctx.strokeStyle = edge;
       shape(function(){
         ctx.moveTo(w*.12,h*.52); ctx.lineTo(w*.3,h*.45); ctx.lineTo(w*.32,h*.79);
         ctx.lineTo(w*.2,h*.92); ctx.lineTo(w*.1,h*.78);
@@ -1101,7 +1101,7 @@ var PAINT = {
       ctx.strokeStyle = "#d1d5db"; ctx.lineWidth = sw*.8;
       ctx.beginPath(); ctx.moveTo(w*.39,h*.61); ctx.lineTo(w*.61,h*.61);
       ctx.moveTo(w*.39,h*.72); ctx.lineTo(w*.61,h*.72); ctx.stroke();
-      ctx.fillStyle = "#111827"; ctx.fillRect(w*.28,h*.88,w*.18,h*.1); ctx.fillRect(w*.54,h*.88,w*.18,h*.1);
+      ctx.fillStyle = "#000000"; ctx.fillRect(w*.28,h*.88,w*.18,h*.1); ctx.fillRect(w*.54,h*.88,w*.18,h*.1);
     } else if(kind === "ogre"){
       ctx.fillStyle = c; ctx.strokeStyle = edge;
       ctx.beginPath(); ctx.ellipse(cx,h*.61,w*.39,h*.3,0,0,6.2832); ctx.fill(); ctx.stroke();
@@ -1177,7 +1177,7 @@ var PAINT = {
     ctx.fillStyle = "#166534"; ctx.beginPath(); ctx.moveTo(w*.89,h*.47); ctx.lineTo(w*.98,h*.34); ctx.lineTo(w*.96,h*.65); ctx.lineTo(w*.89,h*.58); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#bae6fd"; ctx.strokeStyle = "#0f766e";
     ctx.beginPath(); ctx.ellipse(w*.3,h*.52,w*.12,h*.14,0,0,6.2832); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#374151"; ctx.strokeStyle = "#111827";
+    ctx.fillStyle = "#333333"; ctx.strokeStyle = "#000000";
     rr(w*.15,h*.87,w*.55,h*.07,h*.035); ctx.fill(); ctx.stroke();
     ctx.fillRect(w*.22,h*.77,w*.045,h*.15); ctx.fillRect(w*.58,h*.77,w*.045,h*.15);
     ctx.fillStyle = "#1f2937";
@@ -1186,7 +1186,7 @@ var PAINT = {
     ctx.save(); ctx.translate(w*.42,h*.2); ctx.rotate(rot);
     ctx.fillStyle = "#1f2937";
     rr(-w*.48,-h*.025,w*.96,h*.05,h*.025); ctx.fill();
-    ctx.fillStyle = "#9ca3af";
+    ctx.fillStyle = "#595959";
     ctx.beginPath(); ctx.arc(0,0,Math.max(2,w*.035),0,6.2832); ctx.fill();
     ctx.restore();
     // Хвостовой винт тоже вращается вокруг оси, сохраняя постоянный размер.
@@ -1387,7 +1387,7 @@ var PAINT = {
     ctx.fillStyle = C.stone2; rr(0,0,pole,o.h,1); ctx.fill();
     var wave = o._reached ? Math.sin(anim*0.13)*o.h*0.035 : 0;
     // пройден — флаг серый (уже не нужен), пока не пройден — красный
-    ctx.fillStyle = o._reached ? grad(0,0,0,o.h*0.4,"#d1d5db","#9ca3af") : grad(0,0,0,o.h*0.4,C.red1,C.red2);
+    ctx.fillStyle = o._reached ? grad(0,0,0,o.h*0.4,"#d1d5db","#595959") : grad(0,0,0,o.h*0.4,C.red1,C.red2);
     ctx.beginPath(); ctx.moveTo(pole, o.h*0.04);
     ctx.quadraticCurveTo(o.w*0.6, o.h*0.1+wave, o.w, o.h*0.2);
     ctx.quadraticCurveTo(o.w*0.6, o.h*0.3-wave, pole, o.h*0.4);
@@ -1397,7 +1397,7 @@ var PAINT = {
   finishline: function(o){
     var cs = Math.max(5, Math.min(o.w, o.h)/5);
     for(var y=0;y<o.h;y+=cs) for(var x=0;x<o.w;x+=cs){
-      ctx.fillStyle = (((x/cs|0)+(y/cs|0))%2===0) ? "#1f2937" : "#f9fafb";
+      ctx.fillStyle = (((x/cs|0)+(y/cs|0))%2===0) ? "#1f2937" : "#f5f5f5";
       ctx.fillRect(x,y,Math.min(cs,o.w-x),Math.min(cs,o.h-y));
     }
     ctx.strokeStyle = C.stone3; ctx.lineWidth = 1.6; ctx.strokeRect(.8,.8,o.w-1.6,o.h-1.6);
@@ -1718,7 +1718,7 @@ var TOOLS = [
   {t:"enemy",      n:"Враг",        k:"toolEnemy",      m:"adventure"},
   {t:"crystal",    n:"Кристалл",    k:"toolCrystal",    m:"adventure"}
 ];
-var ENEMY_COL = { slime:"#2f8f3a", skeleton:"#9ca3af", bat:"#3b2a5c", knight:"#6b7280", ogre:"#6aa84f", boss:"#7c3aed" };
+var ENEMY_COL = { slime:"#2f8f3a", skeleton:"#595959", bat:"#3b2a5c", knight:"#595959", ogre:"#6aa84f", boss:"#7c3aed" };
 var MODE_OF = {};
 TOOLS.forEach(function(T){ MODE_OF[T.t] = T.m; });
 /* Монеты убраны из редактора совсем: награда в Race теперь фиксированная
@@ -2036,7 +2036,7 @@ function burst(x,y,n,col,spd,life){
 function puff(x,y,n){
   for(var i=0;i<n;i++)
     parts.push({x:x+(Math.random()-.5)*14,y:y,vx:(Math.random()-.5)*1.8,vy:-Math.random()*1.1,
-                life:22,max:22,c:"#cbd5e1",r:2+Math.random()*2.6});
+                life:22,max:22,c:"#bfbfbf",r:2+Math.random()*2.6});
 }
 function stepParts(){
   for(var i=parts.length-1;i>=0;i--){
@@ -3375,7 +3375,7 @@ function step(){
     if(pl.ground) pl.dj = false;
     if(raceDJ && keys.u && pl.djReady && hold > 2 && !pl.dj && !pl.ground && coy <= 0 && !frz){
       pl.vy = GF * jumpV() * 0.92; pl.dj = true; pl.djReady = false; hold = 0; pl.selfJump = true;
-      burst(pl.x + pl.w/2, pl.y + pl.h, 8, "#e5e7eb", 2, 18);
+      burst(pl.x + pl.w/2, pl.y + pl.h, 8, "#dcdcdc", 2, 18);
       if(window.BFSound) BFSound.jump();
     }
     if(keys.u && pl.selfJump && hold < 2) pl.djReady = false;
@@ -3725,7 +3725,7 @@ function step(){
     // флаг шпиона: коснулся — несёшь; с ним на чекпоинте — сохранён (см. respawn)
     if(o.type === "spyFlag" && !pl.flag && !pl.dead){
       pl.flag = true;
-      burst(o.x+o.w/2, o.y+o.h*0.3, 16, "#111827", 3, 34);
+      burst(o.x+o.w/2, o.y+o.h*0.3, 16, "#000000", 3, 34);
       if(window.BFSound) BFSound.checkpoint();
       spyNote("flag");
     }
@@ -3871,7 +3871,7 @@ function step(){
     }
   }
   // пыль при приземлении (идея «частицы при приземлении»; «Слабый ПК» их выключает — см. burst)
-  if(pl.ground && !pl._wasG && (pl._airVy || 0) > 9 * TEMPO) burst(pl.x + pl.w/2, pl.y + pl.h, 10, "#cbd5e1", 1.8, 18);
+  if(pl.ground && !pl._wasG && (pl._airVy || 0) > 9 * TEMPO) burst(pl.x + pl.w/2, pl.y + pl.h, 10, "#bfbfbf", 1.8, 18);
   pl._wasG = pl.ground; if(!pl.ground) pl._airVy = pl.vy;
   /* Урон от падения (опция карты гонки): приземлился, пролетев вниз больше FALL_DMG_H —
      смерть. Пружины, рикошет и зоны невесомости высоту отсчитывают заново. */
@@ -4063,8 +4063,8 @@ function paintCannon(o){
   ctx.beginPath();
   ctx.moveTo(-w*0.2, -h*0.2); ctx.lineTo(w*0.52, -h*0.15); ctx.lineTo(w*0.52, h*0.15); ctx.lineTo(-w*0.2, h*0.2);
   ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#4b5563"; ctx.fillRect(-w*0.12, -h*0.13, w*0.56, h*0.07);
-  ctx.fillStyle = "#111827"; ctx.fillRect(w*0.48, -h*0.24, w*0.1, h*0.48);
+  ctx.fillStyle = "#4d4d4d"; ctx.fillRect(-w*0.12, -h*0.13, w*0.56, h*0.07);
+  ctx.fillStyle = "#000000"; ctx.fillRect(w*0.48, -h*0.24, w*0.1, h*0.48);
   ctx.beginPath(); ctx.arc(-w*0.22, 0, h*0.13, 0, 6.2832); ctx.fill();
   if(o._ready !== false){
     ctx.fillStyle = "#84cc16";
@@ -4228,7 +4228,7 @@ function drawAtmo(){
         var pcx = W/2, pcy = H/2, ang = Math.atan2(fy - pcy, fx - pcx);
         var ex = Math.max(28, Math.min(W - 28, pcx + Math.cos(ang)*W)), ey = Math.max(70, Math.min(H - 28, pcy + Math.sin(ang)*H));
         ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang);
-        ctx.fillStyle = "rgba(251,191,36,.95)"; ctx.strokeStyle = "rgba(17,24,39,.6)"; ctx.lineWidth = 2;
+        ctx.fillStyle = "rgba(251,191,36,.95)"; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -11); ctx.lineTo(-4, 0); ctx.lineTo(-10, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
@@ -4286,8 +4286,8 @@ function starHud(){
   if(!all || !playing){ if(el) el.style.display = "none"; return; }
   if(!el){
     el = document.createElement("div"); el.id = "starHud";
-    el.style.cssText = "position:fixed;right:12px;top:58px;z-index:61;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.92);"
-      + "border:1px solid #e5e7eb;color:#111827;font:800 15px sans-serif;pointer-events:none;box-shadow:0 6px 16px -10px rgba(0,0,0,.5)";
+    el.style.cssText = "position:fixed;right:12px;top:58px;z-index:61;padding:6px 12px;border-radius:0;background:rgba(255,255,255,.92);"
+      + "border:1px solid #dcdcdc;color:#000000;font:800 15px sans-serif;pointer-events:none;box-shadow:0 6px 16px -10px rgba(0,0,0,.5)";
     document.body.appendChild(el);
   }
   el.style.display = "";
@@ -4369,15 +4369,15 @@ function drawCams(){
 // камера: крепление сверху, корпус с объективом поворачивается туда, куда она смотрит
 function paintCamera(o){
   var w = o.w, h = o.h, a = playing && o._a !== undefined ? o._a : camAngle(o);
-  ctx.fillStyle = "#4b5563";
+  ctx.fillStyle = "#4d4d4d";
   ctx.fillRect(w * 0.3, 0, w * 0.4, h * 0.18);
   ctx.save();
   ctx.translate(w / 2, h * 0.45);
   ctx.rotate(a);
-  ctx.fillStyle = "#374151"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 1.2;
+  ctx.fillStyle = "#333333"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.rect(-w * 0.32, -h * 0.26, w * 0.72, h * 0.52); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#6b7280"; ctx.fillRect(-w * 0.28, -h * 0.22, w * 0.6, h * 0.1);
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = "#595959"; ctx.fillRect(-w * 0.28, -h * 0.22, w * 0.6, h * 0.1);
+  ctx.fillStyle = "#000000";
   ctx.beginPath(); ctx.arc(w * 0.42, 0, h * 0.2, 0, 6.2832); ctx.fill();
   ctx.fillStyle = "#38bdf8";
   ctx.beginPath(); ctx.arc(w * 0.44, -h * 0.04, h * 0.08, 0, 6.2832); ctx.fill();
@@ -4389,23 +4389,23 @@ function paintCamera(o){
 }
 // полотнище флага шпиона: тёмное, с белым глазом
 function spyCloth(x, y, w, h){
-  ctx.fillStyle = "#111827";
+  ctx.fillStyle = "#000000";
   ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y + h * 0.1); ctx.lineTo(x + w * 0.85, y + h * 0.5); ctx.lineTo(x + w, y + h * 0.9); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.beginPath(); ctx.ellipse(x + w * 0.42, y + h * 0.5, w * 0.24, h * 0.2, 0, 0, 6.2832); ctx.fill();
-  ctx.fillStyle = "#111827";
+  ctx.fillStyle = "#000000";
   ctx.beginPath(); ctx.arc(x + w * 0.42, y + h * 0.5, h * 0.12, 0, 6.2832); ctx.fill();
 }
 function paintSpyFlag(o){
   if(playing && pl.flag) return;            // флаг сейчас у игрока — на месте его нет
   var w = o.w, h = o.h;
-  ctx.fillStyle = "#9ca3af"; ctx.fillRect(w * 0.12, 0, w * 0.1, h);
-  ctx.fillStyle = "#6b7280"; ctx.fillRect(0, h - h * 0.06, w * 0.5, h * 0.06);
+  ctx.fillStyle = "#595959"; ctx.fillRect(w * 0.12, 0, w * 0.1, h);
+  ctx.fillStyle = "#595959"; ctx.fillRect(0, h - h * 0.06, w * 0.5, h * 0.06);
   spyCloth(w * 0.22, h * 0.04, w * 0.78, h * 0.42);
 }
 // флаг за спиной у игрока, который его несёт (рисуется в его системе координат)
 function drawCarriedFlag(w, h){
-  ctx.fillStyle = "#9ca3af"; ctx.fillRect(w * 0.85, -h * 0.28, 3, h * 0.75);
+  ctx.fillStyle = "#595959"; ctx.fillRect(w * 0.85, -h * 0.28, 3, h * 0.75);
   spyCloth(w * 0.85 + 3, -h * 0.28, 26, 18);
 }
 function paint(o, isSel){
@@ -4437,7 +4437,7 @@ function paint(o, isSel){
      цвета объектов, физику или сохранённые параметры карт. */
   var modelHasSolidShape = SOLID.indexOf(o.type) !== -1;
   if(modelHasSolidShape){
-    ctx.shadowColor = "rgba(15,23,42,.24)";
+    ctx.shadowColor = "rgba(0,0,0,.24)";
     ctx.shadowBlur = Math.max(2, Math.min(7, Math.min(o.w,o.h)*0.035));
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = Math.max(1, Math.min(3, Math.min(o.w,o.h)*0.012));
@@ -4456,7 +4456,7 @@ function paint(o, isSel){
     for(var moi=1; moi<modelOutline.length; moi++) ctx.lineTo(modelOutline[moi][0], modelOutline[moi][1]);
     ctx.closePath();
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(15,23,42,.62)";
+    ctx.strokeStyle = "rgba(0,0,0,.62)";
     ctx.lineWidth = Math.max(1, Math.min(2.2, Math.min(o.w,o.h)*0.018));
     ctx.stroke();
   }
@@ -4466,7 +4466,7 @@ function paint(o, isSel){
     ctx.beginPath(); ctx.moveTo(sp[0][0], sp[0][1]);
     for(var si=1; si<sp.length; si++) ctx.lineTo(sp[si][0], sp[si][1]);
     ctx.closePath(); ctx.lineJoin = "round";
-    ctx.strokeStyle = o.stroke || "#111827"; ctx.lineWidth = Math.min(30, +o.strokeW); ctx.stroke();
+    ctx.strokeStyle = o.stroke || "#000000"; ctx.lineWidth = Math.min(30, +o.strokeW); ctx.stroke();
   }
   if(o.oneWay) oneWayMarks(o);
   /* Ускоритель: белые шевроны в направлении поворота фигуры — в системе
@@ -4503,7 +4503,7 @@ function paint(o, isSel){
   if(isSel && o.type !== "spawn" && o.type !== "zombie" && o.type !== "teleport" && o.type !== "seekerSpot"){
     var k = 1/view.s;
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = "#111827"; ctx.lineWidth = 1.6*k; ctx.setLineDash([5*k,4*k]);
+    ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.6*k; ctx.setLineDash([5*k,4*k]);
     var m = 3*k;
     if(o.type === "triangle" && !o.shape && !o.flip){
       ctx.beginPath();
@@ -4525,7 +4525,7 @@ function paint(o, isSel){
   if(isSel && o.type !== "spawn" && o.type !== "zombie" && o.type !== "teleport" && o.type !== "seekerSpot" && o.type !== "cannon" && o.type !== "camera" && o.type !== "spyFlag" && o.type !== "enemy" && o.type !== "crystal" && o.type !== "stamp"){
     var k2 = 1/view.s;
     ctx.save();
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#111827"; ctx.lineWidth = 1.6*k2;
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.6*k2;
     grips(o).forEach(function(h){
       ctx.beginPath(); ctx.arc(h.x,h.y,4.5*k2,0,6.2832); ctx.fill(); ctx.stroke();
     });
@@ -4552,7 +4552,7 @@ function paintFrame(){
      пересоздавался 60 раз в секунду зря. */
   if(!bgGrad || bgH !== VH()){
     bgGrad = ctx.createLinearGradient(0,0,0,VH());
-    bgGrad.addColorStop(0,"#fbfcfe"); bgGrad.addColorStop(1,"#eef2f8");
+    bgGrad.addColorStop(0,"#fbfcfe"); bgGrad.addColorStop(1,"#f0f0f0");
     bgH = VH();
   }
   ctx.fillStyle = (!playing && edBg) ? edBg : (playing && mapBg) ? mapBg : bgGrad; ctx.fillRect(0,0,VW(),VH());
@@ -4665,7 +4665,7 @@ function paintFrame(){
         if(!ct) continue;
         var cInvolved = (sel === co || sel === ct);
         ctx.save();
-        ctx.strokeStyle = cInvolved ? "rgba(17,24,39,.85)" : "rgba(17,24,39,.28)";
+        ctx.strokeStyle = cInvolved ? "rgba(0,0,0,.85)" : "rgba(0,0,0,.28)";
         ctx.lineWidth = (cInvolved ? 2 : 1.3) / view.s;
         ctx.setLineDash([5/view.s, 4/view.s]);
         ctx.beginPath();
@@ -4780,20 +4780,20 @@ function drawRoute(o){
   ctx.lineWidth = 1.8/view.s;
   ctx.setLineDash([5/view.s, 4/view.s]);
   if(has){
-    ctx.strokeStyle = "rgba(17,24,39,.6)";
+    ctx.strokeStyle = "rgba(0,0,0,.6)";
     ctx.beginPath(); ctx.moveTo(c[0], c[1]);
     for(i=0;i<pts.length;i++) ctx.lineTo(c[0] + pts[i][0], c[1] + pts[i][1]);
     ctx.stroke();
   }
   if(tip){
-    ctx.strokeStyle = "rgba(17,24,39,.35)";
+    ctx.strokeStyle = "rgba(0,0,0,.35)";
     ctx.beginPath(); ctx.moveTo(tip.fx, tip.fy); ctx.lineTo(tip.x, tip.y); ctx.stroke();
   }
   ctx.setLineDash([]);
   if(has){
     // стрелка направления на 60% каждого отрезка
     var ah = 6/view.s;
-    ctx.fillStyle = "rgba(17,24,39,.75)";
+    ctx.fillStyle = "rgba(0,0,0,.75)";
     px = c[0]; py = c[1];
     for(i=0;i<pts.length;i++){
       ax = c[0] + pts[i][0]; ay = c[1] + pts[i][1];
@@ -4810,7 +4810,7 @@ function drawRoute(o){
     }
     if(routeDraw !== o){
       var mr = (mob ? 7 : 4.5)/view.s;
-      ctx.lineWidth = 1.5/view.s; ctx.strokeStyle = "#111827"; ctx.fillStyle = "#fff";
+      ctx.lineWidth = 1.5/view.s; ctx.strokeStyle = "#000000"; ctx.fillStyle = "#fff";
       px = c[0]; py = c[1];
       for(i=0;i<pts.length;i++){
         ax = c[0] + pts[i][0]; ay = c[1] + pts[i][1];
@@ -4825,9 +4825,9 @@ function drawRoute(o){
       ax = c[0] + pts[i][0]; ay = c[1] + pts[i][1];
       var on = routeSel && routeSel.o === o && routeSel.i === i;
       ctx.beginPath(); ctx.arc(ax, ay, pr2, 0, 6.2832);
-      ctx.fillStyle = on ? "#fff" : "#111827"; ctx.fill();
-      ctx.lineWidth = (on ? 2.4 : 1.6)/view.s; ctx.strokeStyle = on ? "#111827" : "#fff"; ctx.stroke();
-      ctx.fillStyle = on ? "#111827" : "#fff";
+      ctx.fillStyle = on ? "#fff" : "#000000"; ctx.fill();
+      ctx.lineWidth = (on ? 2.4 : 1.6)/view.s; ctx.strokeStyle = on ? "#000000" : "#fff"; ctx.stroke();
+      ctx.fillStyle = on ? "#000000" : "#fff";
       ctx.fillText(String(i + 1), ax, ay + 0.5/view.s);
     }
   }
@@ -4946,7 +4946,7 @@ sceneEl.appendChild(Object.assign(document.createElement("div"),{className:"sep"
     + TR("tbEdBg","Editor BG") + '</i>';
   var inp = document.createElement("input"); inp.type = "color"; inp.id = "bBg";
   inp.style.cssText = "position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%";
-  try { inp.value = localStorage.getItem("bfEdBg") || "#f4f6fa"; } catch(e){}
+  try { inp.value = localStorage.getItem("bfEdBg") || "#ffffff"; } catch(e){}
   inp.addEventListener("input", function(){ edBg = inp.value; try { localStorage.setItem("bfEdBg", edBg); } catch(e){} });
   inp.addEventListener("dblclick", function(){ edBg = ""; try { localStorage.removeItem("bfEdBg"); } catch(e){} });
   w.appendChild(inp); sceneEl.appendChild(w);
@@ -5246,12 +5246,12 @@ function drawIcon(cvs, type){
   g.clearRect(0,0,48,48);
   if(type === "select"){
     g.save(); g.translate(4,4);
-    g.fillStyle = "#111827"; g.beginPath();
+    g.fillStyle = "#000000"; g.beginPath();
     g.moveTo(6,3); g.lineTo(33,25); g.lineTo(21,26); g.lineTo(27,38); g.lineTo(21,40); g.lineTo(15,28); g.lineTo(6,35);
     g.closePath(); g.fill(); g.restore();
   } else if(type === "hand"){
     g.save(); g.translate(4,4);
-    g.fillStyle = "#111827";
+    g.fillStyle = "#000000";
     [[13,10],[19,7],[25,8],[31,12]].forEach(function(f,i){
       g.beginPath(); g.roundRect ? g.roundRect(f[0], f[1], 5, 20 - i*1.5, 2.5)
                                  : g.rect(f[0], f[1], 5, 20 - i*1.5);
@@ -5278,7 +5278,7 @@ function drawIcon(cvs, type){
     if(model.shape) o.shape = model.shape;
     var solidModel = SOLID.indexOf(model.type) !== -1;
     if(solidModel){
-      p.shadowColor = "rgba(15,23,42,.24)";
+      p.shadowColor = "rgba(0,0,0,.24)";
       p.shadowBlur = Math.max(2,Math.min(7,Math.min(o.w,o.h)*.035));
       p.shadowOffsetX = 0;
       p.shadowOffsetY = Math.max(1,Math.min(3,Math.min(o.w,o.h)*.012));
@@ -5289,7 +5289,7 @@ function drawIcon(cvs, type){
       var outline = rawPoly(o);
       p.beginPath(); p.moveTo(outline[0][0],outline[0][1]);
       for(var oi=1;oi<outline.length;oi++) p.lineTo(outline[oi][0],outline[oi][1]);
-      p.closePath(); p.lineJoin = "round"; p.strokeStyle = "rgba(15,23,42,.62)";
+      p.closePath(); p.lineJoin = "round"; p.strokeStyle = "rgba(0,0,0,.62)";
       p.lineWidth = Math.max(1,Math.min(2.2,Math.min(o.w,o.h)*.018)); p.stroke();
     }
     p.restore();
@@ -6232,7 +6232,7 @@ function inLayer(o){ return !layerView || isDecor(o) === (layerView === 2); }
    рисуется только в редакторе, в игре его нет — на карту не влияет. */
 function lockMark(o){
   ctx.save(); ctx.translate(o.x + 4, o.y + 4);
-  ctx.strokeStyle = "rgba(17,24,39,.85)"; ctx.lineWidth = 1.6;
+  ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.arc(4, 3, 2.6, Math.PI, 0); ctx.stroke();   // дужка замка
   ctx.fillStyle = "rgba(239,68,68,.92)";
   rr(0.5, 3, 7, 5.5, 1.5); ctx.fill();                             // корпус
@@ -6812,8 +6812,8 @@ function inspect(){
     var macts = document.createElement("div"); macts.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px";
     var mbtn = function(lbl, fn, primary){
       var b = document.createElement("button"); b.type = "button"; b.textContent = lbl;
-      b.style.cssText = "padding:6px 12px;border-radius:9px;cursor:pointer;font:inherit;" +
-        (primary ? "border:0;background:#2563eb;color:#fff;font-weight:700" : "border:1px solid #d7dee7;background:#fff;color:#111827");
+      b.style.cssText = "padding:6px 12px;border-radius:0;cursor:pointer;font:inherit;" +
+        (primary ? "border:0;background:#2563eb;color:#fff;font-weight:700" : "border:1px solid #d7dee7;background:#fff;color:#000000");
       b.addEventListener("click", fn);
       return b;
     };
@@ -6822,7 +6822,7 @@ function inspect(){
     macts.appendChild(mbtn(TR("btnMultiClear", "Снять выделение"), function(){ selMulti = []; inspect(); }, false));
     visualsEl.appendChild(macts);
     if(!canMergeSel()){
-      var mwarn = document.createElement("div"); mwarn.style.cssText = "color:#6b7280;font-size:12px;margin-top:6px";
+      var mwarn = document.createElement("div"); mwarn.style.cssText = "color:#595959;font-size:12px;margin-top:6px";
       mwarn.textContent = TR("multiWarn", "Для склейки нужны минимум две простые фигуры: кнопки, рычаги, телепорты и точка старта не клеятся.");
       visualsEl.appendChild(mwarn);
     }
@@ -6914,7 +6914,7 @@ function inspect(){
     var r = pr();
     r.innerHTML = "<label>" + TR("lblColor","Цвет") + "</label>";
     var ci = document.createElement("input"); ci.type = "color";
-    ci.value = (sel.fill && sel.fill[0] === "#" && sel.fill.length === 7) ? sel.fill : "#4b5563";
+    ci.value = (sel.fill && sel.fill[0] === "#" && sel.fill.length === 7) ? sel.fill : "#4d4d4d";
     ci.addEventListener("focus", commit);
     ci.addEventListener("input", function(){ sel.fill = ci.value; if(sel.type === "rect") brushStyle.fill = ci.value; });
     r.appendChild(ci);
@@ -6967,7 +6967,7 @@ function inspect(){
     if(+sel.strokeW > 0){
       var sr2 = pr(); sr2.innerHTML = "<label>" + TR("lblStroke","Цвет обводки") + "</label>";
       var sci = document.createElement("input"); sci.type = "color";
-      sci.value = (sel.stroke && /^#[0-9a-f]{6}$/i.test(sel.stroke)) ? sel.stroke : "#111827";
+      sci.value = (sel.stroke && /^#[0-9a-f]{6}$/i.test(sel.stroke)) ? sel.stroke : "#000000";
       sci.addEventListener("focus", commit);
       sci.addEventListener("input", function(){ sel.stroke = sci.value; });
       sr2.appendChild(sci);
@@ -7017,7 +7017,7 @@ function inspect(){
     [["v","W"],["h","H"]].forEach(function(p){
       var bt = document.createElement("button"); bt.type = "button"; bt.textContent = p[1]; bt.dataset.cut = p[0];
       bt.title = p[0] === "v" ? TR("cutV","Разрезать по ширине") : TR("cutH","Разрезать по высоте");
-      bt.style.cssText = "width:34px;height:30px;border-radius:8px;border:2px solid currentColor;background:transparent;color:inherit;font:700 15px sans-serif;cursor:pointer";
+      bt.style.cssText = "width:34px;height:30px;border-radius:0;border:2px solid currentColor;background:transparent;color:inherit;font:700 15px sans-serif;cursor:pointer";
       if(cutMode && cutMode.o === sel && cutMode.dir === p[0]) bt.style.background = "rgba(37,99,235,.3)";
       bt.addEventListener("click", function(){
         if(cutMode && cutMode.o === sel && cutMode.dir === p[0]) cutMode = null;
@@ -7054,14 +7054,14 @@ function inspect(){
     if(!sel.colorCycle){
       chk(TR("chkGradient","Градиент"), !!sel.gradient, function(v){
         sel.gradient = v;
-        if(v && !sel.fill2) sel.fill2 = "#9ca3af";
+        if(v && !sel.fill2) sel.fill2 = "#595959";
         inspect();
       });
       if(sel.gradient){
         var r2 = pr();
         r2.innerHTML = "<label>" + TR("lblColor2","Цвет 2") + "</label>";
         var ci2 = document.createElement("input"); ci2.type = "color";
-        ci2.value = (sel.fill2 && sel.fill2[0] === "#" && sel.fill2.length === 7) ? sel.fill2 : "#9ca3af";
+        ci2.value = (sel.fill2 && sel.fill2[0] === "#" && sel.fill2.length === 7) ? sel.fill2 : "#595959";
         ci2.addEventListener("focus", commit);
         ci2.addEventListener("input", function(){ sel.fill2 = ci2.value; });
         r2.appendChild(ci2);
@@ -7079,7 +7079,7 @@ function inspect(){
     var nrow = pr();
     nrow.innerHTML = "<label>" + TR("lblPitch","Высота ноты") + "</label>";
     var nsel = document.createElement("select");
-    nsel.style.cssText = "padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;font:13px sans-serif";
+    nsel.style.cssText = "padding:4px 8px;border:1px solid #bfbfbf;border-radius:0;font:13px sans-serif";
     NOTE_PITCHES.forEach(function(p){
       var op = document.createElement("option");
       op.value = p; op.textContent = p;
@@ -7797,8 +7797,8 @@ function draftAge(ms){
   var bar = document.createElement("div");
   bar.id = "draftBar";
   bar.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:11;display:flex;align-items:center;gap:10px;"
-    + "padding:10px 14px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;color:#111827;"
-    + "box-shadow:0 2px 8px rgba(15,23,42,.10);font:600 12.5px/1.35 sans-serif;max-width:min(560px,calc(100vw - 28px));box-sizing:border-box";
+    + "padding:10px 14px;border-radius:0;background:#fff;border:1px solid #e2e8f0;color:#000000;"
+    + "box-shadow:0 2px 8px rgba(0,0,0,.10);font:600 12.5px/1.35 sans-serif;max-width:min(560px,calc(100vw - 28px));box-sizing:border-box";
   var txt = document.createElement("span");
   txt.textContent = TR("draftFound","Draft \u201C{name}\u201D: {n} objects, saved {t}.")
     .replace("{name}", draft.name || TR("draftUnnamed","Untitled"))
@@ -7806,11 +7806,11 @@ function draftAge(ms){
     .replace("{t}", draftAge(Date.now() - (+draft.ts || Date.now())));
   var yes = document.createElement("button");
   yes.textContent = TR("draftRestore","Restore");
-  yes.style.cssText = "flex:none;padding:9px 14px;min-height:38px;border:0;border-radius:8px;background:#2563eb;color:#fff;font:700 12.5px/1 sans-serif;cursor:pointer";
+  yes.style.cssText = "flex:none;padding:9px 14px;min-height:38px;border:0;border-radius:0;background:#2563eb;color:#fff;font:700 12.5px/1 sans-serif;cursor:pointer";
   var no = document.createElement("button");
   no.textContent = "\u00D7"; no.title = TR("draftDiscard","Discard draft");
   no.setAttribute("aria-label", TR("draftDiscard","Discard draft"));
-  no.style.cssText = "flex:none;padding:9px 11px;min-height:38px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#111827;font:700 13px/1 sans-serif;cursor:pointer";
+  no.style.cssText = "flex:none;padding:9px 11px;min-height:38px;border:1px solid #e2e8f0;border-radius:0;background:#fff;color:#000000;font:700 13px/1 sans-serif;cursor:pointer";
   bar.appendChild(txt); bar.appendChild(yes); bar.appendChild(no);
   document.body.appendChild(bar);
   yes.addEventListener("click", function(){
@@ -8071,7 +8071,7 @@ requestAnimationFrame(loop);
 <script src="abuseShow.js?v=240" defer></script>
 <script src="editorHelp.js?v=240"></script>
 <script src="editorAI.js?v=241" defer></script>
-<script src="account.js?v=244" defer></script>
+<script src="account.js?v=245" defer></script>
 <script src="owner.js?v=246" defer></script>
 
 <script>
@@ -8202,8 +8202,8 @@ requestAnimationFrame(loop);
   // где стоит кнопка (с поправкой на телефон и его положение) — решает CSS
   // (#bfHome в <style>), а не разовая проверка ширины при загрузке
   a.style.cssText = 'position:fixed;z-index:12;padding:8px 12px;'
-    + 'border-radius:9px;background:#fff;border:1px solid #e2e8f0;color:#111827;min-height:44px;box-sizing:border-box;'
-    + 'text-decoration:none;font:700 12.5px/1 sans-serif;box-shadow:0 2px 8px rgba(15,23,42,.10)';
+    + 'border-radius:0;background:#fff;border:1px solid #e2e8f0;color:#000000;min-height:44px;box-sizing:border-box;'
+    + 'text-decoration:none;font:700 12.5px/1 sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.10)';
   document.body.appendChild(a);
 })();
 </script>

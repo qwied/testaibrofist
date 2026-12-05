@@ -136,19 +136,19 @@ function cleanupUsers() {
     // искатель честно подходит ТОЛЬКО к хайдеру1 и ловит его быстро; хайдера2
     // не ловим вообще, но честно двигаем (HS_MIN_DIST=200) — иначе выживание
     // не засчитывается вовсе, ни монетами, ни медалью (anti-AFK, см. hsAwardRoundEnd)
-    h1.emit('movePlayer', { position: { x: 900, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+    h1.emit('movePlayer', { position: { x: 900, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
     for (let i = 1; i <= 3; i++) {
-      h2.emit('movePlayer', { position: { x: 50 + i * 100, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+      h2.emit('movePlayer', { position: { x: 50 + i * 100, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
       await sleep(40);
     }
     await sleep(60);
     let sx = 0;
     for (let i = 0; i < 5; i++) {
       sx += 150;
-      seeker.emit('movePlayer', { position: { x: sx, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+      seeker.emit('movePlayer', { position: { x: sx, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
       await sleep(40);
     }
-    seeker.emit('movePlayer', { position: { x: 895, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+    seeker.emit('movePlayer', { position: { x: 895, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
     await sleep(60);
     const infectedOnH1 = once(h1, 'hsOut', 5000).catch(() => null);
     seeker.emit('hsCatch', { targetId: h1.id });
@@ -190,15 +190,15 @@ function cleanupUsers() {
     const others = [[h1, HIDER1], [h2, HIDER2], [seeker, SEEKER]].filter(([s]) => s !== seekerSock2);
 
     for (const [hiderSock] of others) {
-      hiderSock.emit('movePlayer', { position: { x: 900, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+      hiderSock.emit('movePlayer', { position: { x: 900, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
       await sleep(50);
       let sx2 = 0;
       for (let i = 0; i < 5; i++) {
         sx2 += 150;
-        seekerSock2.emit('movePlayer', { position: { x: sx2, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+        seekerSock2.emit('movePlayer', { position: { x: sx2, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
         await sleep(40);
       }
-      seekerSock2.emit('movePlayer', { position: { x: 895, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+      seekerSock2.emit('movePlayer', { position: { x: 895, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
       await sleep(60);
       const infected = once(hiderSock, 'hsOut', 5000).catch(() => null);
       seekerSock2.emit('hsCatch', { targetId: hiderSock.id });

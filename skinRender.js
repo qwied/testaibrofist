@@ -49,7 +49,7 @@
   var uid = 0;
 
   function shade(hex, amt) {
-    if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return '#374151';
+    if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return '#333333';
     var n = parseInt(hex.slice(1), 16);
     var r = Math.max(0, Math.min(255, (n >> 16) + amt));
     var g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));

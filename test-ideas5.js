@@ -133,7 +133,7 @@ function player(base, name, room) {
     ok(/bGhostPrev/.test(ed) && /edGhostPrev/.test(ed), 'превью включается кнопкой и хранится в localStorage');
     ok(/applyAllBtn/.test(ed) && /o\.type !== sel\.type\) return;/.test(ed), '«применить вид ко всем» того же типа (#488)');
     ok(/cutMode/.test(ed), 'разрез блока уже был (режим cutMode)');
-    ok(/if\(sel && \/\^Arrow\/\.test\(e\.code\)\)/.test(ed), 'стрелки двигают выделенное (уже было)');
+    ok(/if\(sel && \/\^Arrow\/\.test\(e\.code\)( && !sel\.locked)?\)/.test(ed), 'стрелки двигают выделенное (уже было; залоченное не двигается)');
   }
 
   console.log('5. Клиент (game.js): новые события и панели:');

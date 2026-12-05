@@ -26,7 +26,7 @@ const MAX_REQUESTS = 50;        // заявок в один клан
 const MAX_MY_REQUESTS = 3;      // заявок от одного игрока одновременно
 const PAGE_SIZE = 12;
 const HEX = /^#[0-9a-f]{6}$/i;
-const DEFAULT_COLOR = '#111827';
+const DEFAULT_COLOR = '#000000';
 
 // управляющие и невидимые символы (в том числе переворачивающие строку) не нужны ни в названии, ни в описании
 const BAD_CHARS = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g;

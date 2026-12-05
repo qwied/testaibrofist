@@ -13,21 +13,21 @@
   var css = document.createElement('style');
   // свёрнутый — аккуратная «таблетка» со значком, развёрнутый — карточка в стиле сайта
   css.textContent = '#lobbyChat{position:fixed;right:16px;bottom:16px;z-index:40;font-family:inherit;font-size:13.5px;'
-    + 'background:var(--card,#fff);color:var(--ink,#111827);border:1px solid var(--line,#e5e7eb);border-radius:999px;box-shadow:0 10px 28px -14px rgba(15,23,42,.45)}'
-    + '#lobbyChat.on{width:320px;max-width:calc(100vw - 32px);border-radius:16px;overflow:hidden}'
+    + 'background:var(--card,#fff);color:var(--ink,#000);border:2px solid #000;border-radius:0;box-shadow:4px 4px 0 0 #000}'
+    + '#lobbyChat.on{width:320px;max-width:calc(100vw - 32px);border-radius:0;overflow:hidden}'
     + '#lobbyChat .lcHead{display:flex;width:100%;align-items:center;gap:8px;padding:10px 16px;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}'
     + '#lobbyChat .lcHead svg{width:17px;height:17px;flex:0 0 auto}'
     + '#lobbyChat.on .lcHead{padding:12px 16px}'
-    + '#lobbyChat .lcX{margin-left:auto;color:var(--muted,#6b7280);font-weight:400;font-size:18px;line-height:1}'
+    + '#lobbyChat .lcX{margin-left:auto;color:var(--muted,#595959);font-weight:400;font-size:18px;line-height:1}'
     + '#lobbyChat:not(.on) .lcX{display:none}'
-    + '#lobbyChat .lcN{background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}'
+    + '#lobbyChat .lcN{background:#ef4444;color:#fff;border-radius:0;padding:1px 7px;font-size:11px;font-weight:700}'
     + '#lobbyChat .lcN:empty{display:none}#lobbyChat:not(.on) .lcBody{display:none}'
-    + '#lobbyChat .lcList{height:240px;overflow:auto;padding:8px 16px;border-top:1px solid var(--line,#e5e7eb)}'
-    + '#lobbyChat .lcList:empty::before{content:attr(data-empty);display:block;color:var(--muted,#6b7280);text-align:center;padding-top:90px}'
+    + '#lobbyChat .lcList{height:240px;overflow:auto;padding:8px 16px;border-top:1px solid var(--line,#dcdcdc)}'
+    + '#lobbyChat .lcList:empty::before{content:attr(data-empty);display:block;color:var(--muted,#595959);text-align:center;padding-top:90px}'
     + '#lobbyChat .lcMsg{padding:4px 0;line-height:1.4;word-wrap:break-word}#lobbyChat .lcMsg b{margin-right:6px;color:var(--blue,#2563eb)}'
-    + '#lobbyChat .lcForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line,#e5e7eb)}'
-    + '#lobbyChat .lcForm input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#d7dee7);background:transparent;color:inherit;font:inherit}'
-    + '#lobbyChat .lcForm button{width:40px;border-radius:10px;border:0;background:var(--ink,#111827);color:var(--card,#fff);cursor:pointer;font-size:15px}';
+    + '#lobbyChat .lcForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line,#dcdcdc)}'
+    + '#lobbyChat .lcForm input{flex:1;min-width:0;padding:9px 12px;border-radius:0;border:2px solid #000;background:transparent;color:inherit;font:inherit}'
+    + '#lobbyChat .lcForm button{width:40px;border-radius:0;border:0;background:#000;color:#fff;cursor:pointer;font-size:15px}';
   document.head.appendChild(css);
   document.body.appendChild(box);
   var list = box.querySelector('.lcList'), input = box.querySelector('input');

@@ -91,7 +91,7 @@ const post = (p, url, data) => p.evaluate(async a => {
   // сервер требует не меньше OBJ_MIN объектов на карту — строим настоящую
   const mapData = JSON.stringify({ mode: 'race', gravity: 9, objects: Array.from({ length: 130 }, (_, i) => ({
     id: i + 1, type: i === 0 ? 'spawn' : (i === 1 ? 'finishline' : 'rect'),
-    x: (i % 20) * 40, y: 300 + Math.floor(i / 20) * 60, w: 40, h: 40, rot: 0, fill: '#111827' })) });
+    x: (i % 20) * 40, y: 300 + Math.floor(i / 20) * 60, w: 40, h: 40, rot: 0, fill: '#000000' })) });
   const up = await post(B.p, '/uploadMap', { mapName: 'FriendMap' + Math.floor(Math.random() * 1e5),
     mapType: 'race', mapData: mapData });
   ok(up.status === 'success', 'друг опубликовал карту', JSON.stringify(up).slice(0, 80));

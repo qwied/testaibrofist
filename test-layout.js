@@ -18,10 +18,10 @@ const FAKE_OWNER = () => {
   const st = document.createElement('style');
   st.textContent =
       '.ow-fab{position:fixed;right:18px;bottom:18px;z-index:9997;width:52px;height:52px;border-radius:50%;'
-    + 'background:#111827;color:#fff;border:none}'
+    + 'background:#000000;color:#fff;border:none}'
     + '@media (max-width:860px){body.play.mob .ow-fab{bottom:220px}}'
     + '#aaFab{position:fixed;right:14px;bottom:80px;z-index:10000;display:flex;align-items:center;'
-    + 'padding:11px 16px;border-radius:999px;border:none;white-space:nowrap;background:#b91c1c;color:#fff;'
+    + 'padding:11px 16px;border-radius:0;border:none;white-space:nowrap;background:#b91c1c;color:#fff;'
     + 'font:700 12.5px system-ui,sans-serif}'
     + '@media (max-width:860px){body.play.mob #aaFab{bottom:282px}}';
   document.head.appendChild(st);

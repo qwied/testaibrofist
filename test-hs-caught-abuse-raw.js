@@ -125,16 +125,16 @@ function unseedMap() {
     // честная зачистка: ловим обоих хайдеров через hsCatch — это ДОЛЖНО
     // закончить раунд, через тот же стандартный путь (hsDoInfect)
     for (const hider of hiders) {
-      const pos = { x: 900, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false };
+      const pos = { x: 900, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false };
       hider.emit('movePlayer', { position: pos });
       await sleep(50);
       let sx = 0;
       for (let i = 0; i < 5; i++) {
         sx += 50;
-        seeker.emit('movePlayer', { position: { x: sx, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+        seeker.emit('movePlayer', { position: { x: sx, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
         await sleep(40);
       }
-      seeker.emit('movePlayer', { position: { x: 895, y: 900, w: 20, h: 60, color: '#111827', say: '', fin: false, hid: false } });
+      seeker.emit('movePlayer', { position: { x: 895, y: 900, w: 20, h: 60, color: '#000000', say: '', fin: false, hid: false } });
       await sleep(60);
       // классика: пойманный получает hsOut и не присоединяется к охоте
       // (см. hsDoInfect в server.js) — hsInfected тут не шлётся вовсе

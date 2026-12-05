@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <title>AIBrofist — Profile</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="ui.css?v=245">
-<script src="offline.js?v=10"></script>
-<script src="offlineServer.js?v=15"></script>
-<script src="theme.js?v=244"></script>
+<link rel="stylesheet" href="ui.css?v=246">
+<script src="offline.js?v=11"></script>
+<script src="offlineServer.js?v=16"></script>
+<script src="theme.js?v=245"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
 <style>
 .upSearch{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
 .upSearch .bfInput{margin-bottom:0;flex:1 1 180px}
 .upSearch .bfBtn{margin-bottom:0;width:auto;padding:11px 20px;flex:0 0 auto}
-.upFound{border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden}
+.upFound{border:1px solid var(--line);border-radius:0;margin-bottom:18px;overflow:hidden}
 .upFound a{display:block;padding:11px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
 .upFound a:last-child{border-bottom:none}
 .upFound a:hover{background:var(--soft)}
 
 .upTop{display:flex;gap:20px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
 .upClan a{display:inline-flex;align-items:center;gap:8px;margin-top:4px;color:var(--ink);font-weight:700;text-decoration:none}
-.upClan i{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:7px}
+.upClan i{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:0}
 .upAva{width:136px;height:136px;border-radius:50%;overflow:hidden;flex:0 0 auto;
   background:var(--soft);border:1px solid var(--line);display:flex;
   align-items:center;justify-content:center}
@@ -33,7 +33,7 @@
   font-size:16px;margin-bottom:10px}
 .upStats{margin-bottom:10px}
 .upStatTabs{display:flex;gap:6px;margin-bottom:8px}
-.upStatTab{padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;
+.upStatTab{padding:5px 11px;border-radius:0;font-size:12px;font-weight:600;cursor:pointer;
   color:var(--muted);background:var(--soft);border:1px solid transparent;user-select:none}
 .upStatTab.on{color:var(--on-brand,#fff);background:var(--blue);border-color:var(--blue)}
 .upStatRow{display:flex;gap:18px;flex-wrap:wrap}
@@ -42,7 +42,7 @@
 /* тот же приём, что и у активной вкладки чуть выше (.upStatTab.on) —
    раньше очки были просто синим числом без подписи, непонятно на глаз,
    что это вообще такое рядом с монетами */
-.upScoreBadge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:11px;
+.upScoreBadge{display:inline-block;padding:3px 11px;border-radius:0;font-size:11px;
   font-weight:700;color:var(--on-brand,#fff);background:var(--blue);text-transform:uppercase;letter-spacing:.03em}
 /* Ранг навыка по режимам — отдельной строкой под монетами и очками: это
    не счёт, а оценка, и мешать её с накопительными числами не стоит.
@@ -52,7 +52,7 @@
    того же акцента, а не по случайному набору цветов (см. lbRank в
    leaderboard.html — та же шкала, тот же вид в обоих местах). */
 .upRankRow{margin-top:9px}
-.upRank{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:20px;
+.upRank{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:0;
   font-size:13px;font-weight:800;letter-spacing:.02em;border:1px solid var(--line);color:var(--muted);
   background:var(--soft)}
 .upRankMode{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.92}
@@ -62,7 +62,7 @@
 .upRank[data-r="Declassified"]{color:var(--muted);background:transparent}
 .upRank.none{color:var(--muted);background:transparent;font-weight:600;opacity:.75}
 .upActs{display:flex;gap:8px;flex-wrap:wrap}
-.upActs button,.upActs a{padding:10px 18px;border-radius:9px;cursor:pointer;font-size:14px;
+.upActs button,.upActs a{padding:10px 18px;border-radius:0;cursor:pointer;font-size:14px;
   border:1px solid var(--blue);background:var(--panel);color:var(--blue);text-decoration:none;
   display:inline-block;box-sizing:border-box}
 .upActs button:hover,.upActs a:hover{background:var(--blue);color:var(--on-brand,#fff)}
@@ -73,21 +73,21 @@
 .upReportBox button{border-color:var(--red);color:var(--red)}
 /* Достижения (идея «Achievements system»): сетка значков под прогрессом */
 .upAch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.upAch .ach{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;
+.upAch .ach{border:1px solid var(--line);border-radius:0;padding:5px 12px;font-size:12.5px;
   color:var(--muted);background:var(--panel);cursor:default}
 .upAch .ach.done{border-color:#d97706;color:#92400e;background:#fef3c7}
 .upAch .ach b{margin-right:4px}
 .upAchHead{font-size:12px;color:var(--muted);margin-top:12px;letter-spacing:.4px;text-transform:uppercase}
 
-.upAbout{border:1px dashed var(--line);border-radius:12px;padding:14px;margin-bottom:20px;
+.upAbout{border:1px dashed var(--line);border-radius:0;padding:14px;margin-bottom:20px;
   min-height:56px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .upAbout .empty{color:var(--muted)}
 .upAboutEdit{display:none}
-.upAboutEdit textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;
+.upAboutEdit textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:0;
   padding:11px;font:inherit;font-size:14.5px;resize:vertical;box-sizing:border-box}
 
 .upRow{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);
-  border-radius:12px;margin-bottom:9px;background:#fff}
+  border-radius:0;margin-bottom:9px;background:#fff}
 .upRow .ava{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:0 0 auto;
   background:var(--soft);display:flex;align-items:center;justify-content:center}
 .upRow .ava img{width:100%;height:100%;object-fit:contain}
@@ -96,7 +96,7 @@
 .upRow .who{flex:1 1 auto;min-width:0}
 .upRow .who a{color:var(--ink);text-decoration:none;font-weight:600}
 .upRow .who span{display:block;color:var(--muted);font-size:12.5px}
-.upRow button{padding:9px 14px;border-radius:8px;font-size:13px;cursor:pointer;
+.upRow button{padding:9px 14px;border-radius:0;font-size:13px;cursor:pointer;
   border:1px solid var(--line);background:var(--panel);color:var(--muted)}
 .upRow button.go{border-color:var(--green);color:var(--green)}
 .upRow button.go:hover{background:var(--green);color:#fff}
@@ -104,25 +104,25 @@
 .upRow button.bad:hover{background:var(--red);color:#fff}
 
 .upFolderBar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
-.upFolderChip{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;
+.upFolderChip{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:0;
   font-size:13px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--muted)}
 .upFolderChip[style*="--fc"]::before{content:'';width:8px;height:8px;border-radius:50%;
   background:var(--fc);flex:0 0 auto}
 .upFolderChip.on{border-color:var(--blue);color:var(--blue);background:var(--soft)}
 .upFolderChip b{font-style:normal;opacity:.65;margin-left:2px}
 .upFolderChip b:hover{opacity:1}
-.upFolderNew{padding:6px 12px;border-radius:20px;font-size:13px;cursor:pointer;
+.upFolderNew{padding:6px 12px;border-radius:0;font-size:13px;cursor:pointer;
   border:1px dashed var(--line);background:none;color:var(--muted)}
 .upFolderNew:hover{border-color:var(--blue);color:var(--blue)}
 .upFolderForm{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .upFolderForm .bfInput{margin-bottom:0;flex:1 1 160px}
 .upFolderForm input[type=color]{width:36px;height:36px;padding:2px;border:1px solid var(--line);
-  border-radius:8px;cursor:pointer}
+  border-radius:0;cursor:pointer}
 .upFolderAssign{margin-bottom:0;width:auto;flex:0 0 auto;padding:8px 10px;font-size:12.5px}
 
 .upGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
-.upSkin{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fff}
-.upSkin .art{background:var(--soft);border-radius:9px;padding:8px 0;margin-bottom:8px}
+.upSkin{border:1px solid var(--line);border-radius:0;padding:10px;text-align:center;background:#fff}
+.upSkin .art{background:var(--soft);border-radius:0;padding:8px 0;margin-bottom:8px}
 .upSkin .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .upSkin .rt{font-size:12.5px;font-weight:700}
 .upSkin .rt.pos{color:var(--green)} .upSkin .rt.neg{color:var(--red)}
@@ -142,35 +142,35 @@
 }
 .upProg{margin-top:8px}
 .upLvl{display:flex;align-items:center;gap:8px;font-size:13px}
-.upLvl .upXp{margin-left:auto;color:var(--muted,#6b7280);font-size:12px}
-.upStars{color:#111827;letter-spacing:1px}
-.upBar{height:8px;border-radius:6px;background:var(--line,#e5e7eb);overflow:hidden;margin-top:4px}
-.upBar i{display:block;height:100%;background:#111827}
+.upLvl .upXp{margin-left:auto;color:var(--muted,#595959);font-size:12px}
+.upStars{color:#000000;letter-spacing:1px}
+.upBar{height:8px;border-radius:0;background:var(--line,#dcdcdc);overflow:hidden;margin-top:4px}
+.upBar i{display:block;height:100%;background:#000000}
 .upBadges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.upBadge{padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:#eef2f8;color:#111827;border:1px solid #d7dee7}
-.upBadge.b-creator{background:#111827;color:#fff;border-color:#111827}
-.upBadge.b-veteran{background:#f1f3f6;border-color:#d7dee6;color:#111827}
-.upBadge.b-builder,.upBadge.b-builder2{background:#f1f3f6;border-color:#d7dee6;color:#111827}
-.upBadge.b-racer{background:#f1f3f6;border-color:#d7dee6;color:#111827}
-.upBadge.b-hunter{background:#f1f3f6;border-color:#d7dee6;color:#111827}
-.upBadge.b-survivor{background:#f1f3f6;border-color:#d7dee6;color:#111827}
-.upBadge.b-streak{background:#f1f3f6;border-color:#d7dee6;color:#111827}
+.upBadge{padding:3px 9px;border-radius:0;font-size:11.5px;font-weight:700;background:#f0f0f0;color:#000000;border:1px solid #d7dee7}
+.upBadge.b-creator{background:#000000;color:#fff;border-color:#000000}
+.upBadge.b-veteran{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
+.upBadge.b-builder,.upBadge.b-builder2{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
+.upBadge.b-racer{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
+.upBadge.b-hunter{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
+.upBadge.b-survivor{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
+.upBadge.b-streak{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
 /* Клановый бейдж (идея «maps crew badge»): фиолетовый, со знаком клана — замок со скрина */
-.upBadge.b-clan{background:#f1f3f6;border-color:#d7dee6;color:#111827}
-.upStatus{font-size:14px;margin-top:6px;color:var(--ink,#111827)}
-.upLink{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin-top:4px;color:var(--blue,#111827);text-decoration:none;word-break:break-all}
+.upBadge.b-clan{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
+.upStatus{font-size:14px;margin-top:6px;color:var(--ink,#000000)}
+.upLink{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin-top:4px;color:var(--blue,#000000);text-decoration:none;word-break:break-all}
 .upLink:hover{text-decoration:underline}
-.upRep{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13.5px;color:var(--muted,#6b7280)}
-.upRep b{color:var(--ink,#111827)}
-.upRep button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#d7dee7);background:var(--soft,#f3f4f6);color:var(--ink,#111827);cursor:pointer;font:inherit;font-size:13px;font-weight:600}
-.upRep button:hover{border-color:#9ca3af}
-.upRep button.on{background:var(--ink,#111827);color:var(--card,#fff);border-color:var(--ink,#111827)}
+.upRep{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13.5px;color:var(--muted,#595959)}
+.upRep b{color:var(--ink,#000000)}
+.upRep button{height:30px;padding:0 12px;border-radius:0;border:1px solid var(--line,#d7dee7);background:var(--soft,#f3f4f6);color:var(--ink,#000000);cursor:pointer;font:inherit;font-size:13px;font-weight:600}
+.upRep button:hover{border-color:#595959}
+.upRep button.on{background:var(--ink,#000000);color:var(--card,#fff);border-color:var(--ink,#000000)}
 </style>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
         <link rel="manifest" href="site.webmanifest">
-        <meta name="theme-color" content="#111827">
+        <meta name="theme-color" content="#000000">
         <link rel="canonical" href="https://aibrofist.online/users">
         <meta name="description" content="Player profiles, friends and their works.">
         <meta property="og:type" content="website">
@@ -196,15 +196,15 @@
   <div class="bfMsg" id="upMsg"></div>
 </div>
 
-<link rel="stylesheet" href="mobile.css?v=241">
+<link rel="stylesheet" href="mobile.css?v=243">
 <script src="i18n.js?v=253"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="skinAvatar.js?v=240" defer></script>
-<script src="shell.js?v=246"></script>
+<script src="shell.js?v=247"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=244" defer></script>
+<script src="account.js?v=245" defer></script>
 <script src="owner.js?v=246" defer></script>
 <script>
 (function () {
@@ -486,7 +486,7 @@
         + '</div>'
         + (isMe ? '<div class="upFolderForm" id="upFolderForm" style="display:none">'
             +   '<input class="bfInput" id="upFolderName" maxlength="30" placeholder="' + T('folderNamePh', 'Название папки') + '">'
-            +   '<input type="color" id="upFolderColor" value="#111827">'
+            +   '<input type="color" id="upFolderColor" value="#000000">'
             +   '<button class="go" id="upFolderSave">' + T('save', 'Сохранить') + '</button>'
             +   '<button class="bad" id="upFolderDelete" style="display:none">' + T('removeTxt', 'Удалить') + '</button>'
             +   '<button id="upFolderCancel">' + T('cancel', 'Отмена') + '</button>'
@@ -544,7 +544,7 @@
   function openFolderForm(folder) {
     editingFolderId = folder ? folder.id : null;
     $('upFolderName').value = folder ? folder.name : '';
-    $('upFolderColor').value = folder ? folder.color : '#111827';
+    $('upFolderColor').value = folder ? folder.color : '#000000';
     $('upFolderDelete').style.display = folder ? '' : 'none';
     $('upFolderForm').style.display = 'flex';
   }
@@ -592,7 +592,7 @@
     box.innerHTML = '<div class="bfHint">' + T('loading', 'Загрузка…') + '</div>';
     var form = me && !me.guest
       ? '<div style="display:flex;gap:8px;margin:8px 0 12px">'
-        + '<input id="upCmtText" maxlength="200" placeholder="' + esc(T('cmtPlaceholder', 'Написать что-нибудь…')) + '" style="flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font:13px sans-serif">'
+        + '<input id="upCmtText" maxlength="200" placeholder="' + esc(T('cmtPlaceholder', 'Написать что-нибудь…')) + '" style="flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:0;font:13px sans-serif">'
         + '<button class="go" id="upCmtSend">' + esc(T('msSend', 'Send')) + '</button></div>' : '';
     get('/profile/comments?name=' + encodeURIComponent(who)).then(function (d) {
       var list = (d && d.list) || [];
@@ -862,7 +862,7 @@
       get('/clanOf?name=' + encodeURIComponent(who)).then(function (c) {
         if (!c || !c.clan || !$('upClan')) return;
         var n = parseInt(String(c.clan.color).slice(1), 16);
-        var fg = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 170 ? '#111827' : '#ffffff';
+        var fg = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 170 ? '#000000' : '#ffffff';
         $('upClan').innerHTML = '<a href="clans?id=' + encodeURIComponent(c.clan.id) + '"><i style="background:'
           + esc(c.clan.color) + ';color:' + fg + '">' + esc(c.clan.tag) + '</i>' + esc(c.clan.name) + '</a>';
       }).catch(function () {});

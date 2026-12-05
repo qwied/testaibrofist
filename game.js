@@ -57,7 +57,7 @@
   var COLOR_NORMAL = '#000000';
   var COLOR_SEEKER = '#1e6fe0';   // цвет модели искателя в классике (см. applyColor)
   var COLOR_CAUGHT = '#f97316';   // цвет модели пойманного в классике (см. applyColor)
-  var COLOR_OUT    = '#9ca3af';   // гонка Last bro standing: выбывший до конца раунда
+  var COLOR_OUT    = '#595959';   // гонка Last bro standing: выбывший до конца раунда
   var COLOR_TEAM   = { red: '#dc2626', blue: '#2563eb', green: '#16a34a', yellow: '#ca8a04' };   // команды Team Battle
   var TEAM_ORDER   = ['red', 'blue', 'green', 'yellow'];
 
@@ -193,44 +193,44 @@
   var css = ''
     + '#gTop{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;gap:12px;align-items:center;'
     + 'padding:7px 12px;background:rgba(255,255,255,.9);font:13px sans-serif;flex-wrap:wrap}'
-    + '#gTop b{color:#111827}'
-    + '#gPracticeBadge{background:#f5f3ff;color:#7c3aed;border:1px solid #ddd6fe;border-radius:14px;'
+    + '#gTop b{color:#000000}'
+    + '#gPracticeBadge{background:#f2f2f2;color:#000000;border:1px solid #d9d9d9;border-radius:0;'
     + 'padding:3px 10px;font-weight:700;font-size:11px;white-space:nowrap}'
-    + '#gExit{margin-left:auto;background:#fff;color:#111827;border:1px solid #d7dee7;padding:7px 13px;'
-    + 'border-radius:8px;cursor:pointer;font-weight:bold;box-shadow:0 8px 20px -12px rgba(15,23,42,.35)}'
-    + '#gExit:active{background:#f2f7fd}'
-    + '#gDraw{background:#fff;color:#111827;border:1px solid #d7dee7;width:32px;height:32px;'
-    + 'border-radius:8px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}'
+    + '#gExit{margin-left:auto;background:#fff;color:#000000;border:1px solid #000000;padding:7px 13px;'
+    + 'border-radius:0;cursor:pointer;font-weight:bold;box-shadow:0 8px 20px -12px rgba(0,0,0,.35)}'
+    + '#gExit:active{background:#f0f0f0}'
+    + '#gDraw{background:#fff;color:#000000;border:1px solid #000000;width:32px;height:32px;'
+    + 'border-radius:0;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}'
     + '#gDraw svg{width:17px;height:17px;display:block;pointer-events:none}'
-    + '#gDraw:active{background:#f2f7fd}'
-    + '#gDraw.on{background:#111827;color:#fff;border-color:#111827}'
+    + '#gDraw:active{background:#f0f0f0}'
+    + '#gDraw.on{background:#000000;color:#fff;border-color:#000000}'
     + '#gDraw.limit{opacity:.4;cursor:default}'
     + '#gDraw.spam{background:#fee2e2;color:#ef4444;border-color:#fca5a5;cursor:default;'
     + 'font:700 9.5px sans-serif;letter-spacing:-.02em}'
-    + '#gDrawTarget{height:32px;max-width:110px;border:1px solid #d7dee7;border-radius:8px;'
-    + 'background:#fff;color:#111827;font:12px sans-serif;padding:0 4px}'
+    + '#gDrawTarget{height:32px;max-width:110px;border:1px solid #000000;border-radius:0;'
+    + 'background:#fff;color:#000000;font:12px sans-serif;padding:0 4px}'
     + '#gMap{position:fixed;right:12px;bottom:12px;z-index:60;background:rgba(255,255,255,.92);'
-    + 'border:1px solid #d7dee7;border-radius:9px;padding:8px 13px;font:12.5px sans-serif;max-width:46vw}'
-    + '#gMap .n{font-weight:bold;color:#111827;word-break:break-word}'
-    + '#gMap .a{color:#6b7280;margin-top:2px}'
+    + 'border:1px solid #000000;border-radius:0;padding:8px 13px;font:12.5px sans-serif;max-width:46vw}'
+    + '#gMap .n{font-weight:bold;color:#000000;word-break:break-word}'
+    + '#gMap .a{color:#595959;margin-top:2px}'
     + '#gMap .rate{margin-top:7px;display:flex;gap:6px;align-items:center}'
-    + '#gMap .rate button{border:1px solid #111827;background:#fff;color:#111827;border-radius:5px;'
+    + '#gMap .rate button{border:1px solid #000000;background:#fff;color:#000000;border-radius:0;'
     + 'padding:4px 11px;cursor:pointer;font-size:13px}'
     /* голосование за следующую карту — прямо в карточке карты, только во время охоты */
-    + '#gVote{margin-top:8px;padding-top:7px;border-top:1px solid #e5e7eb}'
-    + '#gVote .t{color:#6b7280;margin-bottom:5px}'
-    + '#gVote button{display:flex;align-items:center;gap:8px;width:100%;margin-top:4px;border:1px solid #d7dee7;'
-    + 'background:#fff;color:#111827;border-radius:6px;padding:4px 8px;cursor:pointer;font:12px sans-serif;text-align:left}'
+    + '#gVote{margin-top:8px;padding-top:7px;border-top:1px solid #dcdcdc}'
+    + '#gVote .t{color:#595959;margin-bottom:5px}'
+    + '#gVote button{display:flex;align-items:center;gap:8px;width:100%;margin-top:4px;border:1px solid #000000;'
+    + 'background:#fff;color:#000000;border-radius:0;padding:4px 8px;cursor:pointer;font:12px sans-serif;text-align:left}'
     + '#gVote button .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-    + '#gVote button .c{font-weight:bold;color:#6b7280}'
-    + '#gVote button.on{background:#111827;border-color:#111827;color:#fff}'
-    + '#gVote button.on .c{color:#e5e7eb}'
+    + '#gVote button .c{font-weight:bold;color:#595959}'
+    + '#gVote button.on{background:#000000;border-color:#000000;color:#fff}'
+    + '#gVote button.on .c{color:#dcdcdc}'
     // на телефоне общая высота кнопок 44px съела бы полэкрана на весь раунд — здесь пониже
     + 'html.is-mobile #gVote button,html.is-tablet #gVote button{min-height:30px;padding:3px 8px;margin-top:3px}'
     + '#gBanner{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;z-index:70;display:none;align-items:center;justify-content:center;'
     + 'flex-direction:column;gap:9px;background:rgba(255,255,255,.93);font:16px sans-serif;text-align:center;padding:24px}'
     + '#gBanner h2{margin:0;font-size:25px}'
-    + '#gBanner p{margin:0;color:#6b7280;max-width:420px}'
+    + '#gBanner p{margin:0;color:#595959;max-width:420px}'
     + '#gChat{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0}'
     + '#gMsg{width:1px}'
     /* Чат и Messages стоят парой в правом нижнем углу, над тач-пэдом:
@@ -238,10 +238,10 @@
        середине правого края или в противоположный угол не нужно.
        Отступ снизу 150px — высота пэда с запасом (см. #gMsgsBtn ниже). */
     + '#gTalk{display:none;position:fixed;right:14px;bottom:150px;z-index:61;'
-    + 'width:52px;height:52px;border-radius:50%;border:1px solid #d7dee7;background:#fff;'
-    + 'color:#111827;cursor:pointer;padding:0;align-items:center;justify-content:center;'
-    + 'box-shadow:0 8px 20px -10px rgba(15,23,42,.45)}'
-    + '#gTalk:active{background:#f2f7fd}'
+    + 'width:52px;height:52px;border-radius:50%;border:1px solid #000000;background:#fff;'
+    + 'color:#000000;cursor:pointer;padding:0;align-items:center;justify-content:center;'
+    + 'box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}'
+    + '#gTalk:active{background:#f0f0f0}'
     + '#gTalk svg{width:24px;height:24px;display:block;pointer-events:none}'
     + 'html.is-mobile #gTalk,html.is-tablet #gTalk{display:flex}'
     + 'html.is-mobile #gTalk,html.is-tablet #gTalk{width:58px;height:58px;touch-action:manipulation}'
@@ -255,7 +255,7 @@
     + 'padding:6px 10px;font-size:11.5px}'
     /* твой шанс стать искателем — плашка в правом верхнем углу */
     + '#gChance{position:fixed;top:52px;z-index:61;display:none;pointer-events:none;'
-    + 'background:rgba(15,23,42,.86);color:#e5e7eb;border-radius:9px;padding:6px 11px;'
+    + 'background:rgba(0,0,0,.86);color:#dcdcdc;border-radius:0;padding:6px 11px;'
     + 'font:600 12.5px sans-serif;box-shadow:0 8px 20px -12px rgba(0,0,0,.7);'
     + 'right:calc(12px + env(safe-area-inset-right,0px))}'
     + '#gChance b{color:#ffffff;font-size:14.5px;margin-left:5px}'
@@ -288,7 +288,7 @@
            Плашка не ловит нажатия — кнопки игры под ней работают. --- */
     + '#gRoul{position:fixed;top:52px;z-index:200;display:none;pointer-events:none;'
     + 'right:calc(12px + env(safe-area-inset-right,0px));'
-    + 'background:rgba(15,23,42,.86);border-radius:9px;padding:8px 0;'
+    + 'background:rgba(0,0,0,.86);border-radius:0;padding:8px 0;'
     + 'box-shadow:0 8px 20px -12px rgba(0,0,0,.7);width:150px;overflow:hidden;'
     + 'text-align:center;-webkit-user-select:none;user-select:none;'
     + '-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);'
@@ -296,7 +296,7 @@
     + '#gRoul.on{display:block}'
     + '#gRoulTrack{display:flex;align-items:center;will-change:transform}'
     + '.rName{flex:0 0 auto;width:150px;padding:2px 10px;white-space:nowrap;overflow:hidden;'
-    + 'text-overflow:ellipsis;color:#e5e7eb;font:700 14px/1.3 sans-serif}'
+    + 'text-overflow:ellipsis;color:#dcdcdc;font:700 14px/1.3 sans-serif}'
     + '.rName.rWin{color:#ffffff}'
     + '#gRoulRes{margin-top:4px;text-align:center;color:#fff;font:700 12.5px sans-serif;'
     + 'min-height:1.3em;opacity:0;transition:opacity .3s}'
@@ -318,85 +318,85 @@
            вне редактора. --- */
     + '#gScoresBox{display:none;position:fixed;top:52px;left:12px;z-index:61;min-width:150px;'
     + 'max-width:200px}'
-    + '#gScoresBtn{display:inline-block;padding:7px 16px;background:#111827;color:#fff;'
-    + 'border:none;border-radius:20px;cursor:pointer;font:700 12.5px sans-serif;'
-    + 'white-space:nowrap;box-shadow:0 8px 20px -12px rgba(15,23,42,.4)}'
+    + '#gScoresBtn{display:inline-block;padding:7px 16px;background:#000000;color:#fff;'
+    + 'border:none;border-radius:0;cursor:pointer;font:700 12.5px sans-serif;'
+    + 'white-space:nowrap;box-shadow:0 8px 20px -12px rgba(0,0,0,.4)}'
     + '#gScoresBtn:active{background:#000000}'
-    + '#gScoresBox.open #gScoresBtn{display:block;width:100%;border-radius:14px 14px 0 0}'
+    + '#gScoresBox.open #gScoresBtn{display:block;width:100%;border-radius:0 14px 0 0}'
     + '#gScoresList{display:none;max-height:24vh;overflow-y:auto;padding:8px 10px;font:12px sans-serif;'
     + 'background:rgba(255,255,255,.96);border-radius:0 0 12px 12px;'
-    + 'box-shadow:0 8px 20px -12px rgba(15,23,42,.4)}'
+    + 'box-shadow:0 8px 20px -12px rgba(0,0,0,.4)}'
     + '#gScoresBox.open #gScoresList{display:block}'
-    + '#gScoresBox.open #gScoresList:empty{display:none}#gScoresBox.open #gScoresBtn:only-child{border-radius:20px}'
+    + '#gScoresBox.open #gScoresList:empty{display:none}#gScoresBox.open #gScoresBtn:only-child{border-radius:0}'
     + '#gScoresList{font-family:inherit;font-size:12.5px}'
     + '.gScoreRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;color:#191919}'
-    + '.gScoreRow.me{font-weight:bold;color:#111827}'
-    + '.gScoreRow b{color:#111827;flex:0 0 auto}'
+    + '.gScoreRow.me{font-weight:bold;color:#000000}'
+    + '.gScoreRow b{color:#000000;flex:0 0 auto}'
     + '.gScoreN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '.gScoreAmt{display:flex;align-items:center;gap:5px;flex:0 0 auto}'
     /* тот же приём, что и .upScoreBadge на profile — «Scores» не отдельным
        заголовком над списком, а прямо рядом с числом, у каждой строки и
        у собственного счёта в самой кнопке-шапке */
-    + '.gScoreBadge{display:inline-block;padding:2px 8px;border-radius:14px;font-size:9px;'
-    + 'font-weight:700;color:#fff;background:#111827;text-transform:uppercase;letter-spacing:.02em}'
-    + '.gScoreRow.me .gScoreBadge{background:#111827}'
+    + '.gScoreBadge{display:inline-block;padding:2px 8px;border-radius:0;font-size:9px;'
+    + 'font-weight:700;color:#fff;background:#000000;text-transform:uppercase;letter-spacing:.02em}'
+    + '.gScoreRow.me .gScoreBadge{background:#000000}'
     + '#gScoresBtn .gScoreBadge{background:rgba(255,255,255,.25)}'
     + '#gScoresBtn b{color:#fff}'
-    + '#gScoresEmpty{color:#8b93a1}'
+    + '#gScoresEmpty{color:#595959}'
     + 'html.is-mobile #gScoresBox,html.is-tablet #gScoresBox{top:44px}'
     /* --- личные сообщения (Messages) прямо в игре, левый нижний угол:
            та же переписка, что и на messages.html, чтобы не выходить
            из матча ради ответа. Во всех режимах, не только в Race. --- */
     + '#gMsgsBtn{display:none;position:fixed;bottom:14px;left:12px;z-index:61;'
-    + 'width:44px;height:44px;padding:0;background:rgba(255,255,255,.92);color:#111827;'
-    + 'border:1px solid #d7dee7;border-radius:50%;cursor:pointer;line-height:1;'
+    + 'width:44px;height:44px;padding:0;background:rgba(255,255,255,.92);color:#000000;'
+    + 'border:1px solid #000000;border-radius:50%;cursor:pointer;line-height:1;'
     + 'align-items:center;justify-content:center;'
-    + 'box-shadow:0 8px 20px -12px rgba(15,23,42,.4)}'
+    + 'box-shadow:0 8px 20px -12px rgba(0,0,0,.4)}'
     + '#gMsgsBtn svg{width:20px;height:20px;display:block;pointer-events:none}'
-    + '#gMsgsBtn:active{background:#f2f7fd}'
+    + '#gMsgsBtn:active{background:#f0f0f0}'
     + '#gMsgsBadge{display:none;position:fixed;bottom:41px;left:39px;z-index:62;min-width:16px;'
-    + 'height:16px;padding:0 3px;border-radius:9px;background:#ef4444;color:#fff;'
+    + 'height:16px;padding:0 3px;border-radius:0;background:#ef4444;color:#fff;'
     + 'font:700 10px/16px sans-serif;text-align:center;pointer-events:none}'
     + '#gMsgsBadge.on{display:block}'
     + '#gMsgsPanel{display:none;flex-direction:column;position:fixed;bottom:64px;left:12px;z-index:61;'
     + 'width:280px;max-width:calc(100vw - 24px);height:360px;max-height:60vh;'
-    + 'background:rgba(255,255,255,.98);border:1px solid #d7dee7;border-radius:12px;overflow:hidden;'
-    + 'box-shadow:0 10px 30px -12px rgba(15,23,42,.5);font:13px sans-serif}'
+    + 'background:rgba(255,255,255,.98);border:1px solid #000000;border-radius:0;overflow:hidden;'
+    + 'box-shadow:0 10px 30px -12px rgba(0,0,0,.5);font:13px sans-serif}'
     + '#gMsgsPanel.on{display:flex}'
     + '#gMsgsHead{display:flex;align-items:center;gap:6px;padding:9px 11px;'
     + 'border-bottom:1px solid #eef1f5;font-weight:700;color:#191919;flex:0 0 auto}'
-    + '#gMsgsBack{display:none;border:none;background:none;color:#111827;cursor:pointer;'
+    + '#gMsgsBack{display:none;border:none;background:none;color:#000000;cursor:pointer;'
     + 'font-size:14px;font-weight:700;padding:0}'
     + '#gMsgsBack.on{display:inline}'
     + '#gMsgsTitle{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}'
-    + '#gMsgsNewBtn{border:none;background:none;color:#111827;cursor:pointer;font-size:18px;'
+    + '#gMsgsNewBtn{border:none;background:none;color:#000000;cursor:pointer;font-size:18px;'
     + 'line-height:1;padding:0 2px}'
     + '#gMsgsList{flex:1;overflow-y:auto}'
     + '.gMsgsRow{display:block;width:100%;text-align:left;padding:8px 11px;border:none;'
     + 'background:none;cursor:pointer;border-bottom:1px solid #f3f5f8;color:#191919}'
     + '.gMsgsRow:active{background:#f7f9fb}'
     + '.gMsgsRowName{font-weight:700;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-    + '.gMsgsRowPrev{font-size:11.5px;color:#8b93a1;overflow:hidden;text-overflow:ellipsis;'
+    + '.gMsgsRowPrev{font-size:11.5px;color:#595959;overflow:hidden;text-overflow:ellipsis;'
     + 'white-space:nowrap;margin-top:1px}'
-    + '.gMsgsDot{display:inline-block;min-width:15px;height:15px;border-radius:8px;background:#111827;'
+    + '.gMsgsDot{display:inline-block;min-width:15px;height:15px;border-radius:0;background:#000000;'
     + 'color:#fff;font:700 10px/15px sans-serif;text-align:center;margin-left:5px;padding:0 3px}'
-    + '#gMsgsEmpty{padding:16px 11px;color:#8b93a1;text-align:center;font-size:12.5px}'
+    + '#gMsgsEmpty{padding:16px 11px;color:#595959;text-align:center;font-size:12.5px}'
     + '#gMsgsThread{display:none;flex-direction:column;flex:1;min-height:0}'
     + '#gMsgsThread.on{display:flex}'
     + '#gMsgsBody{flex:1;overflow-y:auto;padding:9px 11px;display:flex;flex-direction:column;gap:6px}'
-    + '.gMsgsBubble{max-width:82%;padding:6px 10px;border-radius:12px;font-size:12.5px;'
+    + '.gMsgsBubble{max-width:82%;padding:6px 10px;border-radius:0;font-size:12.5px;'
     + 'line-height:1.3;word-break:break-word}'
-    + '.gMsgsBubble.me{align-self:flex-end;background:#111827;color:#fff;border-bottom-right-radius:3px}'
+    + '.gMsgsBubble.me{align-self:flex-end;background:#000000;color:#fff;border-bottom-right-radius:3px}'
     + '.gMsgsBubble.them{align-self:flex-start;background:#f0f3f7;color:#191919;border-bottom-left-radius:3px}'
     + '.gMsgsWhen{display:block;margin-top:2px;font-size:10px;opacity:.65;text-align:right}'
     + '#gMsgsSend{display:flex;gap:6px;padding:8px;border-top:1px solid #eef1f5;flex:0 0 auto}'
-    + '#gMsgsInput{flex:1;font-size:13px;padding:7px 9px;border:1px solid #d7dee7;border-radius:8px;min-width:0}'
-    + '#gMsgsSendBtn{padding:7px 12px;border-radius:8px;border:1px solid #111827;background:#111827;'
+    + '#gMsgsInput{flex:1;font-size:13px;padding:7px 9px;border:1px solid #000000;border-radius:0;min-width:0}'
+    + '#gMsgsSendBtn{padding:7px 12px;border-radius:0;border:1px solid #000000;background:#000000;'
     + 'color:#fff;cursor:pointer;font-weight:700;font-size:12.5px}'
     + '#gMsgsNewRow{display:none;gap:6px;padding:8px 11px;border-bottom:1px solid #eef1f5;flex:0 0 auto}'
     + '#gMsgsNewRow.on{display:flex}'
-    + '#gMsgsNewInput{flex:1;font-size:13px;padding:7px 9px;border:1px solid #d7dee7;border-radius:8px;min-width:0}'
-    + '#gMsgsNewOk{padding:7px 12px;border-radius:8px;border:1px solid #111827;background:#111827;'
+    + '#gMsgsNewInput{flex:1;font-size:13px;padding:7px 9px;border:1px solid #000000;border-radius:0;min-width:0}'
+    + '#gMsgsNewOk{padding:7px 12px;border-radius:0;border:1px solid #000000;background:#000000;'
     + 'color:#fff;cursor:pointer;font-weight:700;font-size:12.5px}'
     /* На телефоне (тач-пад для движения снизу, #pad в game.html) прежний
        отступ 100px оказался МЕНЬШЕ реальной высоты пэда (74px кнопки +
@@ -423,8 +423,8 @@
     // по центру через margin:auto и max-content, а не left:50% — иначе ширину режет половина экрана
     + '#gWar,#gAdv{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;'
     + 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);'
-    + 'background:rgba(255,255,255,.94);border:1px solid #d7dee7;border-radius:12px;padding:6px 8px;'
-    + 'box-shadow:0 8px 20px -12px rgba(15,23,42,.45);font:13px sans-serif;color:#111827}'
+    + 'background:rgba(255,255,255,.94);border:1px solid #000000;border-radius:0;padding:6px 8px;'
+    + 'box-shadow:0 8px 20px -12px rgba(0,0,0,.45);font:13px sans-serif;color:#000000}'
     + 'html.is-mobile #gWar,html.is-tablet #gWar,html.is-mobile #gAdv,html.is-tablet #gAdv{bottom:calc(122px + env(safe-area-inset-bottom,0px));font-size:11px;gap:3px;'
     + 'padding:4px 5px;flex-wrap:nowrap}'
     + 'html.is-mobile #gWar .wName,html.is-tablet #gWar .wName,html.is-mobile #gWar .wKey,html.is-tablet #gWar .wKey{display:none}'
@@ -433,91 +433,91 @@
     + 'html.is-mobile .wSlot,html.is-tablet .wSlot{padding:2px 5px;min-height:30px;display:inline-flex;align-items:center;gap:2px}'
     + '.wIco{width:15px;height:15px;vertical-align:-3px;margin-right:3px}'
     + 'html.is-mobile .wIco,html.is-tablet .wIco{margin-right:1px}'
-    + '.wCoin{display:inline-block;width:12px;height:12px;border-radius:50%;background:#9aa2af;border:2px solid #4b5563;'
+    + '.wCoin{display:inline-block;width:12px;height:12px;border-radius:50%;background:#9aa2af;border:2px solid #4d4d4d;'
     + 'vertical-align:-3px;margin-right:4px;box-sizing:border-box}'
-    + '.wHp{position:relative;display:inline-block;width:120px;height:20px;border-radius:6px;background:#e5e7eb;overflow:hidden}'
+    + '.wHp{position:relative;display:inline-block;width:120px;height:20px;border-radius:0;background:#dcdcdc;overflow:hidden}'
     + '.wHp i{position:absolute;left:0;top:0;bottom:0;background:#22c55e;transition:width .15s}'
     + '.wHp em{position:relative;display:block;text-align:center;font-style:normal;font-weight:700;line-height:20px;font-size:12px}'
-    + '.wSlot{border:1px solid #d7dee7;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font:inherit;color:#111827;'
+    + '.wSlot{border:1px solid #000000;background:#fff;border-radius:0;padding:4px 8px;cursor:pointer;font:inherit;color:#000000;'
     + 'min-height:30px;touch-action:manipulation}'
-    + '.wSlot small{color:#6b7280;margin-right:3px}'
-    + '.wSlot.on{background:#111827;color:#fff;border-color:#111827}'
+    + '.wSlot small{color:#595959;margin-right:3px}'
+    + '.wSlot.on{background:#000000;color:#fff;border-color:#000000}'
     + '.wSlot.on small{color:#d1d5db}'
     + '.wSlot.empty{opacity:.5}'
-    + '.wTok{white-space:nowrap}.wTok b{color:#111827}'
-    + '.wShop{border:none;background:#111827;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-weight:700;'
+    + '.wTok{white-space:nowrap}.wTok b{color:#000000}'
+    + '.wShop{border:none;background:#000000;color:#fff;border-radius:0;padding:6px 10px;cursor:pointer;font:inherit;font-weight:700;'
     + 'min-height:30px;touch-action:manipulation}'
     + '.wShop small{opacity:.7;font-weight:400}'
     + '#gShop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(380px,calc(100vw - 24px));'
-    + 'max-height:calc(100vh - 40px);overflow:auto;background:#fff;border:1px solid #d7dee7;border-radius:14px;'
-    + 'box-shadow:0 20px 50px -20px rgba(15,23,42,.6);font:14px sans-serif;color:#111827;padding:12px}'
+    + 'max-height:calc(100vh - 40px);overflow:auto;background:#fff;border:1px solid #000000;border-radius:0;'
+    + 'box-shadow:0 20px 50px -20px rgba(0,0,0,.6);font:14px sans-serif;color:#000000;padding:12px}'
     + '.shHead{display:flex;align-items:center;gap:10px;margin-bottom:8px}'
     + '.shHead b{font-size:17px}.shHead span{color:#b45309;font-weight:700;margin-left:auto}'
-    + '.shX{border:none;background:#f3f4f6;border-radius:8px;width:32px;height:32px;font-size:20px;cursor:pointer;color:#111827}'
-    + '.shRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef0f3}'
-    + '.shTxt{flex:1;min-width:0}.shTxt b{display:block}.shTxt span{display:block;color:#6b7280;font-size:12.5px}'
-    + '.shBuy{border:none;background:#111827;color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:700;white-space:nowrap}'
-    + '.shBuy:disabled{background:#d1d5db;color:#6b7280;cursor:default}'
-    + '.shHint{color:#6b7280;font-size:12px;margin-top:6px}'
+    + '.shX{border:none;background:#f3f4f6;border-radius:0;width:32px;height:32px;font-size:20px;cursor:pointer;color:#000000}'
+    + '.shRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f0f0f0}'
+    + '.shTxt{flex:1;min-width:0}.shTxt b{display:block}.shTxt span{display:block;color:#595959;font-size:12.5px}'
+    + '.shBuy{border:none;background:#000000;color:#fff;border-radius:0;padding:8px 12px;cursor:pointer;font:inherit;font-weight:700;white-space:nowrap}'
+    + '.shBuy:disabled{background:#d1d5db;color:#595959;cursor:default}'
+    + '.shHint{color:#595959;font-size:12px;margin-top:6px}'
     /* кнопка удара — между стрелками и прыжком, под большой палец правой руки */
     + '#gAtk{position:fixed;right:calc(122px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));'
     + 'z-index:61;width:64px;height:64px;border-radius:50%;border:none;'
-    + 'background:#dc2626;color:#fff;align-items:center;justify-content:center;box-shadow:0 8px 20px -10px rgba(15,23,42,.5);'
+    + 'background:#dc2626;color:#fff;align-items:center;justify-content:center;box-shadow:0 8px 20px -10px rgba(0,0,0,.5);'
     + 'touch-action:none;-webkit-tap-highlight-color:transparent;padding:0}'
     + '#gAtk svg{width:30px;height:30px;display:block;pointer-events:none}'
     + '#gAtk:active{transform:scale(.93)}'
     + 'html:not(.is-mobile):not(.is-tablet) #gAtk{display:none!important}'
     /* «Приключение»: класс на нижней панели и выбор класса в лобби (см. renderAdvPick) */
-    + '.advCls{font-weight:700;padding:0 4px}#gAdvHeal:disabled{background:#9ca3af}'
+    + '.advCls{font-weight:700;padding:0 4px}#gAdvHeal:disabled{background:#595959}'
     // панель приключения узкая — на телефоне ей место внизу между стрелками и кнопками, а не поверх бойца
     + 'html.is-mobile #gAdv,html.is-tablet #gAdv{bottom:calc(14px + env(safe-area-inset-bottom,0px))}'
     + '#gAdvPick{position:fixed;left:0;right:0;margin:0 auto;width:min(560px,calc(100vw - 24px));bottom:calc(16px + env(safe-area-inset-bottom,0px));'
-    + 'z-index:61;background:#fff;border:1px solid #d7dee7;border-radius:14px;box-shadow:0 20px 50px -20px rgba(15,23,42,.55);'
-    + 'font:14px sans-serif;color:#111827;padding:10px 12px;box-sizing:border-box}'
+    + 'z-index:61;background:#fff;border:1px solid #000000;border-radius:0;box-shadow:0 20px 50px -20px rgba(0,0,0,.55);'
+    + 'font:14px sans-serif;color:#000000;padding:10px 12px;box-sizing:border-box}'
     + 'html.is-mobile #gAdvPick{bottom:calc(122px + env(safe-area-inset-bottom,0px))}'
     + '.apHead{font-weight:700;margin-bottom:8px}.apRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}'
-    + '.apCls{text-align:left;border:1px solid #d7dee7;background:#f8fafc;border-radius:10px;padding:8px;cursor:pointer;font:inherit;color:#111827;'
+    + '.apCls{text-align:left;border:1px solid #000000;background:#f5f5f5;border-radius:0;padding:8px;cursor:pointer;font:inherit;color:#000000;'
     + 'display:flex;flex-direction:column;gap:3px;touch-action:manipulation}'
-    + '.apCls span{font-size:12px;color:#4b5563;line-height:1.3}.apCls small{font-size:11.5px;color:#6b7280}'
-    + '.apCls.on{border-color:#111827;box-shadow:inset 0 0 0 1px #111827;background:#fff}'
+    + '.apCls span{font-size:12px;color:#4d4d4d;line-height:1.3}.apCls small{font-size:11.5px;color:#595959}'
+    + '.apCls.on{border-color:#000000;box-shadow:inset 0 0 0 1px #000000;background:#fff}'
     /* «Вечеринка»: панель мини-игры поверх карты (см. partySet) */
     // слева, ниже полосы сообщений под шапкой — они её не перекрывают; на телефоне — по центру
     + '#gParty{position:fixed;left:12px;top:122px;z-index:62;width:min(420px,calc(100vw - 24px));'
-    + 'max-height:calc(100vh - 210px);overflow:auto;background:#fff;border:1px solid #d7dee7;border-radius:14px;'
-    + 'box-shadow:0 20px 50px -20px rgba(15,23,42,.55);font:14px sans-serif;color:#111827;padding:10px 12px;box-sizing:border-box}'
+    + 'max-height:calc(100vh - 210px);overflow:auto;background:#fff;border:1px solid #000000;border-radius:0;'
+    + 'box-shadow:0 20px 50px -20px rgba(0,0,0,.55);font:14px sans-serif;color:#000000;padding:10px 12px;box-sizing:border-box}'
     + '@media (max-width:900px){#gParty{left:0;right:0;margin:0 auto}}'
     + 'html.is-mobile #gParty{left:0;right:0;margin:0 auto;top:50px;width:min(480px,calc(100vw - 24px))}'
-    + '.pHead{display:flex;align-items:baseline;gap:10px}.pHead b{font-size:16px}#gPSub{color:#6b7280;font-size:13px}'
+    + '.pHead{display:flex;align-items:baseline;gap:10px}.pHead b{font-size:16px}#gPSub{color:#595959;font-size:13px}'
     + '.pT{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}'
-    + '.pBar{height:4px;background:#eef0f3;border-radius:4px;margin:6px 0 8px;overflow:hidden}'
-    + '.pBar i{display:block;height:100%;width:100%;background:#111827;transition:width .25s linear}'
+    + '.pBar{height:4px;background:#f0f0f0;border-radius:0;margin:6px 0 8px;overflow:hidden}'
+    + '.pBar i{display:block;height:100%;width:100%;background:#000000;transition:width .25s linear}'
     + '.pQ{font-weight:700;font-size:16px;margin:4px 0 10px;line-height:1.3}'
     + '.pOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
-    + '.pOpt{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid #d7dee7;background:#f8fafc;border-radius:10px;'
-    + 'padding:10px;cursor:pointer;font:inherit;color:#111827;min-height:46px;touch-action:manipulation}'
-    + '.pOpt small{flex:none;width:22px;height:22px;border-radius:6px;background:#111827;color:#fff;display:flex;align-items:center;'
+    + '.pOpt{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid #000000;background:#f5f5f5;border-radius:0;'
+    + 'padding:10px;cursor:pointer;font:inherit;color:#000000;min-height:46px;touch-action:manipulation}'
+    + '.pOpt small{flex:none;width:22px;height:22px;border-radius:0;background:#000000;color:#fff;display:flex;align-items:center;'
     + 'justify-content:center;font-size:12px;font-weight:700}'
-    + '.pOpt.mine{border-color:#111827;box-shadow:inset 0 0 0 1px #111827}.pOpt.ok{background:#dcfce7;border-color:#16a34a}'
-    + '.pOpt.bad{background:#fee2e2;border-color:#dc2626}.pOpt:disabled{cursor:default;color:#111827}'
+    + '.pOpt.mine{border-color:#000000;box-shadow:inset 0 0 0 1px #000000}.pOpt.ok{background:#dcfce7;border-color:#16a34a}'
+    + '.pOpt.bad{background:#fee2e2;border-color:#dc2626}.pOpt:disabled{cursor:default;color:#000000}'
     + '.pWord{margin:2px 0 8px}.pHint{font-family:monospace;font-size:18px;letter-spacing:2px}'
     // в game.html любой canvas растянут поверх страницы (это поле игры) — доске и модели место в панели
     + '#gParty canvas{position:static;inset:auto}'
-    + '#gPBoard{display:block;width:100%;aspect-ratio:480/300;background:#fff;border:1px solid #d7dee7;border-radius:10px;touch-action:none}'
-    + '#gPGrid{display:block;width:min(240px,60vw);aspect-ratio:1;margin:0 auto;border:1px solid #d7dee7;border-radius:8px;'
+    + '#gPBoard{display:block;width:100%;aspect-ratio:480/300;background:#fff;border:1px solid #000000;border-radius:0;touch-action:none}'
+    + '#gPGrid{display:block;width:min(240px,60vw);aspect-ratio:1;margin:0 auto;border:1px solid #000000;border-radius:0;'
     + 'touch-action:none;image-rendering:pixelated}'
     + '.pTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;justify-content:center}'
-    + '.pSw{width:26px;height:26px;border-radius:50%;border:2px solid #d7dee7;cursor:pointer;padding:0}'
-    + '.pSw.on{border-color:#111827;box-shadow:inset 0 0 0 2px #fff}.pErase{background:#fff;font-weight:700;color:#6b7280}'
-    + '.pBtn{border:none;background:#111827;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit;font-weight:700}'
-    + '.pBtn.on{background:#4b5563}'
-    + '.pGuess{display:flex;gap:8px;margin-top:8px}.pGuess input{flex:1;min-width:0;border:1px solid #d7dee7;border-radius:8px;'
-    + 'padding:8px 10px;font:inherit;color:#111827;background:#fff}'
-    + '.pMsg{color:#6b7280;font-size:13px;margin-top:6px;min-height:16px;text-align:center}'
+    + '.pSw{width:26px;height:26px;border-radius:50%;border:2px solid #000000;cursor:pointer;padding:0}'
+    + '.pSw.on{border-color:#000000;box-shadow:inset 0 0 0 2px #fff}.pErase{background:#fff;font-weight:700;color:#595959}'
+    + '.pBtn{border:none;background:#000000;color:#fff;border-radius:0;padding:7px 12px;cursor:pointer;font:inherit;font-weight:700}'
+    + '.pBtn.on{background:#4d4d4d}'
+    + '.pGuess{display:flex;gap:8px;margin-top:8px}.pGuess input{flex:1;min-width:0;border:1px solid #000000;border-radius:0;'
+    + 'padding:8px 10px;font:inherit;color:#000000;background:#fff}'
+    + '.pMsg{color:#595959;font-size:13px;margin-top:6px;min-height:16px;text-align:center}'
     + '.pStars{display:flex;gap:6px;justify-content:center;margin-top:8px}'
-    + '.pStar{width:40px;height:40px;border-radius:10px;border:1px solid #d7dee7;background:#f8fafc;color:#cbd5e1;font-size:22px;cursor:pointer}'
-    + '.pStar.on{color:#111827;border-color:#111827}.pStar:disabled{opacity:.5;cursor:default}'
-    + '.pScore{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding-top:8px;border-top:1px solid #eef0f3;font-size:12.5px;color:#4b5563}'
-    + '.pScore .me{color:#111827;font-weight:700}'
+    + '.pStar{width:40px;height:40px;border-radius:0;border:1px solid #000000;background:#f5f5f5;color:#cbd5e1;font-size:22px;cursor:pointer}'
+    + '.pStar.on{color:#000000;border-color:#000000}.pStar:disabled{opacity:.5;cursor:default}'
+    + '.pScore{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding-top:8px;border-top:1px solid #f0f0f0;font-size:12.5px;color:#4d4d4d}'
+    + '.pScore .me{color:#000000;font-weight:700}'
     ;
 
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -532,14 +532,14 @@
     // прогресс по карте гонки, % пути от старта до финиша (идея «как в GD»)
     + '<span id="gProgBox" style="display:none"><span id="gLblProg">Прогресс</span>: <b id="gProg">0%</b></span>'
     // пропуск карты голосованием (идея «skip map»): больше половины игроков — карта меняется
-    + '<button id="gSkip" style="display:none;padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#fff;'
-    + 'color:#111827;font:700 12px sans-serif;cursor:pointer;white-space:nowrap"></button>'
+    + '<button id="gSkip" style="display:none;padding:4px 9px;border-radius:0;border:1px solid #000000;background:#fff;'
+    + 'color:#000000;font:700 12px sans-serif;cursor:pointer;white-space:nowrap"></button>'
     // приватная комната (см. isPrivateRoom в server.js): код, по клику — ссылка в буфер
-    + '<button id="gPriv" style="display:none;padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#fff;'
-    + 'color:#111827;font:700 12px ui-monospace,monospace;letter-spacing:1px;cursor:pointer;white-space:nowrap"></button>'
+    + '<button id="gPriv" style="display:none;padding:4px 9px;border-radius:0;border:1px solid #000000;background:#fff;'
+    + 'color:#000000;font:700 12px ui-monospace,monospace;letter-spacing:1px;cursor:pointer;white-space:nowrap"></button>'
     // настройки своей комнаты — только хосту приватной комнаты пряток (см. hsHostCfg в server.js)
-    + '<button id="gHost" style="display:none;padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#fff;'
-    + 'color:#111827;font:700 12px sans-serif;cursor:pointer;white-space:nowrap"></button>'
+    + '<button id="gHost" style="display:none;padding:4px 9px;border-radius:0;border:1px solid #000000;background:#fff;'
+    + 'color:#000000;font:700 12px sans-serif;cursor:pointer;white-space:nowrap"></button>'
     // счёт команд в Capture the Flag и Domination (см. renderTeamHud)
     + '<span id="gTeamBox" style="display:none"></span>'
     // жизни на карте гонки (см. raceLives в движке) — только если карта их задаёт
@@ -561,7 +561,7 @@
     + '<button data-v="-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" '
     + 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px">'
     + '<path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></button>'
-    + '<span id="gRating" style="color:#6b7280"></span></div>'
+    + '<span id="gRating" style="color:#595959"></span></div>'
     + '<div id="gVote" style="display:none"><div class="t" id="gVoteT">Next map</div><div id="gVoteOpts"></div></div></div>'
     + '<div id="gBanner"><h2 id="gbT"></h2><p id="gbP"></p></div>'
     + '<div id="gRoul"><div id="gRoulView"><div id="gRoulTrack"></div></div>'
@@ -665,14 +665,14 @@
     var b = $('gEmo');
     if (!b) return;
     b.title = TR('emoTitle', 'Эмоции');
-    b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;border-radius:8px;border:1px solid #d7dee7;background:#fff;color:#111827;cursor:pointer';
+    b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;border-radius:0;border:1px solid #000000;background:#fff;color:#000000;cursor:pointer';
     var box = document.createElement('div');
     box.id = 'gEmoBox';
-    box.style.cssText = 'position:fixed;z-index:70;display:none;background:#fff;color:#111827;border:1px solid #d7dee7;border-radius:12px;'
-      + 'padding:8px 10px 10px;box-shadow:0 14px 30px -14px rgba(15,23,42,.55);font:700 14px sans-serif;min-width:150px';
+    box.style.cssText = 'position:fixed;z-index:70;display:none;background:#fff;color:#000000;border:1px solid #000000;border-radius:0;'
+      + 'padding:8px 10px 10px;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);font:700 14px sans-serif;min-width:150px';
     document.body.appendChild(box);
     function render() {
-      var btn = 'display:block;width:100%;margin-top:6px;padding:6px 10px;border-radius:8px;border:2px solid #93c5fd;background:#f8fafc;color:#4f46e5;font:800 15px sans-serif;cursor:pointer';
+      var btn = 'display:block;width:100%;margin-top:6px;padding:6px 10px;border-radius:0;border:2px solid #93c5fd;background:#f5f5f5;color:#4f46e5;font:800 15px sans-serif;cursor:pointer';
       box.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;text-align:center">' + esc(TR('emoTitle', 'Эмоции')) + '</b>'
         + '<button data-emo="x" style="width:22px;height:22px;border-radius:50%;border:1.5px solid #f87171;background:#fff;color:#ef4444;font:700 12px sans-serif;cursor:pointer;padding:0">&times;</button></div>'
         + '<button data-emo="sit" style="' + btn + '">' + esc(TR('emoSit', 'Сесть')) + '</button>'
@@ -705,14 +705,14 @@
     if (!b) return;
     b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     b.title = TR('hsMenuTip', 'Прятки: роль, сдаться, камера');
-    b.style.cssText = 'display:none;padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#fff;color:#111827;font:700 13px sans-serif;cursor:pointer';
+    b.style.cssText = 'display:none;padding:4px 9px;border-radius:0;border:1px solid #000000;background:#fff;color:#000000;font:700 13px sans-serif;cursor:pointer';
     var box = document.createElement('div');
     box.id = 'gHsBox';
-    box.style.cssText = 'position:fixed;z-index:70;display:none;background:#fff;color:#111827;border:1px solid #d7dee7;border-radius:12px;'
-      + 'padding:10px;box-shadow:0 14px 30px -14px rgba(15,23,42,.55);font:600 13px sans-serif;min-width:210px';
+    box.style.cssText = 'position:fixed;z-index:70;display:none;background:#fff;color:#000000;border:1px solid #000000;border-radius:0;'
+      + 'padding:10px;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);font:600 13px sans-serif;min-width:210px';
     document.body.appendChild(box);
-    function opt(v, t) { return '<button data-pref="' + v + '" style="flex:1;padding:5px 6px;border-radius:8px;border:1px solid ' + (hsPref === v ? '#111827;background:#111827;color:#fff' : '#d7dee7;background:#f9fafb;color:#111827') + ';font:600 12px sans-serif;cursor:pointer">' + esc(t) + '</button>'; }
-    function big(k, t, col) { return '<button data-hs="' + k + '" style="display:block;width:100%;margin-top:8px;padding:7px;border-radius:8px;border:2px solid ' + col + ';background:#fff;color:' + col + ';font:800 13px sans-serif;cursor:pointer">' + esc(t) + '</button>'; }
+    function opt(v, t) { return '<button data-pref="' + v + '" style="flex:1;padding:5px 6px;border-radius:0;border:1px solid ' + (hsPref === v ? '#000000;background:#000000;color:#fff' : '#000000;background:#f5f5f5;color:#000000') + ';font:600 12px sans-serif;cursor:pointer">' + esc(t) + '</button>'; }
+    function big(k, t, col) { return '<button data-hs="' + k + '" style="display:block;width:100%;margin-top:8px;padding:7px;border-radius:0;border:2px solid ' + col + ';background:#fff;color:' + col + ';font:800 13px sans-serif;cursor:pointer">' + esc(t) + '</button>'; }
     function render() {
       var inRound = phase === 'round', hider = me.role !== 'seeker' && !me.caught;
       box.innerHTML = '<div style="margin-bottom:6px">' + esc(TR('hsPrefLbl', 'Хочу в следующем раунде:')) + '</div>'
@@ -779,8 +779,8 @@
       var b = document.createElement('div');
       b.id = 'gSpecBadge';
       b.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;'
-        + 'background:rgba(17,24,39,.82);color:#e2e8f0;font:700 13px/1.4 sans-serif;padding:6px 14px;'
-        + 'border-radius:999px;border:1px solid rgba(226,232,240,.35);pointer-events:none;display:none;';
+        + 'background:rgba(0,0,0,.82);color:#e0e0e0;font:700 13px/1.4 sans-serif;padding:6px 14px;'
+        + 'border-radius:0;border:1px solid rgba(226,232,240,.35);pointer-events:none;display:none;';
       document.body.appendChild(b);
       b.style.display = '';
       b.textContent = 'SPECTATOR';
@@ -789,7 +789,7 @@
       leave.id = 'gSpecLeave';
       leave.textContent = TR('specLeave', 'Leave');
       leave.style.cssText = 'position:fixed;top:8px;left:calc(50% + 120px);z-index:71;'
-        + 'background:#111827;color:#e2e8f0;font:600 13px sans-serif;padding:6px 12px;border-radius:999px;'
+        + 'background:#000000;color:#e0e0e0;font:600 13px sans-serif;padding:6px 12px;border-radius:0;'
         + 'border:1px solid rgba(226,232,240,.35);cursor:pointer;';
       leave.onclick = function () { location.href = '/servers'; };
       document.body.appendChild(leave);
@@ -842,18 +842,18 @@
     var btn = document.createElement('button');
     btn.id = 'gFreePlay';
     btn.textContent = TR('freePlayBtn', 'Maps');
-    btn.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:72;background:#fff;color:#111827;'
-      + 'font:700 13px sans-serif;padding:9px 16px;border-radius:999px;border:1px solid #111827;cursor:pointer;'
+    btn.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:72;background:#fff;color:#000000;'
+      + 'font:700 13px sans-serif;padding:9px 16px;border-radius:0;border:1px solid #000000;cursor:pointer;'
       + 'box-shadow:0 2px 8px rgba(0,0,0,.18);';
     btn.onclick = function () { panel.style.display = panel.style.display === 'none' ? 'flex' : 'none'; if (panel.style.display === 'flex') loadList(''); };
     document.body.appendChild(btn);
     var panel = document.createElement('div');
     panel.id = 'gFreePlayPanel';
     panel.style.cssText = 'display:none;position:fixed;bottom:56px;left:14px;z-index:73;width:min(340px,86vw);max-height:56vh;'
-      + 'background:#fff;color:#111827;border:1px solid #111827;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);'
+      + 'background:#fff;color:#000000;border:1px solid #000000;border-radius:0;box-shadow:0 8px 30px rgba(0,0,0,.25);'
       + 'flex-direction:column;overflow:hidden;';
-    panel.innerHTML = '<div style="padding:10px 12px;border-bottom:1px solid #e5e7eb;display:flex;gap:8px;align-items:center">'
-      + '<input id="gFPq" placeholder="' + TR('freePlaySearch', 'Search maps…') + '" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font:13px sans-serif">'
+    panel.innerHTML = '<div style="padding:10px 12px;border-bottom:1px solid #dcdcdc;display:flex;gap:8px;align-items:center">'
+      + '<input id="gFPq" placeholder="' + TR('freePlaySearch', 'Search maps…') + '" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:0;font:13px sans-serif">'
       + '<button id="gFPclose" style="border:0;background:none;font:16px sans-serif;cursor:pointer">&times;</button></div>'
       + '<div id="gFPlist" style="overflow:auto;padding:6px"></div>';
     document.body.appendChild(panel);
@@ -877,7 +877,7 @@
             var row = document.createElement('button');
             row.textContent = m.mapName + ' · ' + (m.author || '');
             row.style.cssText = 'display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #f1f5f9;'
-              + 'padding:9px 10px;font:13px sans-serif;color:#111827;cursor:pointer';
+              + 'padding:9px 10px;font:13px sans-serif;color:#000000;cursor:pointer';
             row.onmouseenter = function () { row.style.background = '#f1f5f9'; };
             row.onmouseleave = function () { row.style.background = 'none'; };
             row.onclick = function () {
@@ -930,11 +930,11 @@
     var old = $('hostPanel'); if (old) { old.remove(); return; }
     var c = (hostInfo && hostInfo.cfg) || { hideS: 30, roundS: 120, seekers: 1, limit: 40, variant: '', map: null, collide: false };
     var p = document.createElement('div'); p.id = 'hostPanel';
-    p.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:#fff;color:#111827;border-radius:14px;'
+    p.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:#fff;color:#000000;border-radius:0;'
       + 'box-shadow:0 10px 40px rgba(0,0,0,.25);padding:14px 16px;width:min(360px,92vw);font:14px sans-serif';
     var row = function (lbl, inner) { return '<label style="display:flex;align-items:center;gap:8px;margin:7px 0"><span style="flex:1">' + esc(lbl) + '</span>' + inner + '</label>'; };
-    var num = function (id, v, lo, hi) { return '<input id="' + id + '" type="number" min="' + lo + '" max="' + hi + '" value="' + v + '" style="width:76px;padding:4px 6px;border:1px solid #d7dee7;border-radius:8px">'; };
-    var sel = 'padding:4px 6px;border:1px solid #d7dee7;border-radius:8px;max-width:180px';
+    var num = function (id, v, lo, hi) { return '<input id="' + id + '" type="number" min="' + lo + '" max="' + hi + '" value="' + v + '" style="width:76px;padding:4px 6px;border:1px solid #000000;border-radius:0">'; };
+    var sel = 'padding:4px 6px;border:1px solid #000000;border-radius:0;max-width:180px';
     p.innerHTML = '<b style="font-size:16px">' + esc(TR('hostTitle', 'Настройки комнаты: ты хост')) + '</b>'
       + row(TR('hostHideL', 'Время спрятаться, сек'), num('hcHide', c.hideS, 10, 90))
       + row(TR('hostHuntL', 'Время охоты, сек'), num('hcHunt', c.roundS, 30, 600))
@@ -944,9 +944,9 @@
           return '<option value="' + v + '"' + ((c.variant || '') === v ? ' selected' : '') + '>' + esc(v ? variantName(v) : TR('hostAuto', 'Авто')) + '</option>'; }).join('') + '</select>')
       + row(TR('hostMapL', 'Карта'), '<select id="hcMap" style="' + sel + '"><option value="">' + esc(TR('hostMapAny', 'Случайная / голосование')) + '</option></select>')
       + row(TR('hostCollideL', 'Столкновения между игроками (строить башни)'), '<input id="hcCol" type="checkbox"' + (c.collide ? ' checked' : '') + ' style="width:18px;height:18px">')
-      + '<div style="color:#6b7280;font-size:12px">' + esc(TR('hostHint', 'Применится со следующего раунда.')) + '</div>'
-      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button id="hcCancel" style="padding:6px 12px;border-radius:9px;border:1px solid #d7dee7;background:#fff;cursor:pointer">'
-      + esc(TR('cancel', 'Отмена')) + '</button><button id="hcSave" style="padding:6px 12px;border-radius:9px;border:0;background:#2563eb;color:#fff;font-weight:700;cursor:pointer">'
+      + '<div style="color:#595959;font-size:12px">' + esc(TR('hostHint', 'Применится со следующего раунда.')) + '</div>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button id="hcCancel" style="padding:6px 12px;border-radius:0;border:1px solid #000000;background:#fff;cursor:pointer">'
+      + esc(TR('cancel', 'Отмена')) + '</button><button id="hcSave" style="padding:6px 12px;border-radius:0;border:0;background:#2563eb;color:#fff;font-weight:700;cursor:pointer">'
       + esc(TR('save', 'Сохранить')) + '</button></div>';
     document.body.appendChild(p);
     var fill = function () {
@@ -1409,7 +1409,7 @@
     if (wb && wb.style.display !== 'none' && wb.style.top) box.style.top = Math.round(wb.getBoundingClientRect().bottom) + 6 + 'px';
     var d = document.createElement('div');
     d.innerHTML = html;
-    d.style.cssText = 'background:rgba(0,0,0,.62);color:#fff;padding:7px 15px;border-radius:16px;' +
+    d.style.cssText = 'background:rgba(0,0,0,.62);color:#fff;padding:7px 15px;border-radius:0;' +
       'font:12.5px sans-serif;text-align:center';
     box.appendChild(d);
     while (box.children.length > 4) box.removeChild(box.firstChild);
@@ -1627,13 +1627,13 @@
      Единственное исключение — серый, почти совпадающий с самой обводкой: он растворялся бы в ней
      (так пропадал набираемый текст чата). Для него обводка светлая или тёмная — смотря по тому,
      светлее серый обводки или темнее. */
-  var INK_EDGE = [107, 114, 128];          // #6b7280
+  var INK_EDGE = [89, 89, 89];             // #595959
   function inkEdgeFor(color) {
-    if (!/^#[0-9a-f]{6}$/i.test(color)) return '#6b7280';
+    if (!/^#[0-9a-f]{6}$/i.test(color)) return '#595959';
     var n = parseInt(color.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     var d = Math.sqrt(Math.pow(r - INK_EDGE[0], 2) + Math.pow(g - INK_EDGE[1], 2) + Math.pow(b - INK_EDGE[2], 2));
-    if (d >= 60) return '#6b7280';
-    return 0.299 * r + 0.587 * g + 0.114 * b < 113 ? '#e5e7eb' : '#1f2937';
+    if (d >= 60) return '#595959';
+    return 0.299 * r + 0.587 * g + 0.114 * b < 113 ? '#dcdcdc' : '#262626';
   }
   function inkText(ctx, t, x, y, tk, color) {
     ctx.lineJoin = 'round';
@@ -1693,7 +1693,7 @@
     b.id = 'gPlayers';
     b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;display:none;'
       + 'width:340px;max-width:calc(100vw - 24px);max-height:min(70vh,520px);overflow:auto;background:rgba(255,255,255,.97);'
-      + 'color:#111827;border:1px solid #d7dee7;border-radius:14px;box-shadow:0 20px 50px -20px rgba(15,23,42,.6);'
+      + 'color:#000000;border:1px solid #000000;border-radius:0;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);'
       + 'padding:12px 14px;font:13px sans-serif';
     document.body.appendChild(b);
     b.addEventListener('click', function (e) {
@@ -1736,22 +1736,22 @@
   function plRender() {
     var b = plBox(), ids = Object.keys(others).filter(function (id) { return others[id] && !others[id].gone && others[id].name; });
     ids.sort(function (a, c) { return String(others[a].name).localeCompare(String(others[c].name)); });
-    var btn = 'padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#f9fafb;color:#111827;font:600 12px sans-serif;cursor:pointer';
-    var on = 'padding:4px 9px;border-radius:8px;border:1px solid #111827;background:#111827;color:#fff;font:600 12px sans-serif;cursor:pointer';
-    var row = function (inner) { return '<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #eef0f3">' + inner + '</div>'; };
+    var btn = 'padding:4px 9px;border-radius:0;border:1px solid #000000;background:#f5f5f5;color:#000000;font:600 12px sans-serif;cursor:pointer';
+    var on = 'padding:4px 9px;border-radius:0;border:1px solid #000000;background:#000000;color:#fff;font:600 12px sans-serif;cursor:pointer';
+    var row = function (inner) { return '<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #f0f0f0">' + inner + '</div>'; };
     b.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1;font-size:15px">'
       + esc(TR('plTitle', 'Игроки в комнате')) + ' · ' + (ids.length + 1) + '</b>'
       + '<button data-pall="1" style="' + (hideAllP ? on : btn) + '">' + esc(hideAllP ? TR('plShowAll', 'Показать всех') : TR('plHideAll', 'Скрыть всех')) + '</button>'
       + '<button data-plx="1" style="' + btn + '">&times;</button></div>'
       + row('<span style="flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(me.name || '') + '</span>'
             + '<button data-pcosm="1" style="' + btn + '">' + esc(TR('plCosm', 'Косметика')) + '</button>'
-            + '<span style="color:#6b7280">' + esc(TR('plYou', 'ты')) + '</span>')
+            + '<span style="color:#595959">' + esc(TR('plYou', 'ты')) + '</span>')
       + ids.map(function (id) {
           var n = others[id].name, m = isMuted(n), h = isHiddenP(n), fr = myFriends[String(n).toLowerCase()];
           var extra = '';
           if (plReport === n) {
             // раскрытая строка жалобы: причины + отмена (идея «Report player»)
-            extra = row('<span style="flex:1;color:#6b7280">' + esc(TR('repWhy', 'Причина жалобы:')) + '</span>'
+            extra = row('<span style="flex:1;color:#595959">' + esc(TR('repWhy', 'Причина жалобы:')) + '</span>'
               + ['cheating', 'abuse', 'griefing', 'other'].map(function (rz) {
                   return '<button data-pa="reportGo" data-pr="' + rz + '" data-pn="' + esc(n) + '" style="' + btn + '">' + esc(TR('rep_' + rz, rz)) + '</button>';
                 }).join('')
@@ -1768,9 +1768,9 @@
         }).join('')
       + (plReportMsg ? '<div style="padding:6px 0;font-size:12.5px;color:' + (plReportMsg === TR('repSent', 'Жалоба отправлена') ? '#16a34a' : '#dc2626') + '">' + esc(plReportMsg) + '</div>' : '')
       + (chatHist.length ? '<div style="margin-top:10px;font-weight:700">' + esc(TR('chatHistTitle', 'История чата')) + '</div>'
-        + '<div style="max-height:160px;overflow:auto;font-size:12.5px;border-top:1px solid #eef0f3;padding-top:4px">'
+        + '<div style="max-height:160px;overflow:auto;font-size:12.5px;border-top:1px solid #f0f0f0;padding-top:4px">'
         + chatHist.slice().reverse().map(function (c) { return '<div><b>' + esc(c.n) + ':</b> ' + esc(c.t) + '</div>'; }).join('') + '</div>' : '')
-      + '<div style="color:#6b7280;font-size:12px;margin-top:8px">' + esc(TR('plHint', 'Tab — список игроков. «Заглушить» прячет чат игрока, «Скрыть» убирает его с твоего экрана. Это видишь только ты.')) + '</div>';
+      + '<div style="color:#595959;font-size:12px;margin-top:8px">' + esc(TR('plHint', 'Tab — список игроков. «Заглушить» прячет чат игрока, «Скрыть» убирает его с твоего экрана. Это видишь только ты.')) + '</div>';
   }
   // друзья в комнате (идея «показывать друзей на твоём сервере»): отмечены в списке игроков
   var myFriends = Object.create(null);
@@ -1818,12 +1818,12 @@
     if (!el) {
       el = document.createElement('div');
       el.id = 'gLoadScr';
-      el.style.cssText = 'position:fixed;inset:0;z-index:64;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.5)';
-      el.innerHTML = '<div style="background:rgba(255,255,255,.97);color:#111827;border-radius:16px;padding:22px 34px;text-align:center;font:600 15px sans-serif;box-shadow:0 20px 50px -20px rgba(15,23,42,.6)">'
-        + '<div style="font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em">' + esc(TR('loadTitle', 'Загрузка карты')) + '</div>'
+      el.style.cssText = 'position:fixed;inset:0;z-index:64;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5)';
+      el.innerHTML = '<div style="background:rgba(255,255,255,.97);color:#000000;border-radius:0;padding:22px 34px;text-align:center;font:600 15px sans-serif;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)">'
+        + '<div style="font-size:12px;color:#595959;text-transform:uppercase;letter-spacing:.08em">' + esc(TR('loadTitle', 'Загрузка карты')) + '</div>'
         + '<div id="gLoadName" style="font-size:19px;margin-top:6px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>'
-        + '<div id="gLoadBy" style="font-size:12.5px;color:#6b7280;margin-top:3px"></div>'
-        + '<div style="margin:14px auto 0;width:130px;height:4px;border-radius:4px;background:#e5e7eb;overflow:hidden"><i id="gLoadBar" style="display:block;height:100%;width:35%;background:#111827;border-radius:4px"></i></div>'
+        + '<div id="gLoadBy" style="font-size:12.5px;color:#595959;margin-top:3px"></div>'
+        + '<div style="margin:14px auto 0;width:130px;height:4px;border-radius:0;background:#dcdcdc;overflow:hidden"><i id="gLoadBar" style="display:block;height:100%;width:35%;background:#000000;border-radius:0"></i></div>'
         + '</div>';
       var st = document.createElement('style');
       st.textContent = '@keyframes bfLoadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}'
@@ -1861,15 +1861,15 @@
     ];
     function emSvg(e) {
       if (e.heart) return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.6-9.2-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.2 11C19 15.4 12 20 12 20Z" fill="#ef4444"/></svg>';
-      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#111827" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + e.d + '</svg>';
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + e.d + '</svg>';
     }
     EM.forEach(function (em) {
       var b = document.createElement('button');
       b.type = 'button';
       b.title = em.t;
       b.innerHTML = emSvg(em);
-      b.style.cssText = 'width:34px;height:34px;border-radius:10px;border:1px solid #d7dee7;background:rgba(255,255,255,.92);'
-        + 'line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 12px -6px rgba(15,23,42,.35);touch-action:manipulation;display:flex;align-items:center;justify-content:center';
+      b.style.cssText = 'width:34px;height:34px;border-radius:0;border:1px solid #000000;background:rgba(255,255,255,.92);'
+        + 'line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 12px -6px rgba(0,0,0,.35);touch-action:manipulation;display:flex;align-items:center;justify-content:center';
       b.addEventListener('click', function () {
         var v = em.t;
         speak(me.name, v);
@@ -1890,11 +1890,11 @@
     box.id = 'gCosmBox';
     box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:71;display:block;'
       + 'width:360px;max-width:calc(100vw - 24px);max-height:min(72vh,540px);overflow:auto;background:rgba(255,255,255,.97);'
-      + 'color:#111827;border:1px solid #d7dee7;border-radius:14px;box-shadow:0 20px 50px -20px rgba(15,23,42,.6);'
+      + 'color:#000000;border:1px solid #000000;border-radius:0;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);'
       + 'padding:12px 14px;font:13px sans-serif';
     box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:15px">'
-      + esc(TR('gCosmTitle', 'Косметика')) + '</b><button data-cx="1" style="padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#f9fafb;cursor:pointer">&times;</button></div>'
-      + '<div id="gCosmList" style="color:#6b7280">' + esc(TR('loadTitle', 'Загрузка')) + '…</div>';
+      + esc(TR('gCosmTitle', 'Косметика')) + '</b><button data-cx="1" style="padding:4px 9px;border-radius:0;border:1px solid #000000;background:#f5f5f5;cursor:pointer">&times;</button></div>'
+      + '<div id="gCosmList" style="color:#595959">' + esc(TR('loadTitle', 'Загрузка')) + '…</div>';
     document.body.appendChild(box);
     box.addEventListener('click', function (e) {
       if (e.target.dataset && e.target.dataset.cx) { box.remove(); return; }
@@ -1923,10 +1923,10 @@
           if (!items || !items.length) return;
           html += '<div style="font-weight:700;margin:9px 0 4px">' + esc(SLOTN[s]) + '</div>' + items.map(function (it) {
             var worn = d.equipped && d.equipped[s] === it.id;
-            return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #eef0f3">'
+            return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #f0f0f0">'
               + '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(String(it.id).replace(/^(hat_|cape_|trail_|pet_|death_|glow_|nick_)/, '').replace(/_/g, ' ')) + '</span>'
-              + (worn ? '<button data-cw="-" data-cs="' + s + '" style="padding:4px 9px;border-radius:8px;border:1px solid #111827;background:#111827;color:#fff;cursor:pointer">' + esc(TR('slotOff', 'Снять')) + '</button>'
-                     : '<button data-cw="' + esc(it.id) + '" data-cs="' + s + '" style="padding:4px 9px;border-radius:8px;border:1px solid #d7dee7;background:#f9fafb;cursor:pointer">' + esc(TR('slotWear', 'Надеть')) + '</button>')
+              + (worn ? '<button data-cw="-" data-cs="' + s + '" style="padding:4px 9px;border-radius:0;border:1px solid #000000;background:#000000;color:#fff;cursor:pointer">' + esc(TR('slotOff', 'Снять')) + '</button>'
+                     : '<button data-cw="' + esc(it.id) + '" data-cs="' + s + '" style="padding:4px 9px;border-radius:0;border:1px solid #000000;background:#f5f5f5;cursor:pointer">' + esc(TR('slotWear', 'Надеть')) + '</button>')
               + '</div>';
           }).join('');
         });
@@ -1987,7 +1987,7 @@
         + 'text-shadow:0 6px 24px rgba(0,0,0,.35);transition:opacity .35s,transform .35s;opacity:0';
       document.body.appendChild(e);
     }
-    e.textContent = text; e.style.color = color || '#111827';
+    e.textContent = text; e.style.color = color || '#000000';
     e.style.transition = 'none'; e.style.opacity = '1'; e.style.transform = 'scale(1.35)';
     void e.offsetWidth;
     e.style.transition = 'opacity .35s ease .75s,transform .35s cubic-bezier(.2,1.6,.4,1)'; e.style.transform = 'scale(1)'; e.style.opacity = '0';
@@ -2190,7 +2190,7 @@
     if (!teamPickEl) {
       teamPickEl = document.createElement('div'); teamPickEl.id = 'teamPick';
       teamPickEl.style.cssText = 'position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:30;display:flex;gap:6px;align-items:center;'
-        + 'background:rgba(255,255,255,.94);border-radius:12px;padding:6px 10px;box-shadow:0 4px 16px rgba(0,0,0,.18);font:600 13px sans-serif;color:#111827';
+        + 'background:rgba(255,255,255,.94);border-radius:0;padding:6px 10px;box-shadow:0 4px 16px rgba(0,0,0,.18);font:600 13px sans-serif;color:#000000';
       teamPickEl.addEventListener('click', function (e) {
         var b = e.target.closest('[data-team]');
         if (b && socket) socket.emit('hsPickTeam', b.getAttribute('data-team'));
@@ -2203,7 +2203,7 @@
     teamPickEl.innerHTML = esc(TR('teamPick', 'Команда:')) + list.map(function (t) {
       var mine = t === myTeam();
       return '<button data-team="' + esc(t) + '" style="border:2px solid ' + COLOR_TEAM[t] + ';background:' + (mine ? COLOR_TEAM[t] : '#fff')
-        + ';color:' + (mine ? '#fff' : '#111827') + ';border-radius:9px;padding:4px 10px;font:700 12.5px sans-serif;cursor:pointer">'
+        + ';color:' + (mine ? '#fff' : '#000000') + ';border-radius:0;padding:4px 10px;font:700 12.5px sans-serif;cursor:pointer">'
         + esc(teamName(t)) + ' · ' + cnt[t] + '</button>';
     }).join('');
   }
@@ -2674,7 +2674,7 @@
     var bigSec = Math.ceil(left / 1000);
     if (phase === 'lobby' && bigSec !== lastBigSec && (MODE === 'race' || MODE === 'hideAndSeek') && !VIEW && !STORY) {
       lastBigSec = bigSec;
-      if (bigSec > 0 && bigSec <= 3) bigBanner(String(bigSec), '#111827');
+      if (bigSec > 0 && bigSec <= 3) bigBanner(String(bigSec), '#000000');
     }
     if (left <= 0) {
       // фазами пряток управляет сервер: ждём его событие, а не переключаемся сами
@@ -2876,7 +2876,7 @@
     b.style.display = show ? '' : 'none';
     if (!show) return;
     b.textContent = TR('skipMap', 'Пропустить карту') + (skipVotes ? ' ' + skipVotes.n + '/' + skipVotes.need : '');
-    b.style.background = skipMine ? '#111827' : '#fff'; b.style.color = skipMine ? '#fff' : '#111827';
+    b.style.background = skipMine ? '#000000' : '#fff'; b.style.color = skipMine ? '#fff' : '#000000';
   }
   (function () {
     var b = $('gSkip');
@@ -3012,12 +3012,12 @@
     var isNew = pb == null || t < pb;
     var fmt = function (ms) { return (ms / 1000).toFixed(2) + ' s'; };
     var rows = [
-      [TR('srThis', 'This run'), fmt(t), isNew ? '#4f46e5' : '#111827'],
-      [TR('srFastest', 'Fastest way'), isNew ? TR('srNew', 'NEW BEST') : fmt(pb), isNew ? '#16a34a' : '#111827'],
-      [TR('srOptimal', 'Optimal way'), isNew ? fmt(Math.round(t * 1.03)) : fmt(Math.round(pb * 0.97)), '#111827'],
+      [TR('srThis', 'This run'), fmt(t), isNew ? '#4f46e5' : '#000000'],
+      [TR('srFastest', 'Fastest way'), isNew ? TR('srNew', 'NEW BEST') : fmt(pb), isNew ? '#16a34a' : '#000000'],
+      [TR('srOptimal', 'Optimal way'), isNew ? fmt(Math.round(t * 1.03)) : fmt(Math.round(pb * 0.97)), '#000000'],
       /* Альтернативный путь — это призрак: предыдущий лучший забег, с которым
          ты бежал рядом. Нет рекорда — альтернатива совпадает с этим забегом. */
-      [TR('srAlt', 'Alternative way'), fmt(pb || t) + (pb != null ? ' (' + TR('srGhostTag', 'ghost') + ')' : ''), '#6b7280']
+      [TR('srAlt', 'Alternative way'), fmt(pb || t) + (pb != null ? ' (' + TR('srGhostTag', 'ghost') + ')' : ''), '#595959']
     ];
     /* Рекорды карты с сервера (идея GreenMatter): кто держит карту и твой
        личный лучший результат. Оффлайн их просто нет — сервер не отвечает. */
@@ -3026,7 +3026,7 @@
       var rTop = lastRaceRecords.top || [];
       if (rTop.length) rows.push([TR('srMapRec', 'Map record'), fmt(rTop[0].ms) + ' \u2014 ' + (rTop[0].name || ''), '#ca8a04']);
       if (lastRaceRecords.best && lastRaceRecords.best.ms > 0)
-        rows.push([TR('srYourBest', 'Your best'), fmt(lastRaceRecords.best.ms), '#111827']);
+        rows.push([TR('srYourBest', 'Your best'), fmt(lastRaceRecords.best.ms), '#000000']);
     }
     /* Приёмы забега: клиент запоминает моменты G1/EJ (см. физику прыжка в game.html),
        здесь из них собирается строка «Techniques: G1 corner jump, E1 edge jump». */
@@ -3036,8 +3036,8 @@
     if (!srPanel || !srPanel.parentNode) {
       srPanel = document.createElement('div');
       srPanel.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:66;display:none;'
-        + 'min-width:280px;max-width:min(90vw,360px);padding:12px 16px;border-radius:14px;border:1px solid #d7dee7;'
-        + 'background:rgba(255,255,255,.97);color:#111827;box-shadow:0 18px 40px -18px rgba(15,23,42,.55);'
+        + 'min-width:280px;max-width:min(90vw,360px);padding:12px 16px;border-radius:0;border:1px solid #000000;'
+        + 'background:rgba(255,255,255,.97);color:#000000;box-shadow:0 18px 40px -18px rgba(0,0,0,.55);'
         + 'font:600 13px sans-serif;cursor:default';
       document.body.appendChild(srPanel);
     }
@@ -3048,10 +3048,10 @@
         + '<span>' + esc(r[0]) + '</span><b style="color:' + r[2] + '">' + esc(r[1]) + '</b></div>';
     });
     if (techs.length) {
-      h += '<div style="display:flex;justify-content:space-between;gap:16px;padding:3px 0;border-top:1px dashed #e5e7eb;margin-top:5px">'
+      h += '<div style="display:flex;justify-content:space-between;gap:16px;padding:3px 0;border-top:1px dashed #dcdcdc;margin-top:5px">'
         + '<span>' + esc(TR('srTech', 'Techniques')) + '</span><b style="color:#4f46e5">' + esc(techs.join(', ')) + '</b></div>';
     }
-    h += '<div style="margin-top:7px;padding-top:7px;border-top:1px solid #e5e7eb;color:#6b7280;font-weight:500;font-size:12px">'
+    h += '<div style="margin-top:7px;padding-top:7px;border-top:1px solid #dcdcdc;color:#595959;font-weight:500;font-size:12px">'
       + esc(TR('srOptHint', 'next target: 3% off your best'))
       + '<br>' + esc(TR('srAltHint', 'your best run replays beside you as a ghost')) + '</div>';
     srPanel.innerHTML = h;
@@ -3519,7 +3519,7 @@
     socket.on('hsLastOne', function (d) {
       if (MODE !== 'hideAndSeek' || !d || !d.name) return;
       log(TR('lastOneNow', 'Последний Бро: {n}!').replace('{n}', '<b>' + esc(d.name) + '</b>'));
-      if (d.name === me.name) bigBanner(TR('bigLastOne', 'ТЫ ПОСЛЕДНИЙ БРО!'), '#7c3aed');
+      if (d.name === me.name) bigBanner(TR('bigLastOne', 'ТЫ ПОСЛЕДНИЙ БРО!'), '#000000');
     });
     /* Пятнашки: раунд кончился — победил самый незаметный. */
     socket.on('tagWinner', function (d) {
@@ -4195,9 +4195,9 @@
   function drawFlag(ctx, x, y, color, k) {
     var H = 72 * k, fw = 34 * k, fh = 22 * k, top = y - H + 3 * k;
     var wv = Math.sin(Date.now() / 220) * 3 * k;
-    ctx.fillStyle = '#4b5563';
+    ctx.fillStyle = '#4d4d4d';
     ctx.fillRect(x - 9 * k, y - 4 * k, 18 * k, 4 * k);
-    ctx.fillStyle = '#6b7280';
+    ctx.fillStyle = '#595959';
     ctx.fillRect(x - 1.5 * k, y - H, 3 * k, H);
     ctx.fillStyle = '#fbbf24';
     ctx.beginPath(); ctx.arc(x, y - H, 3.2 * k, 0, 6.2832); ctx.fill();
@@ -4221,7 +4221,7 @@
     teamsInPlay().forEach(function (t) {
       var g = hsBases && hsBases[t];
       if (!g) return;
-      ctx.strokeStyle = COLOR_TEAM[t] || '#111827'; ctx.lineWidth = 4;
+      ctx.strokeStyle = COLOR_TEAM[t] || '#000000'; ctx.lineWidth = 4;
       ctx.strokeRect(g.x, g.y, g.w, g.h);
       ctx.globalAlpha = 0.25; ctx.lineWidth = 1.5;
       for (var gx = g.x + 12; gx < g.x + g.w; gx += 12) { ctx.beginPath(); ctx.moveTo(gx, g.y); ctx.lineTo(gx, g.y + g.h); ctx.stroke(); }
@@ -4229,9 +4229,9 @@
       ctx.globalAlpha = 1;
     });
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y + r + 2, r * 0.9, r * 0.25, 0, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 2;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000000'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#111827';
+    ctx.fillStyle = '#000000';
     var rot = x / r;
     ctx.beginPath(); ctx.arc(x, y, r * 0.32, 0, 6.2832); ctx.fill();
     for (var i = 0; i < 5; i++) { var a = rot + i * 1.2566; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72, r * 0.17, 0, 6.2832); ctx.fill(); }
@@ -4258,7 +4258,7 @@
     } else if (hsPoints) {
       hsPoints.forEach(function (b, i) {
         var pt = domState && domState.points ? domState.points[i] : null;
-        var col = pt && pt.owner ? COLOR_TEAM[pt.owner] : '#6b7280', cx = b.x + b.w / 2, cy = b.y - 30;
+        var col = pt && pt.owner ? COLOR_TEAM[pt.owner] : '#595959', cx = b.x + b.w / 2, cy = b.y - 30;
         ctx.globalAlpha = 0.14; ctx.fillStyle = col; ctx.fillRect(b.x, b.y, b.w, b.h);
         ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.ellipse(cx, b.y + b.h, b.w / 2 + 14, 7, 0, 0, 6.2832); ctx.fill();
         ctx.globalAlpha = 1;
@@ -4332,8 +4332,8 @@
      подбираются касанием, тратятся в магазине (B): в прятках — бусты, в войне — оружие. */
   var WPN = {
     fist:  { cd: 360, key: 'wpnFist', ru: 'Кулак' },
-    sling: { cd: 520, key: 'wpnSling', ru: 'Рогатка', v: 0.95, g: 0.0011, life: 2500, r: 6, color: '#6b7280' },
-    bomb:  { cd: 820, key: 'wpnBomb', ru: 'Бомба', v: 0.5, vy: -0.62, g: 0.0019, life: 1400, r: 8, color: '#111827', boom: 130 },
+    sling: { cd: 520, key: 'wpnSling', ru: 'Рогатка', v: 0.95, g: 0.0011, life: 2500, r: 6, color: '#595959' },
+    bomb:  { cd: 820, key: 'wpnBomb', ru: 'Бомба', v: 0.5, vy: -0.62, g: 0.0019, life: 1400, r: 8, color: '#000000', boom: 130 },
     magic: { cd: 670, key: 'wpnMagic', ru: 'Магия', v: 1.15, g: 0, life: 2000, r: 9, color: '#f97316' },
     // ядро пушки (см. fireCannon): летит по дуге, взрывается облаком яда
     cannon: { cd: 2500, key: 'wpnCannon', ru: 'Пушка', v: 1.45, g: 0.0011, life: 4500, r: 11, color: '#3f6212', boom: 110 }
@@ -4499,14 +4499,14 @@
     if (!aimScr || !warOn() || !socket || !warAlive(socket.id) || GAME.frozen || nearGun() !== -1) return;
     var p = GAME.pl, w = weapon, cx = p.x + p.w / 2, cy = p.y + p.h * 0.38, t = toWorld(aimScr.x, aimScr.y);
     ctx.save();
-    ctx.strokeStyle = 'rgba(17,24,39,.85)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(t.x, t.y, 9, 0, 6.2832);
     ctx.moveTo(t.x - 15, t.y); ctx.lineTo(t.x - 5, t.y); ctx.moveTo(t.x + 5, t.y); ctx.lineTo(t.x + 15, t.y);
     ctx.moveTo(t.x, t.y - 15); ctx.lineTo(t.x, t.y - 5); ctx.moveTo(t.x, t.y + 5); ctx.lineTo(t.x, t.y + 15);
     ctx.stroke();
     if (w !== 'fist' && ammo[w] > 0) {
       var W = WPN[w], v = handVel(w, cx, cy, p.face || 1), x = cx, y = cy, vx = v.vx, vy = v.vy;
-      ctx.fillStyle = 'rgba(17,24,39,.45)';
+      ctx.fillStyle = 'rgba(0,0,0,.45)';
       for (var k = 0, tt = 0; k < 40 && tt < W.life; k++) {
         for (var j = 0; j < 3; j++) { vy += W.g * 12; x += vx * 12; y += vy * 12; tt += 12; }
         if (GAME.solidAt && GAME.solidAt(x, y)) break;
@@ -4648,7 +4648,7 @@
     var txt = ready ? (touch ? TR('cannonFireTouch', 'Держи палец на цели, отпусти — огонь') : TR('cannonFire', 'F или клик — огонь'))
       : TR('cannonLoading', 'Заряжается…');
     var tw = ctx.measureText(txt).width + 16;
-    ctx.fillStyle = 'rgba(17,24,39,.78)';
+    ctx.fillStyle = 'rgba(0,0,0,.78)';
     ctx.fillRect(lx - tw / 2, ly - 11, tw, 22);
     if (!ready) {
       ctx.fillStyle = '#84cc16';
@@ -4748,7 +4748,7 @@
   /* ---------- рисование ---------- */
   function drawHpBar(ctx, x, y, w, hp, max) {
     var W = 36, H = 5, k = Math.max(0, Math.min(1, hp / (max || 100)));
-    ctx.fillStyle = 'rgba(17,24,39,.55)'; ctx.fillRect(x + w / 2 - W / 2 - 1, y - 1, W + 2, H + 2);
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x + w / 2 - W / 2 - 1, y - 1, W + 2, H + 2);
     ctx.fillStyle = k > 0.5 ? '#22c55e' : k > 0.25 ? '#eab308' : '#ef4444';
     ctx.fillRect(x + w / 2 - W / 2, y, W * k, H);
   }
@@ -4756,7 +4756,7 @@
     var age = Date.now() - sw.t;
     if (age > 160) return;
     var k = Math.sin(Math.PI * age / 160), fx = sw.dir > 0 ? x + w + 4 + 24 * k : x - 4 - 24 * k, fy = y + h * 0.42;
-    ctx.fillStyle = '#111827';
+    ctx.fillStyle = '#000000';
     ctx.beginPath(); ctx.arc(fx, fy, 9, 0, 6.2832); ctx.fill();
     ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.stroke();
   }
@@ -4954,8 +4954,8 @@
      чужие модели по очереди и оценка звёздами. Всё состояние присылает сервер событием party —
      панель перерисовывается по нему; доска и поле модели живут отдельно, чтобы не терять рисунок
      и ввод при каждом обновлении. */
-  var BOARD_COLORS = ['#111827', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7', '#ffffff'];
-  var BUILD_COLORS = ['#111827', '#ffffff', '#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#92400e', '#9ca3af'];
+  var BOARD_COLORS = ['#000000', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7', '#ffffff'];
+  var BUILD_COLORS = ['#000000', '#ffffff', '#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#92400e', '#595959'];
   var party = null, partyAt = 0, partyKey = '';
   var board = { strokes: [], c: 0, w: 0, down: false, buf: null, bufNew: false, last: null };
   var myBuild = '', buildColor = 2, buildSendT = null, buildDown = false;
@@ -5087,7 +5087,7 @@
   /* --- угадай слово: доска --- */
   function drawSeg(ctx, s, from) {
     var p = s.p;
-    ctx.strokeStyle = BOARD_COLORS[s.c] || '#111827';
+    ctx.strokeStyle = BOARD_COLORS[s.c] || '#000000';
     ctx.lineWidth = s.c === 7 ? 18 : s.w ? 9 : 4;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -5135,13 +5135,13 @@
     var cv = $('gPGrid');
     if (!cv) return;
     var ctx = cv.getContext('2d'), px = gridPx(), c = 20;
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 240, 240);
+    ctx.fillStyle = '#f5f5f5'; ctx.fillRect(0, 0, 240, 240);
     for (var i = 0; i < 144; i++) {
       var ch = px[i];
-      if (ch && ch !== '.') { ctx.fillStyle = BUILD_COLORS[+ch] || '#111827'; ctx.fillRect((i % 12) * c, Math.floor(i / 12) * c, c, c); }
+      if (ch && ch !== '.') { ctx.fillStyle = BUILD_COLORS[+ch] || '#000000'; ctx.fillRect((i % 12) * c, Math.floor(i / 12) * c, c, c); }
     }
     if (party.stage === 'build') {
-      ctx.strokeStyle = 'rgba(15,23,42,.12)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 1;
       for (var k = 1; k < 12; k++) { ctx.beginPath(); ctx.moveTo(k * c + 0.5, 0); ctx.lineTo(k * c + 0.5, 240); ctx.moveTo(0, k * c + 0.5); ctx.lineTo(240, k * c + 0.5); ctx.stroke(); }
     }
   }
@@ -5272,9 +5272,9 @@
     if (!advGhostBar || !advGhostBar.parentNode) {
       advGhostBar = document.createElement('div');
       advGhostBar.style.cssText = 'position:fixed;left:50%;bottom:180px;transform:translateX(-50%);z-index:64;display:none;'
-        + 'width:170px;padding:7px 10px 9px;border-radius:12px;border:1px solid #d7dee7;background:rgba(255,255,255,.94);'
-        + 'box-shadow:0 10px 26px -12px rgba(15,23,42,.5);font:600 11px sans-serif;color:#111827;text-align:center';
-      advGhostBar.innerHTML = '<span></span><i style="display:block;height:6px;margin-top:5px;border-radius:4px;background:#e5e7eb;overflow:hidden"><b style="display:block;height:100%;width:0;background:#4f46e5"></b></i>';
+        + 'width:170px;padding:7px 10px 9px;border-radius:0;border:1px solid #000000;background:rgba(255,255,255,.94);'
+        + 'box-shadow:0 10px 26px -12px rgba(0,0,0,.5);font:600 11px sans-serif;color:#000000;text-align:center';
+      advGhostBar.innerHTML = '<span></span><i style="display:block;height:6px;margin-top:5px;border-radius:0;background:#dcdcdc;overflow:hidden"><b style="display:block;height:100%;width:0;background:#4f46e5"></b></i>';
       document.body.appendChild(advGhostBar);
     }
     advGhostBar.style.display = 'block';
@@ -5427,7 +5427,7 @@
       ctx.fillStyle = P('rgba(255,255,255,.28)'); ctx.beginPath(); ctx.ellipse(w * 0.26, top + h * 0.22, w * 0.08, h * 0.1, 0, 0, 6.2832); ctx.fill();
       R('#0f2a14', w * 0.3, h * 0.42, w * 0.12, h * 0.2); R('#0f2a14', w * 0.58, h * 0.42, w * 0.12, h * 0.2);
     } else if (e.k === 'skeleton') {
-      var B = '#e5e7eb', S = '#c4c8cf', D = '#374151';
+      var B = '#dcdcdc', S = '#c4c8cf', D = '#374151';
       R(S, w * 0.3, h * 0.66, w * 0.14, h * 0.32); R(S, w * 0.56, h * 0.66, w * 0.14, h * 0.32);          // ноги
       R(B, w * 0.26, h * 0.6, w * 0.48, h * 0.08);                                                    // таз
       R(B, w * 0.47, h * 0.3, w * 0.06, h * 0.32);                                                    // позвоночник
@@ -5436,7 +5436,7 @@
       ctx.fillStyle = P(B); rr(w * 0.14, 0, w * 0.72, h * 0.27, w * 0.12); ctx.fill();                // череп
       R(D, w * 0.28, h * 0.08, w * 0.14, h * 0.09); R(D, w * 0.58, h * 0.08, w * 0.14, h * 0.09);
       R(D, w * 0.47, h * 0.19, w * 0.06, h * 0.04);
-      poly('#9ca3af', [w * 0.86, h * 0.56, w * 1.28, h * 0.12, w * 1.36, h * 0.16, w * 0.94, h * 0.6]);  // меч
+      poly('#595959', [w * 0.86, h * 0.56, w * 1.28, h * 0.12, w * 1.36, h * 0.16, w * 0.94, h * 0.6]);  // меч
       R('#1f2937', w * 0.78, h * 0.54, w * 0.24, h * 0.04);
     } else if (e.k === 'bat') {
       var flap = Math.sin(now / 80 + e.id) * h * 0.35;
@@ -5445,16 +5445,16 @@
       poly('#1f1630', [w * 0.36, h * 0.18, w * 0.4, 0, w * 0.46, h * 0.16, w * 0.54, h * 0.16, w * 0.6, 0, w * 0.64, h * 0.18, w * 0.64, h * 0.8, w * 0.5, h, w * 0.36, h * 0.8]);
       R('#ef4444', w * 0.42, h * 0.36, w * 0.05, h * 0.18); R('#ef4444', w * 0.53, h * 0.36, w * 0.05, h * 0.18);
     } else if (e.k === 'knight') {
-      var A = '#8b929e', AD = '#6b7280';
+      var A = '#8b929e', AD = '#595959';
       R('#374151', w * 0.22, h * 0.68, w * 0.22, h * 0.32); R('#374151', w * 0.52, h * 0.68, w * 0.22, h * 0.32);   // ноги
       R(AD, w * 0.2, h * 0.3, w * 0.56, h * 0.4); R(A, w * 0.2, h * 0.3, w * 0.28, h * 0.4);              // латы
       R('#374151', w * 0.2, h * 0.62, w * 0.56, h * 0.05);                                            // пояс
       ctx.fillStyle = P(A); rr(w * 0.18, 0, w * 0.6, h * 0.3, w * 0.14); ctx.fill();                // шлем
       R('#1f2937', w * 0.24, h * 0.1, w * 0.48, h * 0.1);
       R(A, w * 0.34, h * 0.1, w * 0.04, h * 0.1); R(A, w * 0.46, h * 0.1, w * 0.04, h * 0.1); R(A, w * 0.58, h * 0.1, w * 0.04, h * 0.1);
-      poly('#9ca3af', [w * 0.04, h * 0.95, w * -0.06, h * 0.9, w * 0.14, h * 0.58, w * 0.22, h * 0.62]);   // меч
-      poly('#9ca3af', [w * 0.58, h * 0.36, w * 1.08, h * 0.36, w * 1.08, h * 0.6, w * 0.83, h * 0.78, w * 0.58, h * 0.6]);   // щит
-      poly('#4b5563', [w * 0.64, h * 0.4, w * 1.02, h * 0.4, w * 1.02, h * 0.58, w * 0.83, h * 0.72, w * 0.64, h * 0.58]);
+      poly('#595959', [w * 0.04, h * 0.95, w * -0.06, h * 0.9, w * 0.14, h * 0.58, w * 0.22, h * 0.62]);   // меч
+      poly('#595959', [w * 0.58, h * 0.36, w * 1.08, h * 0.36, w * 1.08, h * 0.6, w * 0.83, h * 0.78, w * 0.58, h * 0.6]);   // щит
+      poly('#4d4d4d', [w * 0.64, h * 0.4, w * 1.02, h * 0.4, w * 1.02, h * 0.58, w * 0.83, h * 0.72, w * 0.64, h * 0.58]);
     } else if (e.k === 'ogre') {
       var G = '#6aa84f', GD = '#4f8a3a';
       R('#3f2e22', w * 0.22, h * 0.7, w * 0.22, h * 0.22); R('#3f2e22', w * 0.54, h * 0.7, w * 0.22, h * 0.22);    // штаны
@@ -5469,7 +5469,7 @@
       poly('#1a2e12', [w * 0.7, h * 0.12, w * 0.56, h * 0.15, w * 0.56, h * 0.19, w * 0.7, h * 0.17]);
       poly('#f3f4f6', [w * 0.34, h * 0.27, w * 0.38, h * 0.21, w * 0.42, h * 0.27]); poly('#f3f4f6', [w * 0.58, h * 0.27, w * 0.62, h * 0.21, w * 0.66, h * 0.27]);
       R('#5b3a1e', w * 0.92, h * 0.12, w * 0.07, h * 0.6);                                          // топор
-      poly('#9ca3af', [w * 0.99, h * 0.12, w * 1.26, h * 0.04, w * 1.3, h * 0.32, w * 0.99, h * 0.26]);
+      poly('#595959', [w * 0.99, h * 0.12, w * 1.26, h * 0.04, w * 1.3, h * 0.32, w * 0.99, h * 0.26]);
     } else if (e.k === 'boss') {
       var C1 = '#241d36', C2 = '#6d28d9', Gd = '#d4a017';
       R('#5b3a1e', w * 0.94, h * 0.14, w * 0.06, h * 0.86);                                        // посох
@@ -5490,7 +5490,7 @@
     ctx.restore();
     // полоска здоровья над врагом
     var bw = Math.max(30, Math.min(90, w)), k = Math.max(0, Math.min(1, e.hp / (e.max || 1)));
-    ctx.fillStyle = 'rgba(17,24,39,.6)'; ctx.fillRect(e.x - bw / 2 - 1, y - 13, bw + 2, 7);
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - bw / 2 - 1, y - 13, bw + 2, 7);
     ctx.fillStyle = e.k === 'boss' ? '#a855f7' : k > 0.5 ? '#22c55e' : '#ef4444'; ctx.fillRect(e.x - bw / 2, y - 12, bw * k, 5);
   }
   /* Дымка призрака: мягкий ореол + остаток времени по дуге. Цвета строгие:
@@ -5532,7 +5532,7 @@
         var a = Math.atan2(s.vy, s.vx);
         ctx.translate(s.x, s.y); ctx.rotate(a);
         ctx.strokeStyle = W.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(6, 0); ctx.stroke();
-        ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(4, -4); ctx.lineTo(4, 4); ctx.fill();
+        ctx.fillStyle = '#595959'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(4, -4); ctx.lineTo(4, 4); ctx.fill();
       } else {
         ctx.shadowColor = '#fb923c'; ctx.shadowBlur = 16; ctx.fillStyle = W.color;
         ctx.beginPath(); ctx.arc(s.x, s.y, W.r, 0, 6.2832); ctx.fill();
@@ -5546,7 +5546,7 @@
       ctx.save(); ctx.globalAlpha = 1 - k;
       if (f.k === 'boom') { ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(f.x, f.y, ADV_WPN.fire.boom * (0.3 + 0.7 * k), 0, 6.2832); ctx.fill(); }
       else if (f.k === 'heal') { ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * k, 0, 6.2832); ctx.stroke(); }
-      else if (f.k === 'die') { ctx.fillStyle = '#9ca3af'; for (var i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(f.x + Math.cos(i) * 30 * k, f.y - 20 - Math.sin(i * 2) * 30 * k, 5, 0, 6.2832); ctx.fill(); } }
+      else if (f.k === 'die') { ctx.fillStyle = '#595959'; for (var i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(f.x + Math.cos(i) * 30 * k, f.y - 20 - Math.sin(i * 2) * 30 * k, 5, 0, 6.2832); ctx.fill(); } }
       ctx.restore();
       return true;
     });
@@ -5563,7 +5563,7 @@
     // кристалл обороны: полоса прочности над ним
     if (adv.core) {
       var c = adv.core, kk = Math.max(0, c.hp / (c.max || 1));
-      ctx.fillStyle = 'rgba(17,24,39,.6)'; ctx.fillRect(c.x - 61, c.y - 262, 122, 12);
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(c.x - 61, c.y - 262, 122, 12);
       ctx.fillStyle = '#a855f7'; ctx.fillRect(c.x - 60, c.y - 261, 120 * kk, 10);
     }
     // полоски здоровья игроков команды
@@ -5585,7 +5585,7 @@
     if (age > 200) return;
     var k = age / 200, a = (-1.2 + 2.2 * k) * sw.dir, px = sw.dir > 0 ? x + w - 4 : x + 4, py = y + h * 0.42;
     ctx.save(); ctx.translate(px, py); ctx.rotate(a);
-    ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#dcdcdc'; ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sw.dir * 70, 0); ctx.stroke();
     ctx.strokeStyle = '#78350f'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sw.dir * 12, 0); ctx.stroke();
     ctx.restore();
@@ -5619,7 +5619,7 @@
     var head = adv.v === 'quest'
       ? esc(TR('advFloorLbl', 'Этаж')) + ' <b>' + adv.floor + '/' + adv.floors + '</b> · ' + esc(TR('advEnemiesLbl', 'Враги')) + ': <b>' + alive + '</b>'
       : esc(TR('advWaveLbl', 'Волна')) + ' <b>' + Math.max(1, adv.wave) + '/' + adv.waves + '</b> · ' + esc(TR('advCoreLbl', 'Кристалл'))
-        + ': <b style="color:#7c3aed">' + (adv.core ? adv.core.hp + '/' + adv.core.max : '—') + '</b>';
+        + ': <b style="color:#000000">' + (adv.core ? adv.core.hp + '/' + adv.core.max : '—') + '</b>';
     // призрак: сколько секунд ещё нельзя трогать (подсказка про Ctrl — один раз в чат не нужна, есть в Tips)
     if (socket && advGhosted(socket.id)) {
       var left = Math.ceil((adv.ghost[socket.id] - Date.now()) / 1000);
@@ -5814,7 +5814,7 @@
           ctx.fillRect(cx - 26, by + 22, 4, 12); ctx.fillRect(cx + 22, by + 22, 4, 12);
           ctx.fillStyle = t === 'red' ? '#ef4444' : t === 'blue' ? '#3b82f6' : t === 'green' ? '#22c55e' : '#eab308';
           ctx.fillRect(cx - 22, by + 2, 44, 14);         // одеяло
-          ctx.fillStyle = '#f8fafc';
+          ctx.fillStyle = '#f5f5f5';
           ctx.fillRect(cx + 8, by - 2, 12, 8);           // подушка
           ctx.fillRect(cx - 12, by - 6, 12, 8);          // вторая подушка
           if (myTeam() === t) { ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.5; ctx.strokeRect(cx - 30, by - 10, 60, 40); }
@@ -5983,7 +5983,7 @@
 
   /* Реплика с серой обводкой (см. inkText). Своего цвета нет — белая, как ник по умолчанию: на серой
      обводке белый читается на любом фоне. Раньше тут был тёмно-серый #3a3a3a, а у набираемого
-     текста — #6b7280, ровно цвет обводки, и буквы сливались в серую полосу. */
+     текста — #595959, ровно цвет обводки, и буквы сливались в серую полосу. */
   /* Вид реплики (настройки → Чат): текст с обводкой, рамка с хвостиком (как в идее «New dialog box»)
      или круглое облачко. Цвет купленного чата в облачке — цвет текста. */
   function bubbleStyle() {
@@ -5993,10 +5993,10 @@
     var st = bubbleStyle();
     if (st === 'text') { inkText(ctx, t, x, y, tk, color || '#ffffff'); return; }
     var w = ctx.measureText(t).width + 16 * tk, h = 22 * tk, bx = x - w / 2, by = y - 16 * tk;
-    var ink = color && color !== '#ffffff' && color !== '#d1d5db' ? color : '#111827';
+    var ink = color && color !== '#ffffff' && color !== '#d1d5db' ? color : '#000000';
     ctx.save();
     ctx.globalAlpha *= color === '#d1d5db' ? 0.7 : 1;
-    ctx.fillStyle = '#f9fafb'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.6 * tk;
+    ctx.fillStyle = '#f5f5f5'; ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.6 * tk;
     ctx.beginPath();
     if (st === 'round' && ctx.roundRect) ctx.roundRect(bx, by, w, h, h / 2); else ctx.rect(bx, by, w, h);
     ctx.fill(); ctx.stroke();
@@ -6418,7 +6418,7 @@
       ctx.beginPath(); ctx.ellipse(0, 0, 8, 11, 0, 0, 6.2832); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.85)';
       ctx.beginPath(); ctx.ellipse(-2.5, -3.5, 2.6, 3.6, -0.4, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = '#111827';
+      ctx.fillStyle = '#000000';
       for (var k = 0; k < 3; k++) {
         ctx.beginPath(); ctx.arc(-3 + k * 3.2, 2 + (k % 2) * 3, 1.3, 0, 6.2832); ctx.fill();
       }

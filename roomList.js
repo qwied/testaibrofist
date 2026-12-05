@@ -137,12 +137,12 @@
     var msg = document.createElement('div');
     msg.className = 'rlPrivMsg'; msg.style.cssText = 'flex-basis:100%;font-size:13px;color:#b91c1c;min-height:0';
     [mk, join].forEach(function (b) {
-      b.style.cssText = 'padding:9px 14px;border-radius:10px;border:1px solid var(--line,#d7dee7);background:var(--card,#fff);'
-        + 'color:inherit;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;flex:1 1 auto';
+      b.style.cssText = 'padding:9px 14px;border-radius:0;border:2px solid #000;background:var(--card,#fff);'
+        + 'color:inherit;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;flex:1 1 auto';
     });
     join.style.flex = '0 0 auto';
-    inp.style.cssText = 'padding:9px 12px;border-radius:10px;border:1px solid var(--line,#d7dee7);background:var(--card,#fff);'
-      + 'color:inherit;font:600 14px ui-monospace,monospace;flex:1 1 0;min-width:0;width:auto;text-transform:uppercase;letter-spacing:1px';
+    inp.style.cssText = 'padding:9px 12px;border-radius:0;border:2px solid #000;background:var(--card,#fff);'
+      + 'color:inherit;font:700 14px ui-monospace,monospace;flex:1 1 0;min-width:0;width:auto;text-transform:uppercase;letter-spacing:1px';
     row1.appendChild(inp); row1.appendChild(join); row2.appendChild(mk);
     box.appendChild(row1); box.appendChild(row2);
     // дуэль 1 на 1 — только в гонке: ждёт соперника в комнате на двоих (см. /getDuelRoom)

@@ -258,8 +258,8 @@ function check(name, cond) {
 }
 if (!GAME) { console.log('  ✗ мост GAME недоступен'); physFail++; }
 else {
-  const floor = { id: 1, type: 'rect', x: 0, y: 400, w: 600, h: 40, rot: 0, fill: '#111827' };
-  const spawn = { id: 2, type: 'spawn', x: 60, y: 340, w: 30, h: 100, rot: 0, fill: '#111827' };
+  const floor = { id: 1, type: 'rect', x: 0, y: 400, w: 600, h: 40, rot: 0, fill: '#000000' };
+  const spawn = { id: 2, type: 'spawn', x: 60, y: 340, w: 30, h: 100, rot: 0, fill: '#000000' };
 
   // 1. падение и приземление на пол
   GAME.loadMap({ mode: 'hideAndSeek', objects: [floor, spawn] });
@@ -281,7 +281,7 @@ else {
   check('рикошет отбрасывает вверх', bounced);
 
   // 7. по стене не забраться, но по ней сползают
-  const wall = { id: 4, type: 'rect', x: 320, y: 100, w: 40, h: 300, rot: 0, fill: '#111827' };
+  const wall = { id: 4, type: 'rect', x: 320, y: 100, w: 40, h: 300, rot: 0, fill: '#000000' };
   GAME.loadMap({ mode: 'hideAndSeek', objects: [floor, spawn, wall] });
   GAME.startPlay();
   clearKeys();
@@ -322,11 +322,11 @@ else {
   check('наклонный батут кидает вбок', tilted.side > 2, tilted.side.toFixed(1));
 
   // 12. вода удалена: старые карты с водой грузятся без неё, игрок падает нормально
-  const poolFloor = { id: 5, type: 'rect', x: 0, y: 560, w: 600, h: 20, rot: 0, fill: '#111827' };
+  const poolFloor = { id: 5, type: 'rect', x: 0, y: 560, w: 600, h: 20, rot: 0, fill: '#000000' };
   const pool = { id: 6, type: 'water', x: 0, y: 420, w: 600, h: 140, rot: 0, fill: '#38bdf8' };
   GAME.loadMap({ mode: 'hideAndSeek', objects: [poolFloor, spawn, pool] });
-  check('вода из старой карты выброшена', GAME.objects.length === 2,
-        GAME.objects.map(o => o.type).join(','));
+  check('вода из старой карты загружается: вода теперь игровой объект (плавание, воздух)',
+        GAME.objects.length === 3, GAME.objects.map(o => o.type).join(','));
   GAME.startPlay();
   clearKeys();
   GAME.pl.x = 300; GAME.pl.y = 300; GAME.pl.vy = 6;
@@ -354,9 +354,9 @@ else {
   //     вбок — раньше угол отталкивал вбок сам, по требованию это убрали:
   //     координаты по X меняет только собственная скорость игрока
   //     (X-pass) и его нажатие клавиш, а не столкновение с углом.
-  const floorC = { id: 1, type: 'rect', x: 0, y: 400, w: 600, h: 40, rot: 0, fill: '#111827' };
-  const wallC  = { id: 2, type: 'rect', x: 400, y: 100, w: 40, h: 300, rot: 0, fill: '#111827' };
-  const spawnC = { id: 3, type: 'spawn', x: 395, y: 200, w: 30, h: 100, rot: 0, fill: '#111827' };
+  const floorC = { id: 1, type: 'rect', x: 0, y: 400, w: 600, h: 40, rot: 0, fill: '#000000' };
+  const wallC  = { id: 2, type: 'rect', x: 400, y: 100, w: 40, h: 300, rot: 0, fill: '#000000' };
+  const spawnC = { id: 3, type: 'spawn', x: 395, y: 200, w: 30, h: 100, rot: 0, fill: '#000000' };
   GAME.loadMap({ mode: 'hideAndSeek', objects: [floorC, wallC, spawnC] });
   GAME.startPlay();
   clearKeys();
@@ -374,8 +374,8 @@ else {
   // 14. глубокий провал по-прежнему поднимает наверх — регресс на v95
   //     игрока, продавленного в середину широкого пола, нельзя выталкивать вбок:
   //     из блока шириной 600 это швыряло бы на 300 px. Его поднимает вертикальный проход.
-  const floorD = { id: 1, type: 'rect', x: 0, y: 400, w: 600, h: 40, rot: 0, fill: '#111827' };
-  const spawnD = { id: 2, type: 'spawn', x: 300, y: 340, w: 30, h: 100, rot: 0, fill: '#111827' };
+  const floorD = { id: 1, type: 'rect', x: 0, y: 400, w: 600, h: 40, rot: 0, fill: '#000000' };
+  const spawnD = { id: 2, type: 'spawn', x: 300, y: 340, w: 30, h: 100, rot: 0, fill: '#000000' };
   GAME.loadMap({ mode: 'hideAndSeek', objects: [floorD, spawnD] });
   GAME.startPlay();
   clearKeys();
@@ -386,8 +386,8 @@ else {
   GAME.stop();
 
   // 15. то же самое с другой стороны: игрок зашёл справа — тоже без сдвига вбок
-  const wallE  = { id: 2, type: 'rect', x: 400, y: 100, w: 40, h: 300, rot: 0, fill: '#111827' };
-  const spawnE = { id: 3, type: 'spawn', x: 425, y: 200, w: 30, h: 100, rot: 0, fill: '#111827' };
+  const wallE  = { id: 2, type: 'rect', x: 400, y: 100, w: 40, h: 300, rot: 0, fill: '#000000' };
+  const spawnE = { id: 3, type: 'spawn', x: 425, y: 200, w: 30, h: 100, rot: 0, fill: '#000000' };
   GAME.loadMap({ mode: 'hideAndSeek', objects: [floorC, wallE, spawnE] });
   GAME.startPlay();
   clearKeys();
@@ -400,8 +400,8 @@ else {
   GAME.stop();
 
   // 16. высота прыжка: значения зафиксированы, чтобы не уползали правками
-  const floorJ = { id: 1, type: 'rect', x: 0, y: 400, w: 900, h: 40, rot: 0, fill: '#111827' };
-  const spawnJ = { id: 2, type: 'spawn', x: 60, y: 340, w: 30, h: 100, rot: 0, fill: '#111827' };
+  const floorJ = { id: 1, type: 'rect', x: 0, y: 400, w: 900, h: 40, rot: 0, fill: '#000000' };
+  const spawnJ = { id: 2, type: 'spawn', x: 60, y: 340, w: 30, h: 100, rot: 0, fill: '#000000' };
   function jumpHeight(holdFrames) {
     GAME.loadMap({ mode: 'hideAndSeek', objects: [floorJ, spawnJ] });
     GAME.startPlay(); clearKeys();
@@ -445,8 +445,8 @@ else {
 
   // 17. глубоко вдавленный в широкую стену угол — тоже без сдвига вбок,
   //     не наверх (ровно то, что оставалось после v96, см. выше)
-  const wideWall = { id: 2, type: 'rect', x: 400, y: 100, w: 100, h: 300, rot: 0, fill: '#111827' };
-  const spawnG   = { id: 3, type: 'spawn', x: 425, y: 200, w: 30, h: 100, rot: 0, fill: '#111827' };
+  const wideWall = { id: 2, type: 'rect', x: 400, y: 100, w: 100, h: 300, rot: 0, fill: '#000000' };
+  const spawnG   = { id: 3, type: 'spawn', x: 425, y: 200, w: 30, h: 100, rot: 0, fill: '#000000' };
   GAME.loadMap({ mode: 'hideAndSeek', objects: [floorC, wideWall, spawnG] });
   GAME.startPlay();
   clearKeys();
@@ -459,11 +459,11 @@ else {
   GAME.stop();
 
   // 18. платформа прижимает игрока к стене вплотную — и держит, не подбрасывая
-  const floorH = { id: 1, type: 'rect', x: 0, y: 400, w: 900, h: 40, rot: 0, fill: '#111827' };
-  const wallH  = { id: 2, type: 'rect', x: 500, y: 200, w: 60, h: 200, rot: 0, fill: '#111827' };
+  const floorH = { id: 1, type: 'rect', x: 0, y: 400, w: 900, h: 40, rot: 0, fill: '#000000' };
+  const wallH  = { id: 2, type: 'rect', x: 500, y: 200, w: 60, h: 200, rot: 0, fill: '#000000' };
   const platH  = { id: 3, type: 'rect', x: 300, y: 340, w: 60, h: 60, rot: 0, fill: '#2f8bff',
                    moves: true, moveX: 260, moveY: 0, speed: 1.6 };
-  const spawnH = { id: 4, type: 'spawn', x: 460, y: 340, w: 30, h: 100, rot: 0, fill: '#111827' };
+  const spawnH = { id: 4, type: 'spawn', x: 460, y: 340, w: 30, h: 100, rot: 0, fill: '#000000' };
   GAME.loadMap({ mode: 'hideAndSeek', objects: [floorH, wallH, platH, spawnH] });
   GAME.startPlay();
   clearKeys();
@@ -473,8 +473,8 @@ else {
         'самая высокая точка y=' + topMost.toFixed(0));
 }
 if (GAME && GAME.restartRun) {
-  const floorF = { id: 1, type: 'rect', x: 0, y: 400, w: 1400, h: 40, rot: 0, fill: '#111827' };
-  const spawnF = { id: 2, type: 'spawn', x: 60, y: 340, w: 30, h: 100, rot: 0, fill: '#111827' };
+  const floorF = { id: 1, type: 'rect', x: 0, y: 400, w: 1400, h: 40, rot: 0, fill: '#000000' };
+  const spawnF = { id: 2, type: 'spawn', x: 60, y: 340, w: 30, h: 100, rot: 0, fill: '#000000' };
   const finF = { id: 3, type: 'finishline', x: 1200, y: 314, w: 42, h: 86, rot: 0, fill: '' };
 
   GAME.loadMap({ mode: 'race', objects: [floorF, spawnF, finF] });
@@ -492,16 +492,17 @@ if (GAME && GAME.restartRun) {
   check('игрок вернулся на старт', Math.abs(GAME.pl.x - 60) < 2, GAME.pl.x.toFixed(0));
   GAME.stop();
 
-  // вода и «жидкости» из старых карт выбрасываются при загрузке
+  // вода — полноценный игровой объект (редактор умеет её ставить, внутри
+  // плавание и запас воздуха); «жидкость» из старых карт превращается в воду
   GAME.loadMap({ mode: 'race', objects: [
     floorF, spawnF, finF,
     { id: 90, type: 'liquid', liq: 'water', x: 300, y: 360, w: 20, h: 20, rot: 0 },
     { id: 91, type: 'water', x: 340, y: 360, w: 20, h: 20, rot: 0, fill: '#38bdf8' }
   ]});
-  check('старой воды в карте нет',
-        !GAME.objects.some(o => o.type === 'water' || o.type === 'liquid'),
+  check('старая «жидкость» превращается в воду',
+        !GAME.objects.some(o => o.type === 'liquid') && GAME.objects.some(o => o.type === 'water'),
         GAME.objects.map(o => o.type).join(','));
-  check('остальное на месте', GAME.objects.length === 3, GAME.objects.length);
+  check('остальное на месте', GAME.objects.length === 5, GAME.objects.length);
   GAME.startPlay();
   clearKeys();
   GAME.pl.x = 300; GAME.pl.y = 200; GAME.pl.vy = 4;
@@ -518,8 +519,8 @@ if (GAME && GAME.restartRun) {
 
   // зомби существует только при модификации Zombie Apocalypse — в
   // старой карте без неё (apoc не выставлен) он не должен остаться
-  const floorZ = { id: 1, type: 'rect', x: 0, y: 400, w: 600, h: 40, rot: 0, fill: '#111827' };
-  const spawnZ = { id: 2, type: 'spawn', x: 60, y: 340, w: 30, h: 100, rot: 0, fill: '#111827' };
+  const floorZ = { id: 1, type: 'rect', x: 0, y: 400, w: 600, h: 40, rot: 0, fill: '#000000' };
+  const spawnZ = { id: 2, type: 'spawn', x: 60, y: 340, w: 30, h: 100, rot: 0, fill: '#000000' };
   const zombie = { id: 50, type: 'zombie', x: 200, y: 300, w: 22, h: 52, rot: 0 };
   const zEl = Array.prototype.find.call(toolsEl.children, t => t.dataset.tool === 'zombie');
   GAME.loadMap({ mode: 'hideAndSeek', objects: [floorZ, spawnZ, zombie] });

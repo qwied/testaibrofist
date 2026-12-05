@@ -36,8 +36,8 @@
     + 'font-family:inherit;box-sizing:border-box;text-align:center}'
 
     + '#' + SLOT_ID + ' .drCard{background:var(--panel);border:1px solid var(--line);'
-    + 'border-radius:20px;padding:36px 20px 32px;'
-    + 'box-shadow:0 20px 44px -26px rgba(15,23,42,.55)}'
+    + 'border-radius:0;padding:36px 20px 32px;'
+    + 'box-shadow:0 20px 44px -26px rgba(0,0,0,.55)}'
 
     /* Размер в процентах, а не в пикселях: место под колесо — это ширина
        колонки рядом с боковым меню, а не ширина экрана, и медиа-запросом
@@ -51,8 +51,8 @@
     + '#' + SLOT_ID + ' .drRim{position:absolute;inset:0;border-radius:50%;padding:4%;'
     + 'container-type:inline-size;'
     + 'box-sizing:border-box;'
-    + 'background:conic-gradient(#e3e7ec,#aeb5c0,#f1f3f6,#8f97a4,#e3e7ec,#aeb5c0,#f1f3f6);'
-    + 'box-shadow:0 14px 30px -14px rgba(15,23,42,.45),'
+    + 'background:conic-gradient(#e3e7ec,#aeb5c0,#f2f2f2,#8f97a4,#e3e7ec,#aeb5c0,#f2f2f2);'
+    + 'box-shadow:0 14px 30px -14px rgba(0,0,0,.45),'
     + 'inset 0 0 0 1px rgba(255,255,255,.6),0 0 0 1px rgba(0,0,0,.16)}'
 
     + '#' + SLOT_ID + ' .drWheel{width:100%;height:100%;border-radius:50%;position:relative;'
@@ -81,18 +81,18 @@
     + '#' + SLOT_ID + ' .drHub{position:absolute;left:38%;top:38%;width:24%;height:24%;'
     + 'border-radius:50%;z-index:3;display:flex;'
     + 'align-items:center;justify-content:center;background:var(--panel);'
-    + 'box-shadow:0 5px 16px rgba(15,23,42,.3),inset 0 0 0 3px rgba(17,24,39,.28)}'
+    + 'box-shadow:0 5px 16px rgba(0,0,0,.3),inset 0 0 0 3px rgba(0,0,0,.28)}'
 
     + '#' + SLOT_ID + ' .drPointer{position:absolute;left:50%;top:-3px;'
     + 'transform:translateX(-50%);z-index:4;width:0;height:0;'
     + 'border-left:14px solid transparent;border-right:14px solid transparent;'
-    + 'border-top:26px solid #111827;'
+    + 'border-top:26px solid #000000;'
     + 'filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}'
 
-    + '#' + SLOT_ID + ' .drGo{border:none;border-radius:12px;font-size:16px;font-weight:700;'
+    + '#' + SLOT_ID + ' .drGo{border:none;border-radius:0;font-size:16px;font-weight:700;'
     + 'padding:14px 0;width:100%;cursor:pointer;color:#fff;letter-spacing:.3px;'
-    + 'background:#111827;'
-    + 'box-shadow:0 10px 22px -14px rgba(17,24,39,.7)}'
+    + 'background:#000000;'
+    + 'box-shadow:0 10px 22px -14px rgba(0,0,0,.7)}'
     + '#' + SLOT_ID + ' .drGo:hover{background:#000}'
     + '#' + SLOT_ID + ' .drGo:active{transform:translateY(1px)}'
     + '#' + SLOT_ID + ' .drGo:disabled{opacity:.55;cursor:default;transform:none;filter:none}'
@@ -105,13 +105,13 @@
     + '@keyframes drPop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}'
     /* выигрышный сектор подсвечиваем свечением по ободу */
     + '#' + SLOT_ID + ' .drRim.won{animation:drGlow 1.1s ease-out 2}'
-    + '@keyframes drGlow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 14px rgba(17,24,39,.55))}}'
+    + '@keyframes drGlow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 14px rgba(0,0,0,.55))}}'
 
     + '';
 
   // сектора: только оттенки серого и чёрного — соседние разной светлоты,
   // чтобы не сливались, а белые подписи читались на любом из них
-  var COLORS = ['#111827', '#4b5563', '#1e2530', '#6b7280', '#2b3442', '#374151'];
+  var COLORS = ['#000000', '#4d4d4d', '#000000', '#595959', '#2b3442', '#374151'];
 
   function injectCss() {
     var s = document.createElement('style');

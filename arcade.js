@@ -107,10 +107,10 @@
     drawHud();
     if (paused && running) drawCenterText(T('arcadePaused', 'Paused'));
     if (toast.text && Date.now() < toast.until) {
-      ctx.fillStyle = 'rgba(15,23,42,.85)';
+      ctx.fillStyle = 'rgba(0,0,0,.85)';
       var w = ctx.measureText(toast.text).width + 28;
       ctx.fillRect((W - w) / 2, H - 74, w, 34);
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = '#f5f5f5';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(toast.text, W / 2, H - 57);
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -449,7 +449,7 @@
           ctx.fill();
         }
         if (t.sel && t.sel[0] === r && t.sel[1] === c) {
-          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3;
+          ctx.strokeStyle = '#f5f5f5'; ctx.lineWidth = 3;
           ctx.strokeRect(t.OFFX + c * t.CELL + 2, t.OFFY + r * t.CELL + 2, t.CELL - 4, t.CELL - 4);
           ctx.lineWidth = 1;
         }
@@ -1251,7 +1251,7 @@
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(180, y, 360, 34, 9); else ctx.rect(180, y, 360, 34);
         ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = '#f5f5f5';
         ctx.textAlign = 'left';
         ctx.fillText((i + 1) + '. ' + list[i], 200, y + 22);
         if (t.lastScores && t.lastScores[list[i]] !== undefined) {

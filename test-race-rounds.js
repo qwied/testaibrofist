@@ -158,13 +158,13 @@ async function openPage(browser, base, room, errs) {
   const outB = await until(() => e1.last('raceOut'), 3000);
   ok(!!outB, 'у браузерного игрока кончились жизни — сервер объявил «выбыл»', JSON.stringify(outB));
   const me = await b3.page.evaluate(() => ({ fr: window.GAME.frozen, c: window.GAME.myColor, t: /You are out until the next map/.test(document.body.innerText) }));
-  ok(me.fr === true && me.c === '#9ca3af' && me.t, 'он стоит серым до следующей карты, в журнале объяснение', JSON.stringify(me));
+  ok(me.fr === true && me.c === '#595959' && me.t, 'он стоит серым до следующей карты, в журнале объяснение', JSON.stringify(me));
   ok(!e1.last('raceResult'), 'двое ещё в игре — раунд идёт');
   e1.s.emit('raceOut');
   const res3 = await until(() => e1.last('raceResult'), 5000);
   ok(!!res3 && res3.winner === 'lo_two', 'выбыл и второй — последний оставшийся победил', JSON.stringify(res3 && { w: res3.winner }));
   ok(!!await until(() => b3.page.evaluate(() => /lo_two wins!/.test(document.body.innerText)), 3000), 'в браузере: «lo_two wins!»');
-  const back = await until(() => b3.page.evaluate(() => window.GAME.myColor !== '#9ca3af'), 5000);
+  const back = await until(() => b3.page.evaluate(() => window.GAME.myColor !== '#595959'), 5000);
   ok(!!back, 'новый раунд — выбывший снова в игре');
   await b3.ctx.close();
   [e1, e2].forEach(p => p.s.disconnect());

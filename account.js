@@ -18,15 +18,15 @@
        уже купленных тем), просто вылезало за рамку окна вместо прокрутки:
        нижние кнопки обрезало краем экрана, до них было не достать. */
     + '.bf-box{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;margin:auto;width:320px;height:max-content;max-height:90vh;background:var(--panel);'
-    + 'border:3px solid var(--line);border-radius:8px;padding:18px 26px 16px;color:var(--ink);z-index:9999;display:none;'
+    + 'border:3px solid var(--line);border-radius:0;padding:18px 26px 16px;color:var(--ink);z-index:9999;display:none;'
     + 'font-family:sans-serif;box-sizing:border-box;overflow-y:auto;overflow-x:hidden}'
-    + '.bf-x{position:absolute;right:5px;top:4px;border:1px solid;border-radius:31px;font-size:14px;'
+    + '.bf-x{position:absolute;right:5px;top:4px;border:1px solid;border-radius:0;font-size:14px;'
     + 'padding:4px 8px;color:red;background:var(--panel);cursor:pointer;line-height:1}'
     + '.bf-t{text-align:center;font-size:16px;color:var(--muted);margin-bottom:4px}'
-    + '.bf-b{border:1px solid #111827;border-radius:3px;text-align:center;font-size:17px;padding:9px 0;'
-    + 'margin:7px 0;box-shadow:0 6px 1px -5px rgba(15,23,42,.18);display:block;color:var(--ink);background:var(--panel);cursor:pointer}'
-    + '.bf-b:hover{background:#111827;color:#fff}'
-    + '.bf-i{border:1px solid var(--line);border-radius:3px;text-align:center;font-size:17px;padding:9px 0;'
+    + '.bf-b{border:1px solid #000000;border-radius:0;text-align:center;font-size:17px;padding:9px 0;'
+    + 'margin:7px 0;box-shadow:0 6px 1px -5px rgba(0,0,0,.18);display:block;color:var(--ink);background:var(--panel);cursor:pointer}'
+    + '.bf-b:hover{background:#000000;color:#fff}'
+    + '.bf-i{border:1px solid var(--line);border-radius:0;text-align:center;font-size:17px;padding:9px 0;'
     + 'margin:7px 0;display:block;color:var(--ink);background:var(--panel);width:100%;box-sizing:border-box}'
     + '.bf-e{text-align:center;font-size:12px;color:red;min-height:15px;margin-bottom:4px}'
     /* строка пароля с кнопкой «показать пароль» (идея 20.02.2024:
@@ -34,29 +34,29 @@
     + '.bf-pwrow{position:relative}'
     + '.bf-pw{padding-right:44px}'
     + '.bf-eye{position:absolute;right:6px;top:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;'
-    + 'border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--panel);cursor:pointer}'
-    + '.bf-eye:hover{color:var(--ink);border-color:#111827}'
-    + '.bf-eye.on{color:#fff;background:#111827;border-color:#111827}'
+    + 'border:1px solid var(--line);border-radius:0;color:var(--muted);background:var(--panel);cursor:pointer}'
+    + '.bf-eye:hover{color:var(--ink);border-color:#000000}'
+    + '.bf-eye.on{color:#fff;background:#000000;border-color:#000000}'
     + '.bf-h{text-align:center;font-size:11px;color:var(--muted);line-height:1.35;margin-top:-2px}'
-    + '.bf-back{position:absolute;left:5px;top:4px;border:1px solid;border-radius:28px;font-size:14px;'
+    + '.bf-back{position:absolute;left:5px;top:4px;border:1px solid;border-radius:0;font-size:14px;'
     + 'padding:4px 9px;color:var(--ink);background:var(--panel);cursor:pointer;line-height:1}'
     /* Тема и язык переехали сюда со страницы Themes: две настройки вида
        в одном окне, а не в отдельных пунктах бокового меню. */
     + '.bf-sec{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);'
     + 'margin:11px 0 5px;padding-top:9px;border-top:1px solid var(--line)}'
     + '.bf-row{display:flex;gap:8px}'
-    + '.bf-opt{flex:1;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:14px;'
+    + '.bf-opt{flex:1;border:1px solid var(--line);border-radius:0;text-align:center;font-size:14px;'
     + 'padding:7px 0;color:var(--ink);background:var(--panel);cursor:pointer;box-sizing:border-box}'
-    + '.bf-opt:hover{border-color:#111827}'
-    + '.bf-opt.on{border-color:#111827;background:#111827;color:#fff;font-weight:700}'
+    + '.bf-opt:hover{border-color:#000000}'
+    + '.bf-opt.on{border-color:#000000;background:#000000;color:#fff;font-weight:700}'
     + '.bf-opt[disabled]{opacity:.5;cursor:default}'
-    + '.bf-lock{border:1px dashed var(--line);border-radius:6px;padding:8px 10px;text-align:center;'
+    + '.bf-lock{border:1px dashed var(--line);border-radius:0;padding:8px 10px;text-align:center;'
     + 'font-size:12px;color:var(--muted);line-height:1.35}'
     + '.bf-lock b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}'
     + '.bf-lock .bf-b{margin:7px 0 0;font-size:14px;padding:7px 0}'
     /* цвета мастера тем: компактные квадраты в ряд с кнопкой «Применить» */
     + '#bfThemeColors input[type=color]{width:38px;height:32px;padding:0;border:1px solid var(--line);'
-    + 'border-radius:8px;background:transparent;cursor:pointer;flex:0 0 auto}';
+    + 'border-radius:0;background:transparent;cursor:pointer;flex:0 0 auto}';
 
   var s = document.createElement('style');
   s.textContent = css;
@@ -530,7 +530,7 @@
 
     open('<div class="bf-x">X</div>'
        + '<div class="bf-t">' + T('settings', 'Настройки') + '</div>'
-       + '<div style="text-align:center;font-size:13px;color:var(--muted,#6b7280);margin-bottom:4px">' + name + '</div>'
+       + '<div style="text-align:center;font-size:13px;color:var(--muted,#595959);margin-bottom:4px">' + name + '</div>'
        + '<div class="bf-b" id="bfProfile">' + T('viewProfile', 'Мой профиль') + '</div>'
        + '<div class="bf-b ghost2" id="bfLogoutAll" style="border-color:#dc2626;color:#dc2626">'
        +   T('logoutAll', 'Выйти на всех устройствах') + '</div>'
@@ -569,7 +569,7 @@
        + '<div class="bf-sec">' + T('ignoreSection', 'Скрытые и заглушённые игроки') + '</div>'
        + '<div class="bf-row" id="bfIgnoreRow" style="flex-wrap:wrap"></div>'
        + '<div class="bf-sec">' + T('promoSection', 'Промокод') + '</div>'
-       + '<div class="bf-row"><input id="bfPromo" maxlength="24" placeholder="CODE" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#d7dee7);text-transform:uppercase">'
+       + '<div class="bf-row"><input id="bfPromo" maxlength="24" placeholder="CODE" style="flex:1;min-width:0;padding:8px 10px;border-radius:0;border:1px solid var(--line,#000000);text-transform:uppercase">'
        + '<div class="bf-opt" id="bfPromoGo">' + T('promoRedeem', 'Активировать') + '</div></div>'
        + '<div class="bf-h" id="bfPromoMsg"></div>');
     drawBubblePref();

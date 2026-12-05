@@ -5,85 +5,96 @@
 <title>AIBrofist</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="AIBrofist game modes: Murder Mystery, Team Battle and War on player-made maps.">
-<link rel="stylesheet" href="ui.css?v=245">
-<script src="offline.js?v=10"></script>
-<script src="offlineServer.js?v=15"></script>
-<script src="theme.js?v=244"></script>
+<link rel="stylesheet" href="ui.css?v=246">
+<script src="offline.js?v=11"></script>
+<script src="offlineServer.js?v=16"></script>
+<script src="theme.js?v=245"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
         <link rel="manifest" href="site.webmanifest">
-        <meta name="theme-color" content="#111827">
+        <meta name="theme-color" content="#000000">
 <style>
+/* Строгий чёрно-белый стиль как на главной: прямые углы, чёрные рамки,
+   жёсткая тень-смещение. Обложка режима показывается В ЦВЕТЕ — серые
+   фильтры с картинок убраны (цветные иллюстрации, как у brofist.io). */
 .mdWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;
   margin-top:22px}
-.mdArt{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--soft);
-  box-shadow:0 18px 40px -28px rgba(15,23,42,.55)}
-/* строгий чёрно-белый стиль: мультяшную обложку показываем серыми */
-.mdArt img{display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.04)}
-.mdName{font-size:34px;font-weight:800;line-height:1.1;margin-bottom:12px}
-.mdText{font-size:16px;line-height:1.65;color:#374151;margin-bottom:16px}
+.mdArt{border:3px solid #000;border-radius:0;overflow:hidden;background:#fff;
+  box-shadow:8px 8px 0 0 #000}
+.mdArt img{display:block;width:100%;height:auto}
+.mdName{font-size:33px;font-weight:800;line-height:1.1;margin-bottom:12px;
+  text-transform:uppercase;letter-spacing:.5px}
+.mdText{font-size:16px;line-height:1.65;color:#333;margin-bottom:16px}
 .mdList{list-style:none;padding:0;margin:0 0 22px}
-.mdList li{position:relative;padding-left:26px;margin-bottom:9px;font-size:15px;color:#374151}
-.mdList li::before{content:'';position:absolute;left:6px;top:8px;width:8px;height:8px;
-  border-radius:50%;background:var(--blue)}
+.mdList li{position:relative;padding-left:24px;margin-bottom:9px;font-size:15px;color:#333}
+.mdList li::before{content:'';position:absolute;left:2px;top:6px;width:9px;height:9px;
+  background:#000}
+.mdPlayRow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .mdPlay{display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  min-width:220px;padding:16px 30px;border:none;border-radius:14px;cursor:pointer;
-  font-size:19px;font-weight:800;letter-spacing:.4px;color:var(--on-brand,#fff);text-transform:uppercase;
-  background:var(--bf-grad,var(--blue));box-shadow:0 12px 26px -12px rgba(17,24,39,.5)}
-.mdPlay:hover{filter:brightness(.95)}
-.mdPlay:active{transform:translateY(1px)}
-.mdBack{display:inline-block;margin-left:14px;color:var(--muted);text-decoration:none;font-size:15px}
-.mdBack:hover{color:var(--ink)}
+  min-width:220px;padding:16px 30px;border:3px solid #000;border-radius:0;cursor:pointer;
+  font-size:18px;font-weight:800;letter-spacing:1.5px;color:#fff;text-transform:uppercase;
+  background:#000;box-shadow:6px 6px 0 0 #000}
+.mdPlay:hover{background:#fff;color:#000}
+.mdPlay:active{transform:translate(2px,2px);box-shadow:3px 3px 0 0 #000}
+/* живой счётчик онлайна рядом с кнопкой (фото IMG_3232: «Online: 6») */
+.mdOnline{display:inline-flex;align-items:center;gap:8px;padding:13px 16px;border:2px solid #000;
+  font-weight:800;font-size:14px;background:#fff;color:#000}
+.mdOnline i{width:8px;height:8px;background:#000;flex:0 0 auto;animation:mdPulse 2s ease-in-out infinite}
+@keyframes mdPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mdBack{display:inline-block;margin-left:14px;color:#595959;text-decoration:none;font-size:15px;
+  border-bottom:2px solid #000;padding-bottom:1px}
+.mdBack:hover{color:#000}
 @media (pointer:coarse){ .mdBack{line-height:44px} }
 .mdStory{margin-top:16px}
-.mdQuote{display:none;margin:-4px 0 16px;padding:8px 14px;border-left:3px solid var(--blue);
-  font-style:italic;color:var(--muted);font-size:15px;line-height:1.5}
-.mdAltRow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
-.mdAltBtn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;
-  border:1.5px solid var(--line);background:var(--panel,#fff);color:var(--ink);
-  text-decoration:none;font-weight:700;font-size:14px;letter-spacing:.3px;text-transform:uppercase;cursor:pointer}
-.mdAltBtn:hover{border-color:#111827;color:#111827}
-.mdAltBtn svg{width:16px;height:16px;flex:0 0 auto}
-.mdFlags{display:flex;gap:8px;margin-left:auto}
-/* язык — два одинаковых серых чипа с надписями вместо цветных флагов */
-.mdFlag{min-width:44px;padding:8px 12px;border-radius:8px;cursor:pointer;
-  border:1.5px solid var(--line);background:var(--panel,#fff);display:inline-flex;align-items:center;justify-content:center;
-  font:700 11px/1 ui-sans-serif,sans-serif;letter-spacing:.5px;color:var(--ink,#1e2530)}
-.mdFlag.on{border-color:#111827;box-shadow:0 0 0 2px rgba(17,24,39,.18)}
-.mdFlag:hover{border-color:#111827}
 .mdStoryBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:12px 22px;border-radius:12px;border:2px solid var(--blue);
-  color:var(--blue);text-decoration:none;font-weight:700;font-size:15px}
-.mdStoryBtn:hover{background:var(--blue);color:var(--on-brand,#fff)}
-.mdStoryHint{margin-top:8px;font-size:13px;color:var(--muted)}
-.rlTitle{font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600;
-  text-transform:uppercase;letter-spacing:.4px}
-.rlBox{margin-bottom:18px;border:1px solid var(--line);border-radius:12px;
-  max-height:220px;overflow-y:auto;background:var(--soft)}
+  padding:12px 22px;border-radius:0;border:2px solid #000;background:#fff;
+  color:#000;text-decoration:none;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.8px}
+.mdStoryBtn:hover{background:#000;color:#fff}
+.mdStoryHint{margin-top:8px;font-size:13px;color:#595959}
+.rlTitle{font-size:12px;color:#000;margin:14px 0 8px;font-weight:800;
+  text-transform:uppercase;letter-spacing:2px}
+.rlBox{margin-bottom:18px;border:2px solid #000;border-radius:0;
+  max-height:220px;overflow-y:auto;background:#fff}
 .rlRow{display:flex;flex-direction:column;gap:3px;padding:9px 14px;cursor:pointer;
-  border-bottom:1px solid var(--line);font-size:14px}
+  border-bottom:1px solid #d9d9d9;font-size:14px}
 .rlRow:last-child{border-bottom:none}
-.rlRow:hover{background:rgba(0,0,0,.04)}
+.rlRow:hover{background:#f0f0f0}
 .rlHead{display:flex;align-items:center;gap:10px}
 .rlDot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
-.rlName{font-weight:600;flex:1}
-.rlSpec{margin-left:auto;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font:600 12px/1.2 sans-serif;padding:5px 10px;border-radius:999px;cursor:pointer}
-.rlSpec:hover{background:rgba(17,24,39,.06);border-color:#111827}
-.rlCount{color:var(--muted);font-size:13px}
-.rlWho{padding-left:20px;font-size:12px;color:var(--muted);
+.rlName{font-weight:700;flex:1}
+.rlSpec{margin-left:auto;border:2px solid #000;background:#fff;color:#000;font:700 12px/1.2 sans-serif;padding:5px 10px;border-radius:0;cursor:pointer}
+.rlSpec:hover{background:#000;color:#fff}
+.rlCount{color:#595959;font-size:13px}
+.rlWho{padding-left:20px;font-size:12px;color:#595959;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rlEmpty{padding:12px 14px;color:var(--muted);font-size:14px}
+.rlEmpty{padding:12px 14px;color:#595959;font-size:14px}
 @media (max-width:900px){
   .mdWrap{grid-template-columns:minmax(0,1fr);gap:20px}
-  .mdName{font-size:26px}
+  .mdName{font-size:25px}
   .mdPlay{width:100%}
   .mdBack{display:block;margin:12px 0 0;text-align:center}
   .mdStoryBtn{width:100%}
   .mdStory{text-align:center}
 }
+.mdQuote{display:none;margin:-4px 0 16px;padding:8px 14px;border-left:3px solid #000;
+  background:#f2f2f2;font-style:italic;color:#333;font-size:15px;line-height:1.5}
+.mdAltRow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.mdAltBtn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:0;
+  border:2px solid #000;background:#fff;color:#000;
+  text-decoration:none;font-weight:800;font-size:13px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer}
+.mdAltBtn:hover{background:#000;color:#fff}
+.mdAltBtn svg{width:16px;height:16px;flex:0 0 auto}
+.mdFlags{display:flex;gap:8px;margin-left:auto}
+/* язык — два одинаковых чипа с надписями EN/RU */
+.mdFlag{min-width:44px;padding:8px 12px;border-radius:0;cursor:pointer;
+  border:2px solid #000;background:#fff;display:inline-flex;align-items:center;justify-content:center;
+  font:800 11px/1 ui-sans-serif,sans-serif;letter-spacing:1px;color:#000}
+.mdFlag.on{background:#000;color:#fff}
+.mdFlag:hover{background:#f0f0f0}
+.mdFlag.on:hover{background:#000}
 </style>
 </head>
 <body>
@@ -98,7 +109,7 @@
       <ul class="mdList" id="mdList"></ul>
       <div class="rlTitle" data-i18n="roomListTitle">Комнаты</div>
       <div class="rlBox" id="roomList"></div>
-      <button class="mdPlay" id="mdPlay" data-i18n="play">ИГРАТЬ</button>
+      <div class="mdPlayRow"><button class="mdPlay" id="mdPlay" data-i18n="play">ИГРАТЬ</button><span class="mdOnline" id="mdOnline" style="display:none"></span></div>
       <div class="mdAltRow">
         <a class="mdAltBtn" href="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span data-i18n="avatar">Avatar</span></a>
         <a class="mdAltBtn" href="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6l6-4 6 4v6"/><path d="M3 20h18"/><path d="M12 10V4l4 2"/></svg><span data-i18n="training">Training</span></a>
@@ -148,17 +159,27 @@
   window.BF_VARIANT_NAME = c.name;
 })();
 </script>
-<link rel="stylesheet" href="mobile.css?v=241">
+<link rel="stylesheet" href="mobile.css?v=243">
 <script src="i18n.js?v=253"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="skinAvatar.js?v=240" defer></script>
-<script src="shell.js?v=246"></script>
+<script src="shell.js?v=247"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=244" defer></script>
-<script src="roomList.js?v=242"></script>
+<script src="account.js?v=245" defer></script>
+<script src="roomList.js?v=243"></script>
 <script>
+(function(){
+  var box=document.getElementById('mdOnline'); if(!box) return;
+  fetch('/api/online',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+    var rooms=(d&&d.modes&&d.modes['hideAndSeek'])||{},n=0;
+    Object.keys(rooms).forEach(function(r){n+=rooms[r].length;});
+    box.innerHTML='<i></i>Online: '+n;
+    box.style.display='';
+  }).catch(function(){});
+})();
+
 document.getElementById('mdPlay').onclick = function () {
   location.href = 'game?mode=' + window.BF_VARIANT;
 };

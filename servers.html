@@ -5,17 +5,17 @@
 <title>AIBrofist — Servers</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="AIBrofist servers: rooms and players online right now.">
-<link rel="stylesheet" href="ui.css?v=245">
-<script src="offline.js?v=10"></script>
-<script src="offlineServer.js?v=15"></script>
-<script src="theme.js?v=244"></script>
+<link rel="stylesheet" href="ui.css?v=246">
+<script src="offline.js?v=11"></script>
+<script src="offlineServer.js?v=16"></script>
+<script src="theme.js?v=245"></script>
 <script src="device.js?v=240"></script>
 <script src="sound.js?v=240"></script>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
         <link rel="manifest" href="site.webmanifest">
-        <meta name="theme-color" content="#111827">
+        <meta name="theme-color" content="#000000">
 <style>
 /* Серверы игры — комнаты обоих режимов на одной странице, в том же виде,
    что список комнат на страницах Race и Hide and Seek (см. race.html):
@@ -26,10 +26,10 @@
 .svTitle{font-size:34px;font-weight:800;line-height:1.1}
 .svLive{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
 /* точка статуса — чёрная: строгий монохром, смысл дублирует текст рядом */
-.svLive i{width:9px;height:9px;border-radius:50%;background:#111827;display:inline-block}
-.svLive.off i{background:#9aa2af}
+.svLive i{width:9px;height:9px;border-radius:50%;background:#000000;display:inline-block}
+.svLive.off i{background:#595959}
 .svKpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:6px}
-.svKpi{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:12px 16px}
+.svKpi{border:1px solid var(--line);border-radius:0;background:var(--soft);padding:12px 16px}
 .svKpiL{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
 .svKpiV{font-size:30px;font-weight:800;line-height:1.2;margin-top:2px}
 .svKpiS{font-size:12.5px;color:var(--muted)}
@@ -37,7 +37,7 @@
 .rlTitle{font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600;
   text-transform:uppercase;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
 .rlTitle span:last-child{font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap}
-.rlBox{margin-bottom:6px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.rlBox{margin-bottom:6px;border:1px solid var(--line);border-radius:0;background:var(--soft)}
 .rlRow{display:flex;flex-direction:column;gap:3px;padding:9px 14px;cursor:pointer;
   border-bottom:1px solid var(--line);font-size:14px}
 .rlRow:last-child{border-bottom:none}
@@ -45,13 +45,13 @@
 .rlHead{display:flex;align-items:center;gap:10px}
 .rlDot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
 .rlName{font-weight:600;flex:1}
-.rlSpec{margin-left:auto;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font:600 12px/1.2 sans-serif;padding:5px 10px;border-radius:999px;cursor:pointer}
-.rlSpec:hover{background:rgba(17,24,39,.06);border-color:#111827}
+.rlSpec{margin-left:auto;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font:600 12px/1.2 sans-serif;padding:5px 10px;border-radius:0;cursor:pointer}
+.rlSpec:hover{background:rgba(0,0,0,.06);border-color:#000000}
 .rlCount{color:var(--muted);font-size:13px}
 .rlMeta,.rlWho{padding-left:20px;font-size:12px;color:var(--muted);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rlWho .svWho{color:var(--ink,#111827);text-decoration:none;border-bottom:1px dashed currentColor}
-.rlWho .svWho:hover{color:#111827;border-bottom-color:#111827}
+.rlWho .svWho{color:var(--ink,#000000);text-decoration:none;border-bottom:1px dashed currentColor}
+.rlWho .svWho:hover{color:#000000;border-bottom-color:#000000}
 .rlEmpty{padding:12px 14px;color:var(--muted);font-size:14px}
 .svFoot{margin-top:14px;font-size:13px;color:var(--muted)}
 .svFoot a{color:var(--ink);font-weight:600;text-decoration:none}
@@ -94,21 +94,21 @@
   </div>
 </div>
 
-<link rel="stylesheet" href="mobile.css?v=241">
+<link rel="stylesheet" href="mobile.css?v=243">
 <script src="i18n.js?v=253"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
 <script src="skinAvatar.js?v=240" defer></script>
-<script src="shell.js?v=246"></script>
+<script src="shell.js?v=247"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=244" defer></script>
+<script src="account.js?v=245" defer></script>
 <script>
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   /* заполненность комнаты: чёрная — полная, серые — свободнее; смысл дублирует текст */
-  var COLOR = { full: '#111827', freeing: '#6b7280', open: '#c3c9d2' };
+  var COLOR = { full: '#000000', freeing: '#595959', open: '#c3c9d2' };
   // тексты — из словаря i18n.js (английский или русский, как выбрано в Settings)
   var T = function (k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; };
   var PHASE = { lobby: ['svHiding', 'Hiding'], round: ['svHunt', 'Hunt'], storyEnd: ['svStoryEnd', 'Story ended'] };

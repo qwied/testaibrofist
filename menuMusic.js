@@ -71,9 +71,9 @@
     btn = document.createElement('div');
     btn.id = 'bfMenuMusic';
     btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="15" r="2.4"/></svg>';
-    btn.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:60;width:38px;height:38px;border-radius:11px;'
+    btn.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:60;width:38px;height:38px;border-radius:0;'
       + 'display:flex;align-items:center;justify-content:center;cursor:pointer;'
-      + 'background:rgba(255,255,255,.9);border:1px solid rgba(15,23,42,.14);box-shadow:0 6px 16px -8px rgba(15,23,42,.4)';
+      + 'background:rgba(255,255,255,.9);border:1px solid rgba(0,0,0,.14);box-shadow:0 6px 16px -8px rgba(0,0,0,.4)';
     btn.querySelector('svg').setAttribute('fill', 'none');
     btn.querySelector('svg').setAttribute('stroke', 'currentColor');
     btn.querySelector('svg').setAttribute('stroke-width', '1.7');

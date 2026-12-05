@@ -22,7 +22,7 @@ ok(srv.toLowerCase().includes("'fontswitch.js'"), 'server allowlist serves fontS
 
 console.log('2. EN/RU flags (photo IMG_3264/IMG_3267: flags near the buttons):');
 ok(variant.includes('flagEn') && variant.includes('flagRu'), 'mode pages have EN/RU flag buttons');
-ok(/<svg viewBox="0 0 30 22">/.test(variant), 'flags are drawn as inline SVG (no emoji)');
+ok(/class="mdFlag"[^>]*>EN</.test(variant) && !/[\u{1F1EC}-\u{1F1FF}]/u.test(variant), 'flags are strict text chips EN/RU (no emoji, monochrome design)');
 ok(/I18N\.set\('en'\)/.test(variant) || /I18N\.set\('ru'\)/.test(variant), 'flag click switches the language');
 ok(shell.includes('bfLangRow') && shell.includes('bfFlag'), 'sidebar has the language flags too');
 ok(ui.includes('.bfLangRow'), 'ui.css styles the sidebar flag row');

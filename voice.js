@@ -39,8 +39,8 @@
     btn = document.createElement('button');
     btn.id = 'gVoiceBtn';
     btn.textContent = OFF ? 'Voice: off' : 'Voice';
-    btn.style.cssText = 'background:#fff;color:#111827;font:700 12px sans-serif;padding:7px 12px;'
-      + 'border-radius:999px;border:1px solid #111827;cursor:pointer;margin-left:6px;';
+    btn.style.cssText = 'background:#fff;color:#000000;font:700 12px sans-serif;padding:7px 12px;'
+      + 'border-radius:0;border:1px solid #000000;cursor:pointer;margin-left:6px;';
     btn.onclick = function () { joined ? leave() : join(); };
     var host = document.getElementById('gChatBtn');
     if (host && host.parentNode) host.parentNode.insertBefore(btn, host.nextSibling);
@@ -48,8 +48,8 @@
     badge = document.createElement('span');
     badge.id = 'gVoiceBadge';
     badge.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:70;'
-      + 'background:rgba(17,24,39,.82);color:#a7f3d0;font:600 12px sans-serif;padding:5px 12px;'
-      + 'border-radius:999px;display:none;';
+      + 'background:rgba(0,0,0,.82);color:#a7f3d0;font:600 12px sans-serif;padding:5px 12px;'
+      + 'border-radius:0;display:none;';
     document.body.appendChild(badge);
     if (OFF) btn.disabled = true;
   }
@@ -70,7 +70,7 @@
       mic = stream;
       joined = true;
       btn.textContent = 'Voice: on';
-      btn.style.background = '#111827'; btn.style.color = '#e2e8f0';
+      btn.style.background = '#000000'; btn.style.color = '#e2e8f0';
       socket.emit('voiceJoin');
       log(PTT ? 'Voice on — hold V to talk.' : 'Voice on — open mic.');
       // свой микрофон в рации по умолчанию молчит
@@ -86,7 +86,7 @@
     peers = {};
     if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} mic = null; }
     if (socket) socket.emit('voiceLeave');
-    if (btn) { btn.textContent = OFF ? 'Voice: off' : 'Voice'; btn.style.background = '#fff'; btn.style.color = '#111827'; }
+    if (btn) { btn.textContent = OFF ? 'Voice: off' : 'Voice'; btn.style.background = '#fff'; btn.style.color = '#000000'; }
     if (badge) badge.style.display = 'none';
     log('Voice off.');
   }

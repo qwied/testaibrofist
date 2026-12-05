@@ -552,7 +552,7 @@
     hintBox = document.createElement('div');
     hintBox.textContent = 'Tap the screen to enable sound';
     hintBox.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);'
-      + 'z-index:10001;padding:8px 14px;border-radius:20px;background:rgba(15,23,42,.88);'
+      + 'z-index:10001;padding:8px 14px;border-radius:0;background:rgba(0,0,0,.88);'
       + 'color:#fff;font:600 12.5px system-ui,sans-serif;pointer-events:none;'
       + 'box-shadow:0 4px 16px rgba(0,0,0,.2)';
     document.body.appendChild(hintBox);

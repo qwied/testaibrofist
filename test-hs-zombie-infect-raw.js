@@ -45,10 +45,10 @@ async function walkUpTo(socket, fromX, toX, y, w, h) {
   let x = fromX;
   for (let i = 0; i < 5; i++) {
     x += (toX - x) / 2;
-    socket.emit('movePlayer', { position: { x, y, w, h, color: '#111827', say: '', fin: false, hid: false } });
+    socket.emit('movePlayer', { position: { x, y, w, h, color: '#000000', say: '', fin: false, hid: false } });
     await sleep(40);
   }
-  socket.emit('movePlayer', { position: { x: toX, y, w, h, color: '#111827', say: '', fin: false, hid: false } });
+  socket.emit('movePlayer', { position: { x: toX, y, w, h, color: '#000000', say: '', fin: false, hid: false } });
   await sleep(60);
 }
 
@@ -129,7 +129,7 @@ function unseedMap() {
     console.log('  patientZero=' + patientZeroId + ' victim1=' + victim1.id + ' victim2=' + victim2.id);
 
     // --- первая поимка: "пациент ноль" ловит victim1 через hsCatch, как человек-искатель ---
-    victim1.emit('movePlayer', { position: { x: 1400, y: 900, w: 30, h: 100, color: '#111827', say: '', fin: false, hid: false } });
+    victim1.emit('movePlayer', { position: { x: 1400, y: 900, w: 30, h: 100, color: '#000000', say: '', fin: false, hid: false } });
     await sleep(80);
     await walkUpTo(patientZero, 0, 1395, 900, 30, 100);
 
@@ -145,7 +145,7 @@ function unseedMap() {
        seekerOdo в hsDoInfect) — он должен честно пройти HS_MIN_DIST заново,
        поэтому victim2 ставим вдалеке от точки, где victim1 только что стоял
        (1395), а не рядом с ней. */
-    victim2.emit('movePlayer', { position: { x: 700, y: 900, w: 30, h: 100, color: '#111827', say: '', fin: false, hid: false } });
+    victim2.emit('movePlayer', { position: { x: 700, y: 900, w: 30, h: 100, color: '#000000', say: '', fin: false, hid: false } });
     await sleep(80);
     await walkUpTo(victim1, 1395, 705, 900, 30, 100);
 
