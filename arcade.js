@@ -74,7 +74,9 @@
     dropper: { hint: 'arcadeDropperHint' },
     lava: { hint: 'arcadeLavaHint' },
     tourney: { hint: 'arcadeTourneyHint' },
-    gauntlet: { hint: 'arcadeGauntletHint' }
+    gauntlet: { hint: 'arcadeGauntletHint' },
+    /* Песочница (фото IMG_3205): двор с табличками и прохожими — свободная стройка без очков. */
+    sandbox: { hint: 'arcadeSandboxHint' }
   };
 
   /* ================= каркас: запуск, цикл, оверлей ================= */
@@ -169,7 +171,10 @@
     var ids = Object.keys(GAMES);
     for (var i = 0; i < ids.length; i++) {
       var b = $('arBest_' + ids[i]);
-      if (b) b.textContent = T('arcadeBest', 'Best') + ': ' + (best[ids[i]] || 0) +
+      if (!b) continue;
+      // у песочницы нет очков — вместо «Best: 0» честная подпись
+      if (ids[i] === 'sandbox') { b.textContent = T('arcadeSandboxFree', 'Free build — no score, your yard is saved'); continue; }
+      b.textContent = T('arcadeBest', 'Best') + ': ' + (best[ids[i]] || 0) +
         (guest ? '' : '  ·  ' + T('arcadeToday', 'today') + ' ' + coinsLeftToday(ids[i]));
     }
   }
@@ -1141,6 +1146,188 @@
   var GAME_IMPL = { tetris: tetris, match3: match3, clicker: clicker, bomber: bomber, maze: maze, dropper: dropper, lava: lava, tourney: tourney };
 
   /* ================================================================
+     ПЕСОЧНИЦА — идея с фото игрока (IMG_3205): общий двор-мир, где стоят
+     таблички («WELCOME»), скамейки, дерево и дорожный указатель, а вокруг
+     ходят другие игроки. Здесь — одиночная песочница в том же духе: ходи,
+     ставь таблички/скамейки/деревья/указатели мышью или тапом, табличку
+     можно перекрасить кликом, инструмент меняется пробелом. Постройки
+     сохраняются в браузере и остаются при следующем визите.
+  ================================================================ */
+  var sandbox = {
+    GROUND: 416,
+    TOOLS: ['sign', 'bench', 'tree', 'roadsign', 'erase'],
+    SIGN_TEXTS: ['WELCOME', 'AIBROFIST', 'RACE THIS WAY', 'NICE MAP', 'HI!'],
+    DEFAULTS: [
+      { type: 'sign', x: 360, text: 'WELCOME' },
+      { type: 'bench', x: 190 },
+      { type: 'tree', x: 92 },
+      { type: 'roadsign', x: 588 }
+    ],
+    BOTS: ['Bro', 'guest000', 'DevL', 'NoName_0'],
+    init: function () {
+      var t = this;
+      t.tool = 0;
+      t.p = { x: 320, y: t.GROUND, vx: 0, vy: 0, face: 1, walk: 0, pjump: false };
+      t.bots = [];
+      var bx = [120, 260, 480, 640];
+      for (var i = 0; i < t.BOTS.length; i++) {
+        t.bots.push({ name: t.BOTS[i], x: bx[i], y: t.GROUND, vx: 0, vy: 0, face: 1, walk: 0,
+                      wait: 2000 + Math.random() * 3000, dir: Math.random() < 0.5 ? -1 : 1 });
+      }
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem('bfArcadeSandbox') || 'null'); } catch (e) {}
+      t.objs = (saved && Array.isArray(saved.objs) && saved.objs.length) ? saved.objs.slice(0, 12) : t.DEFAULTS.slice();
+      current.hud = T('arcadeSandboxTool', 'Tool') + ': ' + T('arcadeSandbox_' + t.TOOLS[t.tool], t.TOOLS[t.tool]);
+      say(T('arcadeSandboxTip', 'Space: change tool. Click: place. Click a sign to repaint it.'));
+    },
+    key: function (code, down) {
+      if (!down) return;
+      var t = this;
+      if (code === 'Space') {
+        t.tool = (t.tool + 1) % t.TOOLS.length;
+        current.hud = T('arcadeSandboxTool', 'Tool') + ': ' + T('arcadeSandbox_' + t.TOOLS[t.tool], t.TOOLS[t.tool]);
+      }
+    },
+    point: function (x, y) {
+      var t = this;
+      if (y > t.GROUND) return;
+      // клик по существующей табличке: следующий текст (в любом инструменте)
+      for (var i = 0; i < t.objs.length; i++) {
+        var o = t.objs[i];
+        if (o.type === 'sign' && Math.abs(x - o.x) < 58 && y > t.GROUND - 74) {
+          o.text = t.SIGN_TEXTS[(t.SIGN_TEXTS.indexOf(o.text) + 1) % t.SIGN_TEXTS.length];
+          t.save(); return;
+        }
+      }
+      if (t.TOOLS[t.tool] === 'erase') {
+        for (var j = 0; j < t.objs.length; j++) {
+          var e = t.objs[j];
+          if (Math.abs(x - e.x) < 40) { t.objs.splice(j, 1); t.save(); return; }
+        }
+        return;
+      }
+      if (t.objs.length >= 12) { say(T('arcadeSandboxFull', 'The yard is full — erase something first.')); return; }
+      var snap = Math.max(30, Math.min(690, Math.round(x / 10) * 10));
+      for (var k = 0; k < t.objs.length; k++) if (Math.abs(t.objs[k].x - snap) < 24) return;   // не лепим вплотную
+      t.objs.push(t.TOOLS[t.tool] === 'sign' ? { type: 'sign', x: snap, text: 'HI!' } : { type: t.TOOLS[t.tool], x: snap });
+      t.save();
+    },
+    save: function () {
+      try { localStorage.setItem('bfArcadeSandbox', JSON.stringify({ objs: this.objs })); } catch (e) {}
+    },
+    step: function (c, dt, isBot) {
+      var t = this, G = 1400, JUMP = 430;
+      if (isBot) {
+        if (c.y >= t.GROUND) {
+          c.wait -= dt * 1000;
+          if (c.wait <= 0) {
+            /* новый «план» на следующий интервал: направление, иногда
+               просто стоит, изредка подпрыгивает (как прохожие на фото) */
+            c.dir = Math.random() < 0.5 ? -1 : 1;
+            c.vx = Math.random() < 0.3 ? 0 : c.dir * 46;
+            c.wait = 1800 + Math.random() * 3600;
+            if (c.vx && Math.random() < 0.3 && !c.vy) c.vy = -JUMP * 0.8;
+          }
+        }
+      } else {
+        var L = keys.ArrowLeft || keys.KeyA, R = keys.ArrowRight || keys.KeyD;
+        c.vx = (R ? 150 : 0) - (L ? 150 : 0);
+        if ((keys.ArrowUp || keys.KeyW) && c.y >= t.GROUND && !c.pjump) { c.vy = -JUMP; c.pjump = true; }
+        if (c.vx) c.face = c.vx > 0 ? 1 : -1;
+      }
+      c.vy += G * dt;                 // гравитация: без неё прыжок не возвращает на землю
+      c.x = Math.max(20, Math.min(700, c.x + c.vx * dt));
+      c.y += c.vy * dt;
+      if (c.y >= t.GROUND) { c.y = t.GROUND; c.vy = 0; if (!isBot) c.pjump = false; }
+      if (c.vx) c.walk += dt * 9; else c.walk = 0;
+    },
+    update: function (dt) {
+      var t = this;
+      t.step(t.p, dt, false);
+      for (var i = 0; i < t.bots.length; i++) t.step(t.bots[i], dt, true);
+    },
+    stick: function (ctx, x, y, face, walk, col) {
+      // человек-палочка (как на фото): голова, тело, шагающие ноги и руки
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      var sw = walk ? Math.sin(walk) * 5 : 0;
+      ctx.beginPath(); ctx.arc(x, y - 34, 7, 0, 6.2832); ctx.fill();               // голова
+      ctx.beginPath(); ctx.moveTo(x, y - 27); ctx.lineTo(x, y - 12); ctx.stroke(); // тело
+      ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x - 5 + sw, y); ctx.moveTo(x, y - 12); ctx.lineTo(x + 5 - sw, y); ctx.stroke(); // ноги
+      ctx.beginPath(); ctx.moveTo(x, y - 24); ctx.lineTo(x - 6 - sw * 0.6, y - 15); ctx.moveTo(x, y - 24); ctx.lineTo(x + 6 + sw * 0.6, y - 15); ctx.stroke(); // руки
+      return y - 34;   // уровень глаз для подписи
+    },
+    label: function (ctx, x, y, txt, col) {
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = col;
+      ctx.fillText(txt, x, y - 8);
+      ctx.textAlign = 'left';
+    },
+    draw: function (ctx) {
+      var t = this;
+      /* земля: тёмная полоса с белой кромкой — строго, как весь сайт */
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, t.GROUND, 720, 480 - t.GROUND);
+      ctx.fillStyle = '#f5f5f5'; ctx.fillRect(0, t.GROUND, 720, 2);
+      /* дорога справа (как на фото): серая полоса с разметкой */
+      ctx.save();
+      ctx.translate(660, t.GROUND); ctx.rotate(-0.5);
+      ctx.fillStyle = '#334155'; ctx.fillRect(-26, -240, 130, 240);
+      ctx.strokeStyle = '#f5f5f5'; ctx.setLineDash([12, 10]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(36, -240); ctx.lineTo(36, 0); ctx.stroke();
+      ctx.restore();
+      // объекты по x — дальние не перекрывают ближние
+      var objs = t.objs.slice().sort(function (a, b) { return a.x - b.x; });
+      for (var i = 0; i < objs.length; i++) {
+        var o = objs[i];
+        if (o.type === 'sign') {
+          ctx.fillStyle = '#5b3a1a'; ctx.fillRect(o.x - 3, t.GROUND - 40, 6, 40);
+          ctx.fillStyle = '#450a0a'; ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2;
+          ctx.fillRect(o.x - 55, t.GROUND - 74, 110, 36); ctx.strokeRect(o.x - 55, t.GROUND - 74, 110, 36);
+          ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#f87171';
+          ctx.fillText(o.text || 'WELCOME', o.x, t.GROUND - 56);
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        } else if (o.type === 'bench') {
+          ctx.fillStyle = '#7c4a21';
+          ctx.fillRect(o.x - 34, t.GROUND - 26, 68, 8);
+          ctx.fillRect(o.x - 34, t.GROUND - 44, 68, 7);
+          ctx.fillRect(o.x - 34, t.GROUND - 44, 5, 19); ctx.fillRect(o.x + 29, t.GROUND - 44, 5, 19);
+          ctx.fillRect(o.x - 30, t.GROUND - 18, 6, 18); ctx.fillRect(o.x + 24, t.GROUND - 18, 6, 18);
+        } else if (o.type === 'tree') {
+          ctx.fillStyle = '#7c4a21'; ctx.fillRect(o.x - 7, t.GROUND - 46, 14, 46);
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.arc(o.x, t.GROUND - 66, 26, 0, 6.2832); ctx.fill();
+          ctx.beginPath(); ctx.arc(o.x - 16, t.GROUND - 50, 16, 0, 6.2832); ctx.fill();
+          ctx.beginPath(); ctx.arc(o.x + 16, t.GROUND - 50, 16, 0, 6.2832); ctx.fill();
+        } else if (o.type === 'roadsign') {
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(o.x - 3, t.GROUND - 66, 6, 66);
+          ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#f5f5f5'; ctx.lineWidth = 2;
+          ctx.fillRect(o.x - 58, t.GROUND - 104, 116, 42); ctx.strokeRect(o.x - 58, t.GROUND - 104, 116, 42);
+          ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#f5f5f5';
+          ctx.fillText('\u2190 ' + T('arcadeSandboxSpawn', 'SPAWN'), o.x, t.GROUND - 96);
+          ctx.fillText(T('arcadeSandboxParkour', 'PARKOUR') + ' \u2192', o.x, t.GROUND - 80);
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        }
+      }
+      // боты с никами (как на фото) и игрок
+      for (var b = 0; b < t.bots.length; b++) {
+        var bo = t.bots[b];
+        var eyeB = t.stick(ctx, bo.x, bo.y, bo.face, bo.walk, '#cbd5e1');
+        t.label(ctx, bo.x, eyeB, bo.name, '#94a3b8');
+      }
+      var p = t.p || { x: 320, y: t.GROUND, face: 1, walk: 0 };
+      var eyeP = t.stick(ctx, p.x, p.y, p.face, p.walk, '#f5f5f5');
+      t.label(ctx, p.x, eyeP, T('arcadeSandboxYou', 'You'), '#f5f5f5');
+      // подсказка выбранного инструмента под полем HUD
+      ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillStyle = '#94a3b8';
+      ctx.fillText(T('arcadeSandboxSpace', 'Space = next tool'), 14, 470);
+    }
+  };
+  GAME_IMPL.sandbox = sandbox;   // как у гаунтлета: регистрация после объявления
+
+
+  /* ================================================================
      ГАУНТЛЕТ — идея «challenges mode where players compete in several
      different challenges and there'll be a winner or 3 places»: три круга
      разных дисциплин против четырёх братьев; после каждого круга выбывает
@@ -1318,6 +1505,16 @@
       x.fillStyle = '#facc15'; x.fillRect(33, 14, 20, 26);
       x.fillStyle = '#cbd5e1'; x.fillRect(15, 22, 18, 18);
       x.fillStyle = '#d97706'; x.fillRect(53, 26, 18, 14);
+    }
+    else if (id === 'sandbox') { // табличка на столбике и человек-палочка
+      x.fillStyle = '#7c4a21'; x.fillRect(30, 20, 5, 30);
+      x.fillStyle = '#450a0a'; x.fillRect(14, 4, 42, 18);
+      x.strokeStyle = '#f87171'; x.lineWidth = 2; x.strokeRect(14, 4, 42, 18);
+      x.fillStyle = '#f87171'; x.font = 'bold 8px system-ui, sans-serif'; x.textAlign = 'center';
+      x.fillText('HI!', 35, 17); x.textAlign = 'left';
+      x.strokeStyle = '#f5f5f5'; x.lineWidth = 2; x.lineCap = 'round';
+      x.beginPath(); x.arc(60, 26, 5, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.moveTo(60, 31); x.lineTo(60, 42); x.moveTo(60, 42); x.lineTo(55, 50); x.moveTo(60, 42); x.lineTo(65, 50); x.stroke();
     }
   }
 

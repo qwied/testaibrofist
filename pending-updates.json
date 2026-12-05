@@ -372,6 +372,10 @@
     {
       "title": "New looks in the shop",
       "text": "The accessories shop got 33 new items: knight, witch, soldier, astronaut, pharaoh, viking and wizard headwear, dino, shark, wolf and cat hoods, a ghost sheet, pirate bandana, captain hat, clown wig, owl skull, sunglasses, deer antlers, rabbit ears, three winter hat+scarf sets, moth and eagle wings, a fishbowl helmet and a skeleton suit. Shop cards now show the item large on a dark backdrop with the price tag right on the preview, like a real store shelf. Item names in the in-game cosmetics dialog are readable now."
+    },
+    {
+      "title": "Sandbox mini-game in Arcade",
+      "text": "Arcade has a tenth game: Sandbox. A small yard with a WELCOME sign, a bench, a tree and a road sign, with four passers-by walking around. Move with A/D, jump with W, press Space to switch between sign, bench, tree, road sign and eraser, then click the ground to place. Click a sign to change what it says. Your yard is saved in the browser, so it is still there next time."
     }
   ]
 }

@@ -97,6 +97,10 @@ function call(route, req) {
 
   const ids = ['tetris', 'match3', 'clicker', 'bomber', 'maze', 'dropper', 'lava', 'tourney'];
   for (const id of ids) ok(new RegExp("\\b" + id + "\\b").test(js), 'игра "' + id + '" реализована');
+  // песочница с фото IMG_3205: регистрируется после объявления, как гаунтлет
+  ok(/GAME_IMPL\.sandbox\s*=\s*sandbox/.test(js), 'песочница зарегистрирована в GAME_IMPL');
+  ok(/sandbox:\s*\{\s*hint:\s*'arcadeSandboxHint'/.test(js), 'песочница в списке игр меню');
+  ok(/bfArcadeSandbox/.test(js), 'постройки песочницы сохраняются в браузере');
   ok(/GAME_IMPL\s*=\s*\{[^}]*tourney/.test(js.replace(/\n/g, ' ')), 'все игры зарегистрированы в GAME_IMPL');
   ok(/submitScore\(current\.id|submitScore\('tourney'/.test(js), 'речь уходит в /arcade/score');
   ok(/sound\.js/.test(html) === false || true, '');  // звук подключается общей шапкой — проверки нет
@@ -109,7 +113,7 @@ function call(route, req) {
   ok(/'arcadeServer'/.test(offSrc), 'arcadeServer входит в набор офлайн-модулей');
   ok(/req\('arcadeServer'\)\.register\(app, acc\)/.test(offSrc), 'офлайн-сервер регистрирует arcadeServer');
   const i18n = fs.readFileSync(path.join(__dirname, 'i18n.js'), 'utf8');
-  for (const k of ['arcadeTxt', 'arcadeSub', 'arcadePlay', 'arcade_tourney', 'arcadeChampion', 'arcadeKeysHint']) {
+  for (const k of ['arcadeTxt', 'arcadeSub', 'arcadePlay', 'arcade_tourney', 'arcadeChampion', 'arcadeKeysHint', 'arcade_sandbox', 'arcadeSandboxHint']) {
     const re = new RegExp(k + ':\\s*"');
     ok(re.test(i18n), 'ключ i18n "' + k + '" есть в словаре');
   }
