@@ -33,7 +33,46 @@ const CATALOG = [
      усилитель FREE). Гитара — на спине за гитарный ремень; усилитель
      стоит за спиной и «играет» вместе с игроком. Рисует cosmDraw.js. */
   { id: 'guitar',  slot: 'gear',  price: 75 },
-  { id: 'speaker', slot: 'gear',  price: 0 }
+  { id: 'speaker', slot: 'gear',  price: 0 },
+  /* Большой пак образов с фото игрока (IMG_3200–IMG_3206): рыцарь, ведьма,
+     солдат, астронавт, фараон, викинг, волшебник, гриб, берет, шляпа-коробка,
+     свеча, оленьи рога, заячьи уши, динозавр, акула, призрак, пират, капитан,
+     клоун, волк, кошка-худи, медуза, сова, очки, три зимних набора «шапка+шарф»,
+     аквариум с рыбками и скелет (последние два — прямо с фото карточек магазина,
+     где цена 50 монет). Плюс крылья моли и орла в слот back. */
+  { id: 'hat_knight',    slot: 'hat', price: 80 },
+  { id: 'hat_ghostface', slot: 'hat', price: 70 },
+  { id: 'hat_witch',     slot: 'hat', price: 50 },
+  { id: 'hat_soldier',   slot: 'hat', price: 60 },
+  { id: 'hat_astronaut', slot: 'hat', price: 90 },
+  { id: 'hat_pharaoh',   slot: 'hat', price: 120 },
+  { id: 'hat_viking',    slot: 'hat', price: 60 },
+  { id: 'hat_wizard',    slot: 'hat', price: 50 },
+  { id: 'hat_mushroom',  slot: 'hat', price: 50 },
+  { id: 'hat_beret',     slot: 'hat', price: 40 },
+  { id: 'hat_explorer',  slot: 'hat', price: 50 },
+  { id: 'hat_box',       slot: 'hat', price: 45 },
+  { id: 'hat_candle',    slot: 'hat', price: 55 },
+  { id: 'hat_antlers',   slot: 'hat', price: 60 },
+  { id: 'hat_rabbit',    slot: 'hat', price: 55 },
+  { id: 'hat_dino',      slot: 'hat', price: 80 },
+  { id: 'hat_shark',     slot: 'hat', price: 80 },
+  { id: 'hat_ghost',     slot: 'hat', price: 65 },
+  { id: 'hat_pirate',    slot: 'hat', price: 50 },
+  { id: 'hat_captain',   slot: 'hat', price: 70 },
+  { id: 'hat_clown',     slot: 'hat', price: 60 },
+  { id: 'hat_wolf',      slot: 'hat', price: 80 },
+  { id: 'hat_cathood',   slot: 'hat', price: 70 },
+  { id: 'hat_jelly',     slot: 'hat', price: 70 },
+  { id: 'hat_owl',       slot: 'hat', price: 75 },
+  { id: 'hat_sunglasses',slot: 'hat', price: 45 },
+  { id: 'hat_winter_red',   slot: 'hat', price: 55 },
+  { id: 'hat_winter_green', slot: 'hat', price: 55 },
+  { id: 'hat_winter_blue',  slot: 'hat', price: 55 },
+  { id: 'hat_fishbowl',  slot: 'hat', price: 100 },
+  { id: 'hat_skeleton',  slot: 'hat', price: 100 },
+  { id: 'wings_moth', slot: 'back', price: 160 },
+  { id: 'wings_eagle', slot: 'back', price: 180 }
 ];
 const BY_ID = {};
 CATALOG.forEach(c => { BY_ID[c.id] = c; });

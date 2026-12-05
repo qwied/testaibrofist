@@ -1972,8 +1972,15 @@
           if (!items || !items.length) return;
           html += '<div style="font-weight:700;margin:9px 0 4px">' + esc(SLOTN[s]) + '</div>' + items.map(function (it) {
             var worn = d.equipped && d.equipped[s] === it.id;
+            /* имя вещи — из словаря рисовалки косметики (см. cosmDraw.js):
+               там и новые предметы из магазина, и слияния двух вещей */
+            var nm;
+            if (/^merge_/.test(it.id)) {
+              var pm = /^merge_(.+)__(.+)$/.exec(it.id);
+              nm = pm ? [pm[1], pm[2]].map(function (p) { return (window.BFCosm && BFCosm.NAMES[p]) || p; }).join(' + ') : it.id;
+            } else nm = (window.BFCosm && BFCosm.NAMES[it.id]) || String(it.id).replace(/^(hat_|cape_|trail_|pet_|death_|glow_|nick_|wings_)/, '').replace(/_/g, ' ');
             return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #f0f0f0">'
-              + '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(String(it.id).replace(/^(hat_|cape_|trail_|pet_|death_|glow_|nick_)/, '').replace(/_/g, ' ')) + '</span>'
+              + '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nm) + '</span>'
               + (worn ? '<button data-cw="-" data-cs="' + s + '" style="padding:4px 9px;border-radius:0;border:1px solid #000000;background:#000000;color:#fff;cursor:pointer">' + esc(TR('slotOff', 'Снять')) + '</button>'
                      : '<button data-cw="' + esc(it.id) + '" data-cs="' + s + '" style="padding:4px 9px;border-radius:0;border:1px solid #000000;background:#f5f5f5;cursor:pointer">' + esc(TR('slotWear', 'Надеть')) + '</button>')
               + '</div>';

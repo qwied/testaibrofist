@@ -11,7 +11,20 @@
     death_confetti: 'Confetti death', death_ghost: 'Ghost death', glow_rgb: 'Rainbow glow',
     nick_gold: 'Golden nick', nick_glow: 'Glowing nick',
     jetpack: 'Jetpack', jetpack_gold: 'Golden jetpack',
-    guitar: 'Electric guitar', speaker: 'Amp speaker'
+    guitar: 'Electric guitar', speaker: 'Amp speaker',
+    /* пак образов с фото игрока (IMG_3200–IMG_3206) */
+    hat_knight: 'Knight helmet', hat_ghostface: 'Ghostface', hat_witch: 'Witch hat',
+    hat_soldier: 'Soldier helmet', hat_astronaut: 'Astronaut helmet', hat_pharaoh: 'Pharaoh',
+    hat_viking: 'Viking helmet', hat_wizard: 'Wizard hat', hat_mushroom: 'Mushroom hat',
+    hat_beret: 'Beret', hat_explorer: 'Explorer hat', hat_box: 'Cardboard box',
+    hat_candle: 'Candle', hat_antlers: 'Deer antlers', hat_rabbit: 'Rabbit ears',
+    hat_dino: 'Dino hood', hat_shark: 'Shark hood', hat_ghost: 'Ghost sheet',
+    hat_pirate: 'Pirate bandana', hat_captain: 'Captain hat', hat_clown: 'Clown wig',
+    hat_wolf: 'Wolf hood', hat_cathood: 'Cat hoodie', hat_jelly: 'Jellyfish',
+    hat_owl: 'Owl skull', hat_sunglasses: 'Sunglasses',
+    hat_winter_red: 'Red winter set', hat_winter_green: 'Green winter set', hat_winter_blue: 'Blue winter set',
+    hat_fishbowl: 'Fishbowl', hat_skeleton: 'Skeleton',
+    wings_moth: 'Moth wings', wings_eagle: 'Eagle wings'
   };
   function hat(ctx, id, w, h, face) {
     var r = w / 2, cx = w / 2, top = 0;
@@ -36,6 +49,268 @@
       ctx.beginPath(); ctx.moveTo(cx - r * 0.95, top + r * 0.35); ctx.lineTo(cx - r * 0.95, top - r * 0.75); ctx.lineTo(cx - r * 0.45, top - r * 0.2);
       ctx.lineTo(cx, top - r * 1.05); ctx.lineTo(cx + r * 0.45, top - r * 0.2); ctx.lineTo(cx + r * 0.95, top - r * 0.75); ctx.lineTo(cx + r * 0.95, top + r * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(cx, top - r * 0.05, r * 0.16, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_knight') {
+      /* Золотой рыцарский шлем с плюмажем (IMG_3204). */
+      ctx.fillStyle = '#d4a017'; ctx.beginPath(); ctx.arc(cx, top + r * 0.85, r * 1.06, Math.PI, 0); ctx.fill();
+      ctx.fillRect(cx - r * 1.06, top + r * 0.85, r * 2.12, r * 0.42);
+      ctx.fillStyle = '#8a6d0b'; ctx.fillRect(cx - r * 0.55, top + r * 0.78, r * 1.1, r * 0.2);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(cx - r * 0.12, top - r * 1.55, r * 0.24, r * 0.6);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(cx - r * 0.16, top - r * 1.0, r * 0.32, r * 0.25);
+    } else if (id === 'hat_ghostface') {
+      /* Маска Ghostface: чёрный капюшон и белое «кричащее» лицо (IMG_3204). */
+      ctx.fillStyle = '#111111'; ctx.beginPath(); ctx.arc(cx, top + r * 0.95, r * 1.1, Math.PI * 0.92, Math.PI * 0.08); ctx.fill();
+      ctx.fillStyle = '#f5f5f5'; ctx.beginPath(); ctx.ellipse(cx, top + r * 1.0, r * 0.6, r * 0.78, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#111111';
+      ctx.beginPath(); ctx.ellipse(cx - r * 0.26, top + r * 0.72, r * 0.12, r * 0.2, 0.45, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + r * 0.26, top + r * 0.72, r * 0.12, r * 0.2, -0.45, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, top + r * 1.22, r * 0.16, r * 0.28, 0, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_witch') {
+      /* Шляпа ведьмы: фиолетовый конус, поля и золотая пряжка. */
+      ctx.fillStyle = '#7e22ce';
+      ctx.beginPath(); ctx.ellipse(cx, top + r * 0.55, r * 1.25, r * 0.28, 0, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.5, top + r * 0.5); ctx.quadraticCurveTo(cx - r * 0.1, top - r * 1.5, cx + r * 0.55, top - r * 1.15);
+      ctx.quadraticCurveTo(cx + r * 0.25, top - r * 0.1, cx + r * 0.5, top + r * 0.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.fillRect(cx - r * 0.08, top - r * 0.3, r * 0.5, r * 0.28);
+    } else if (id === 'hat_soldier') {
+      /* Солдатский шлем в камуфляже (IMG_3204). */
+      ctx.fillStyle = '#4d5d3a'; ctx.beginPath(); ctx.arc(cx, top + r * 0.75, r * 1.05, Math.PI, 0); ctx.fill();
+      ctx.fillRect(cx - r * 1.05, top + r * 0.75, r * 2.1, r * 0.3);
+      ctx.fillStyle = '#2f3d24';
+      ctx.beginPath(); ctx.arc(cx - r * 0.45, top + r * 0.42, r * 0.22, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.28, top + r * 0.3, r * 0.17, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#6b7d52'; ctx.beginPath(); ctx.arc(cx + r * 0.55, top + r * 0.55, r * 0.2, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_astronaut') {
+      /* Шлем астронавта: белый купол и тёмный визор (IMG_3200). */
+      ctx.fillStyle = '#f1f5f9'; ctx.beginPath(); ctx.arc(cx, top + r * 0.9, r * 1.12, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, top + r * 0.9, r * 1.12, 0, 6.2832); ctx.stroke();
+      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(cx, top + r * 0.95, r * 0.72, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#475569'; ctx.fillRect(cx - r * 0.45, top + r * 0.45, r * 0.8, r * 0.16);
+    } else if (id === 'hat_pharaoh') {
+      /* Фараон: золотой немес с синими полосами на боковых створках. */
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.ellipse(cx, top + r * 0.62, r * 1.02, r * 0.9, 0, Math.PI, 0); ctx.fill();
+      ctx.fillRect(cx - r * 1.02, top + r * 0.62, r * 0.45, r * 1.45);
+      ctx.fillRect(cx + r * 0.57, top + r * 0.62, r * 0.45, r * 1.45);
+      ctx.fillStyle = '#1d4ed8';
+      for (var pi = 0; pi < 3; pi++) {
+        ctx.fillRect(cx - r * 1.02, top + r * (0.8 + pi * 0.42), r * 0.45, r * 0.13);
+        ctx.fillRect(cx + r * 0.57, top + r * (0.8 + pi * 0.42), r * 0.45, r * 0.13);
+      }
+      ctx.fillStyle = '#facc15'; ctx.fillRect(cx - r * 0.12, top - r * 0.5, r * 0.24, r * 0.5);
+    } else if (id === 'hat_viking') {
+      /* Шлем викинга: серый купол и рога. */
+      ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.arc(cx, top + r * 0.8, r * 1.02, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#6b7280'; ctx.fillRect(cx - r * 1.02, top + r * 0.72, r * 2.04, r * 0.26);
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.9, top + r * 0.75); ctx.quadraticCurveTo(cx - r * 1.6, top + r * 0.35, cx - r * 1.3, top - r * 0.5);
+      ctx.quadraticCurveTo(cx - r * 1.05, top + r * 0.15, cx - r * 0.6, top + r * 0.78); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx + r * 0.9, top + r * 0.75); ctx.quadraticCurveTo(cx + r * 1.6, top + r * 0.35, cx + r * 1.3, top - r * 0.5);
+      ctx.quadraticCurveTo(cx + r * 1.05, top + r * 0.15, cx + r * 0.6, top + r * 0.78); ctx.closePath(); ctx.fill();
+    } else if (id === 'hat_wizard') {
+      /* Шляпа волшебника: синий конус со звёздами и луной на кончике. */
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath(); ctx.ellipse(cx, top + r * 0.5, r * 1.2, r * 0.26, 0, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.6, top + r * 0.45); ctx.quadraticCurveTo(cx - r * 0.3, top - r * 1.3, cx + r * 0.45, top - r * 1.55);
+      ctx.quadraticCurveTo(cx + r * 0.2, top - r * 0.3, cx + r * 0.6, top + r * 0.45); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(cx + r * 0.32, top - r * 0.75, r * 0.14, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cx - r * 0.18, top - r * 0.35, r * 0.07, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.1, top - r * 1.05, r * 0.06, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_mushroom') {
+      /* Шляпа-гриб: красная шляпка в белую точку. */
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(cx, top + r * 0.62, r * 1.08, r * 0.78, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#fde68a'; ctx.fillRect(cx - r * 0.85, top + r * 0.55, r * 1.7, r * 0.24);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cx - r * 0.4, top + r * 0.28, r * 0.16, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.35, top + r * 0.2, r * 0.13, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.05, top + r * 0.45, r * 0.1, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_beret') {
+      /* Берет набок с хвостиком сверху. */
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(cx - face * r * 0.1, top + r * 0.45, r * 0.95, r * 0.48, -0.12, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#111111'; ctx.beginPath(); ctx.arc(cx - face * r * 0.1, top - r * 0.05, r * 0.09, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_explorer') {
+      /* Шляпа исследователя: широкие поля, купол и тёмная лента. */
+      ctx.fillStyle = '#b98a4e'; ctx.beginPath(); ctx.ellipse(cx, top + r * 0.62, r * 1.35, r * 0.3, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#c99a5b'; ctx.beginPath(); ctx.arc(cx, top + r * 0.55, r * 0.82, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#5b3a1a'; ctx.fillRect(cx - r * 0.82, top + r * 0.4, r * 1.64, r * 0.17);
+    } else if (id === 'hat_box') {
+      /* Картонная коробка на голове со скотчем. */
+      ctx.fillStyle = '#b98a4e'; ctx.fillRect(cx - r * 0.95, top - r * 0.45, r * 1.9, r * 1.5);
+      ctx.strokeStyle = '#8a6136'; ctx.lineWidth = 1.5; ctx.strokeRect(cx - r * 0.95, top - r * 0.45, r * 1.9, r * 1.5);
+      ctx.fillStyle = '#d9c7a3'; ctx.fillRect(cx - r * 0.13, top - r * 0.45, r * 0.26, r * 1.5);
+      ctx.fillStyle = '#8a6136'; ctx.fillRect(cx - r * 0.95, top + r * 0.55, r * 1.9, r * 0.1);
+    } else if (id === 'hat_candle') {
+      /* Свеча на голове: воск, подтёки и живой огонёк. */
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - r * 0.38, top - r * 0.65, r * 0.76, r * 1.3);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - r * 0.38, top + r * 0.35, r * 0.18, r * 0.3);
+      ctx.fillRect(cx + r * 0.1, top + r * 0.2, r * 0.14, r * 0.45);
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.ellipse(cx, top - r * 0.92, r * 0.2, r * 0.36, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.ellipse(cx, top - r * 0.88, r * 0.11, r * 0.22, 0, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_antlers') {
+      /* Оленьи рога: две ветки с отростками. */
+      ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = r * 0.22; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.45, top + r * 0.45); ctx.quadraticCurveTo(cx - r * 1.05, top - r * 0.15, cx - r * 0.95, top - r * 1.05); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.8, top - r * 0.35); ctx.lineTo(cx - r * 1.35, top - r * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.88, top - r * 0.7); ctx.lineTo(cx - r * 1.3, top - r * 1.0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + r * 0.45, top + r * 0.45); ctx.quadraticCurveTo(cx + r * 1.05, top - r * 0.15, cx + r * 0.95, top - r * 1.05); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + r * 0.8, top - r * 0.35); ctx.lineTo(cx + r * 1.35, top - r * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + r * 0.88, top - r * 0.7); ctx.lineTo(cx + r * 1.3, top - r * 1.0); ctx.stroke();
+    } else if (id === 'hat_rabbit') {
+      /* Заячьи уши: белые с розовой серединкой. */
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.ellipse(cx - r * 0.4, top - r * 0.7, r * 0.22, r * 0.85, -0.14, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + r * 0.4, top - r * 0.7, r * 0.22, r * 0.85, 0.14, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath(); ctx.ellipse(cx - r * 0.4, top - r * 0.65, r * 0.1, r * 0.55, -0.14, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + r * 0.4, top - r * 0.65, r * 0.1, r * 0.55, 0.14, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_dino' || id === 'hat_shark') {
+      /* Капюшоны динозавра и акулы: гребень или плавник, зубы по краю. */
+      var dino = id === 'hat_dino';
+      ctx.fillStyle = dino ? '#16a34a' : '#64748b';
+      ctx.beginPath(); ctx.arc(cx, top + r * 0.85, r * 1.06, Math.PI * 0.95, Math.PI * 0.05); ctx.fill();
+      ctx.fillRect(cx - r * 1.06, top + r * 0.85, r * 2.12, r * 0.5);
+      ctx.fillStyle = dino ? '#15803d' : '#475569';
+      if (dino) {
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.6, top - r * 0.15); ctx.lineTo(cx - r * 0.35, top - r * 0.75); ctx.lineTo(cx - r * 0.1, top - r * 0.2); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx + r * 0.05, top - r * 0.2); ctx.lineTo(cx + r * 0.3, top - r * 0.8); ctx.lineTo(cx + r * 0.55, top - r * 0.22); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.15, top - r * 0.15); ctx.quadraticCurveTo(cx + r * 0.1, top - r * 1.1, cx + r * 0.75, top - r * 0.7);
+        ctx.quadraticCurveTo(cx + r * 0.3, top - r * 0.25, cx + r * 0.35, top - r * 0.12); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#ffffff';
+      for (var ti = 0; ti < 4; ti++) {
+        var tx0 = cx - r * 0.8 + ti * r * 0.42;
+        ctx.beginPath(); ctx.moveTo(tx0, top + r * 1.35); ctx.lineTo(tx0 + r * 0.14, top + r * 1.05); ctx.lineTo(tx0 + r * 0.28, top + r * 1.35); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#111111'; ctx.beginPath(); ctx.arc(cx - r * 0.35, top + r * 0.55, r * 0.1, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.35, top + r * 0.55, r * 0.1, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_ghost') {
+      /* Простыня-призрак с рваным краем и прорезями глаз. */
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(cx, top + r * 0.75, r * 1.1, Math.PI * 0.92, Math.PI * 0.08); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx - r * 1.06, top + r * 0.85);
+      ctx.quadraticCurveTo(cx - r * 0.7, top + r * 1.45, cx - r * 0.35, top + r * 1.1);
+      ctx.quadraticCurveTo(cx, top + r * 1.6, cx + r * 0.35, top + r * 1.1);
+      ctx.quadraticCurveTo(cx + r * 0.7, top + r * 1.45, cx + r * 1.06, top + r * 0.85); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#111111';
+      ctx.beginPath(); ctx.ellipse(cx - r * 0.35, top + r * 0.72, r * 0.15, r * 0.22, 0, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + r * 0.35, top + r * 0.72, r * 0.15, r * 0.22, 0, 0, 6.2832); ctx.fill();
+    } else if (id === 'hat_pirate') {
+      /* Пиратская бандана в белый горошек с узлом. */
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(cx, top + r * 0.72, r * 1.05, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cx - r * 0.4, top + r * 0.35, r * 0.11, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.15, top + r * 0.18, r * 0.11, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.6, top + r * 0.45, r * 0.11, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx + face * r * 0.9, top + r * 0.75); ctx.lineTo(cx + face * r * 1.55, top + r * 1.15); ctx.lineTo(cx + face * r * 1.0, top + r * 1.3); ctx.closePath(); ctx.fill();
+    } else if (id === 'hat_captain') {
+      /* Капитанская фуражка: чёрный верх и золотая лента. */
+      ctx.fillStyle = '#111111'; ctx.beginPath(); ctx.ellipse(cx, top + r * 0.4, r * 1.1, r * 0.55, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - r * 1.1, top + r * 0.42, r * 2.2, r * 0.3);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(cx - r * 1.2, top + r * 0.7, r * 2.4, r * 0.22);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, top + r * 0.15, r * 0.2, 0, 6.2832); ctx.stroke();
+    } else if (id === 'hat_clown') {
+      /* Парик клоуна: пять радужных клубков. */
+      var CCL = ['#ef4444', '#f59e0b', '#facc15', '#22c55e', '#3b82f6'];
+      for (var ci2 = 0; ci2 < CCL.length; ci2++) {
+        ctx.fillStyle = CCL[ci2];
+        ctx.beginPath(); ctx.arc(cx - r * 0.85 + ci2 * r * 0.42, top + r * 0.35 + (ci2 % 2) * r * 0.12, r * 0.36, 0, 6.2832); ctx.fill();
+      }
+    } else if (id === 'hat_wolf' || id === 'hat_cathood') {
+      /* Капюшоны волка и кошки: уши, у волка светлая морда. */
+      var wolf = id === 'hat_wolf';
+      ctx.fillStyle = wolf ? '#6b7280' : '#7c3aed';
+      ctx.beginPath(); ctx.arc(cx, top + r * 0.85, r * 1.06, Math.PI * 0.95, Math.PI * 0.05); ctx.fill();
+      ctx.fillRect(cx - r * 1.06, top + r * 0.85, r * 2.12, r * 0.45);
+      ctx.fillStyle = wolf ? '#4b5563' : '#5b21b6';
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.75, top + r * 0.25); ctx.lineTo(cx - r * 0.55, top - r * 0.7); ctx.lineTo(cx - r * 0.2, top + r * 0.1); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx + r * 0.75, top + r * 0.25); ctx.lineTo(cx + r * 0.55, top - r * 0.7); ctx.lineTo(cx + r * 0.2, top + r * 0.1); ctx.closePath(); ctx.fill();
+      if (wolf) {
+        ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.ellipse(cx, top + r * 1.1, r * 0.4, r * 0.3, 0, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(cx - r * 0.35, top + r * 0.6, r * 0.1, 0, 6.2832); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + r * 0.35, top + r * 0.6, r * 0.1, 0, 6.2832); ctx.fill();
+      } else {
+        ctx.fillStyle = '#f9a8d4';
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.6, top + r * 0.1); ctx.lineTo(cx - r * 0.5, top - r * 0.45); ctx.lineTo(cx - r * 0.3, top - r * 0.05); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx + r * 0.6, top + r * 0.1); ctx.lineTo(cx + r * 0.5, top - r * 0.45); ctx.lineTo(cx + r * 0.3, top - r * 0.05); ctx.closePath(); ctx.fill();
+      }
+    } else if (id === 'hat_jelly') {
+      /* Медуза: розовый купол и щупальца. */
+      ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.arc(cx, top + r * 0.6, r * 1.0, Math.PI, 0); ctx.fill();
+      ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for (var ji = 0; ji < 4; ji++) {
+        var jx0 = cx - r * 0.6 + ji * r * 0.4;
+        ctx.beginPath(); ctx.moveTo(jx0, top + r * 0.6);
+        ctx.quadraticCurveTo(jx0 + r * 0.15, top + r * 1.0, jx0 - r * 0.05 * (ji % 2 ? 1 : -1), top + r * 1.4); ctx.stroke();
+      }
+    } else if (id === 'hat_owl') {
+      /* Череп совы: белый лицевой диск, чёрные глазницы и клюв. */
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.75, top + r * 0.15); ctx.lineTo(cx - r * 0.5, top - r * 0.5); ctx.lineTo(cx - r * 0.25, top + r * 0.1); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx + r * 0.75, top + r * 0.15); ctx.lineTo(cx + r * 0.5, top - r * 0.5); ctx.lineTo(cx + r * 0.25, top + r * 0.1); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, top + r * 0.85, r * 0.75, r * 0.92, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#111111';
+      ctx.beginPath(); ctx.arc(cx - r * 0.3, top + r * 0.7, r * 0.2, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.3, top + r * 0.7, r * 0.2, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(cx - r * 0.12, top + r * 0.95); ctx.lineTo(cx + r * 0.12, top + r * 0.95); ctx.lineTo(cx, top + r * 1.3); ctx.closePath(); ctx.fill();
+    } else if (id === 'hat_sunglasses') {
+      /* Солнцезащитные очки на глазах. */
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(cx - r * 0.85, top + r * 0.72, r * 0.68, r * 0.42);
+      ctx.fillRect(cx + r * 0.17, top + r * 0.72, r * 0.68, r * 0.42);
+      ctx.fillRect(cx - r * 0.17, top + r * 0.84, r * 0.34, r * 0.09);
+      ctx.fillRect(cx - r * 1.1, top + r * 0.72, r * 0.28, r * 0.09);
+      ctx.fillRect(cx + r * 0.82, top + r * 0.72, r * 0.28, r * 0.09);
+    } else if (id === 'hat_winter_red' || id === 'hat_winter_green' || id === 'hat_winter_blue') {
+      /* Зимний набор с фото (IMG_3203/3204): шапка с помпоном и шарф. */
+      var wc = id === 'hat_winter_red' ? '#dc2626' : id === 'hat_winter_green' ? '#16a34a' : '#2563eb';
+      var wl = id === 'hat_winter_red' ? '#fca5a5' : id === 'hat_winter_green' ? '#86efac' : '#93c5fd';
+      ctx.fillStyle = wc; ctx.beginPath(); ctx.arc(cx, top + r * 0.6, r * 1.04, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = wl; ctx.fillRect(cx - r * 1.04, top + r * 0.42, r * 2.08, r * 0.3);
+      ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, top - r * 0.55, r * 0.28, 0, 6.2832); ctx.fill();
+      /* шарф: обмотка на шее и свисающий конец */
+      ctx.fillStyle = wc;
+      ctx.fillRect(cx - r * 0.95, w + 2, r * 1.9, h * 0.06);
+      ctx.fillStyle = wl;
+      ctx.fillRect(cx - r * 0.95, w + 2 + h * 0.06, r * 1.9, h * 0.02);
+      ctx.fillStyle = wc;
+      ctx.fillRect(cx + face * r * 0.25, w + 2 + h * 0.06, r * 0.42, h * 0.14);
+    } else if (id === 'hat_fishbowl') {
+      /* Аквариум на голове (IMG_3206, слева): стекло, вода, две рыбки, водоросль. */
+      ctx.fillStyle = 'rgba(147,197,253,.5)'; ctx.beginPath(); ctx.arc(cx, top + r * 0.75, r * 1.18, 0, 6.2832); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, top + r * 0.75, r * 1.18, 0, 6.2832); ctx.clip();
+      ctx.fillStyle = 'rgba(59,130,246,.45)'; ctx.fillRect(cx - r * 1.2, top + r * 0.55, r * 2.4, r * 1.0);
+      ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx + r * 0.55, top + r * 1.7); ctx.quadraticCurveTo(cx + r * 0.35, top + r * 1.1, cx + r * 0.6, top + r * 0.7); ctx.stroke();
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.ellipse(cx - r * 0.35, top + r * 0.85, r * 0.3, r * 0.18, -0.2, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.62, top + r * 0.85); ctx.lineTo(cx - r * 0.85, top + r * 0.7); ctx.lineTo(cx - r * 0.8, top + r * 1.0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + r * 0.15, top + r * 1.3, r * 0.2, r * 0.13, 0.3, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#111111';
+      ctx.beginPath(); ctx.arc(cx - r * 0.5, top + r * 0.8, r * 0.045, 0, 6.2832); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, top + r * 0.75, r * 1.18, 0, 6.2832); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(cx - r * 0.3, top + r * 0.4, r * 0.55, Math.PI * 1.15, Math.PI * 1.45); ctx.stroke();
+    } else if (id === 'hat_skeleton') {
+      /* Скелет (IMG_3206, справа): тёмный капюшон с белым черепом и рёбра на груди. */
+      ctx.fillStyle = '#374151';
+      ctx.beginPath(); ctx.arc(cx, top + r * 0.8, r * 1.06, Math.PI * 0.95, Math.PI * 0.05); ctx.fill();
+      ctx.fillRect(cx - r * 1.06, top + r * 0.8, r * 2.12, r * 0.5);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(cx, top + r * 0.9, r * 0.42, 0, 6.2832); ctx.fill();
+      ctx.fillRect(cx - r * 0.16, top + r * 1.2, r * 0.32, r * 0.2);
+      ctx.fillStyle = '#374151';
+      ctx.beginPath(); ctx.arc(cx - r * 0.16, top + r * 0.85, r * 0.09, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.16, top + r * 0.85, r * 0.09, 0, 6.2832); ctx.fill();
+      /* рёбра и позвоночник поверх туловища */
+      ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx, w + 4); ctx.lineTo(cx, h * 0.32); ctx.stroke();
+      for (var si = 0; si < 3; si++) {
+        var sy0 = w + 8 + si * h * 0.055, sw0 = r * (0.85 - si * 0.12);
+        ctx.beginPath(); ctx.moveTo(cx - sw0, sy0); ctx.quadraticCurveTo(cx, sy0 + 3, cx + sw0, sy0); ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -57,6 +332,32 @@
         if (id === 'wings_angel') ctx.ellipse(s * w * 0.6, -h * 0.05, w * 0.7, h * 0.16, 0, 0, 6.2832);
         else { ctx.moveTo(0, 0); ctx.lineTo(s * w * 1.3, -h * 0.18); ctx.lineTo(s * w * 1.1, h * 0.02); ctx.lineTo(s * w * 0.8, -h * 0.02); ctx.lineTo(s * w * 0.6, h * 0.08); ctx.lineTo(s * w * 0.35, 0.01 * h); ctx.closePath(); }
         ctx.fill(); ctx.stroke(); ctx.restore();
+      });
+    } else if (id === 'wings_moth' || id === 'wings_eagle') {
+      /* Крылья моли (бежевые с глазками) и орла (коричневые с перьями) — фото IMG_3200. */
+      var mflap = Math.sin(t / 240) * 0.16;
+      var mcol = id === 'wings_moth' ? '#e7d8b8' : '#8a5a2b', medge = id === 'wings_moth' ? '#a1866f' : '#5b3a1a';
+      [-1, 1].forEach(function (s) {
+        ctx.save(); ctx.translate(cx + s * w * 0.3, h * 0.4); ctx.rotate(s * (0.45 + mflap));
+        ctx.fillStyle = mcol; ctx.strokeStyle = medge; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(s * w * 1.15, -h * 0.3, s * w * 1.5, h * 0.02);
+        ctx.quadraticCurveTo(s * w * 1.05, h * 0.14, 0, h * 0.12);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (id === 'wings_moth') {
+          /* глазок на каждом крыле */
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(s * w * 0.85, -h * 0.05, w * 0.16, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = '#6b4f2a'; ctx.beginPath(); ctx.arc(s * w * 0.85, -h * 0.05, w * 0.09, 0, 6.2832); ctx.fill();
+        } else {
+          /* три пера-полоски */
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.2;
+          for (var fi = 0; fi < 3; fi++) {
+            ctx.beginPath(); ctx.moveTo(s * w * 0.2, -h * 0.02 + fi * h * 0.05);
+            ctx.lineTo(s * w * (1.05 + fi * 0.12), -h * 0.16 + fi * h * 0.07); ctx.stroke();
+          }
+        }
+        ctx.restore();
       });
     }
     ctx.restore();
@@ -220,19 +521,21 @@
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     /* слот из id: у catalog-вещей имя вида 'jetpack_gold' не совпадает со
        слотом 'gear' — берём префикс, а исключения перечисляем явно */
-    var SLOT_BY_PREFIX = { jetpack: 'gear' };
+    var SLOT_BY_PREFIX = { jetpack: 'gear', guitar: 'gear', speaker: 'gear' };
     var head = id.split('_')[0];
     var slot = SLOT_BY_PREFIX[head] || (head === 'cape' || head === 'wings' ? 'back' : head);
     ctx.clearRect(0, 0, W, H);
     var c = {}; c[slot] = id;
-    var w = 18, h = 60, x0 = W / 2 - w / 2, y0 = H - h - 6, t = Date.now();
-    if (slot === 'trail') { var pts = []; for (var i = 0; i < 12; i++) pts.push([10 + i * 3.4, H - 8 - Math.sin(i / 2) * 4]); ctx.save(); drawTrail(ctx, id, pts, t); ctx.restore(); }
+    /* фигурка масштабируется от размера канваса: в магазине карточки крупнее —
+       превью тоже крупнее (фото IMG_3206), на маленьких канвасах всё как было */
+    var w = Math.max(14, Math.round(W * 0.18)), h = Math.max(48, Math.round(H * 0.76)), x0 = W / 2 - w / 2, y0 = H - h - 6, t = Date.now();
+    if (slot === 'trail') { var pts = []; for (var i = 0; i < 14; i++) pts.push([W * 0.1 + i * W * 0.058, H - 8 - Math.sin(i / 2) * 4]); ctx.save(); drawTrail(ctx, id, pts, t); ctx.restore(); }
     ctx.save(); ctx.translate(x0, y0);
     drawFig(ctx, c, w, h, 1, 'back', t);
     ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(w / 2, w / 2, w / 2, 0, 6.2832); ctx.fill(); ctx.fillRect(0, w + 2, w, h - w - 2);
     drawFig(ctx, c, w, h, 1, 'front', t);
     ctx.restore();
-    if (slot === 'pet') drawPet(ctx, id, W / 2 + 22, H - 6, -1, t);
+    if (slot === 'pet') drawPet(ctx, id, W / 2 + w * 1.6, H - 6, -1, t);
     if (slot === 'nick') {
       ctx.save(); ctx.font = '700 16px sans-serif'; ctx.textAlign = 'center';
       nickStyle(ctx, id, Date.now()); ctx.fillText('Nick', W / 2, 18); ctx.restore();
