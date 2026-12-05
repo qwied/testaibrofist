@@ -285,7 +285,7 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
 /* В игре экран чистый: панели инструментов, свойств, режимов, зума,
    подсказка и верхняя строка с сохранением и публикацией скрыты. */
 body.play #tools,body.play #insp,body.play #modes,body.play #zoomBox,
-body.play #hint,body.play #scene,body.play #apoc,
+body.play #hint,body.play #scene,body.play #apoc,body.play #fxPanel,
 body.play #genBox,body.play #aaPanel,body.play #draftBar{display:none!important}
 /* HUD ушёл из-под верхней кромки в правый нижний угол: сверху он
    налезал на панель и заслонял карту. Стал компактнее — иконки вместо
@@ -2268,6 +2268,9 @@ function play(){
     return;
   }
   playing = true; done = false; deaths = 0; timeMs = 0; parts.length = 0;
+  var fxp = document.getElementById("fxPanel");
+  if(fxp) fxp.style.display = "none";           // панель Effects закрывается на время забега
+  var bfx = document.getElementById("bFx"); if(bfx) bfx.classList.remove("on");
   /* Текстуры разворачиваются в плоский список: движок тестирует карту ровно
      так, как её потом увидят игроки (см. flattenStamps и loadMap в game.html).
      На выходе из теста stop() возвращает авторский список с текстурами. */
@@ -4568,6 +4571,8 @@ function paintFrame(){
   var drawn = 0;
   for(var ri=0; ri<pz.length; ri++){
     var ro = pz[ri], rb = bbox(ro);
+    /* Effects (фото-идея): типы объектов со снятой галочкой вообще не рисуются */
+    if(fxHidden(ro)) continue;
     if(!ro.parallax && (rb[2] < vx0 || rb[0] > vx1 || rb[3] < vy0 || rb[1] > vy1)) continue;
     /* Точка старта — это метка для автора карты, а не второй игрок.
        Во время игры её не рисуем: иначе на экране две фигуры, живая и
@@ -4915,8 +4920,65 @@ function sBtn(id,icon,key,fallback,cls,lblKey,lblFallback){
   return d;
 }
 var sceneEl = document.getElementById("scene");
-[["bSave",SVG.save,"btnSaveTip","Сохранить .txt","","tbSave","Save"],["bOpen",SVG.open,"btnOpenTip","Открыть","","tbOpen","Open"],["bJson",SVG.json,"btnJsonTip","Экспорт JSON","","tbJson","JSON"]]
+[["bNew",'<path d="M6 3h8l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M12 10v6M9 13h6"/>',"btnNewTip","Новая карта: очистить холст","","tbNew","New"],["bSave",SVG.save,"btnSaveTip","Сохранить .txt","","tbSave","Save"],["bOpen",SVG.open,"btnOpenTip","Открыть","","tbOpen","Open"],["bJson",SVG.json,"btnJsonTip","Экспорт JSON","","tbJson","JSON"],["bFx",'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>',"btnFxTip","Effects: показать или скрыть типы объектов на холсте","","tbFx","Effects"]]
   .forEach(function(a){ sceneEl.appendChild(sBtn(a[0],a[1],a[2],a[3],a[4],a[5],a[6])); });
+/* ─── Панель Effects (фото-идея «Effects»: чекбоксы Gate, Platform, Rotator,
+   Cover, Gravitation, Invisible, Triger, Backround) ───
+   Это видимость типов объектов на холсте редактора: снял галочку — тип
+   исчезает с холста и не ловится кликом, поставил — вернулся. На карту
+   ничего не влияет: это только «очки» автора, чтобы разбирать завалы. */
+var FX_ITEMS = [
+  ["rect",     TR("fxPlat",  "Platform"),    "Платформы (прямоугольники)"],
+  ["gate",     TR("fxGate",  "Gate"),        "Двери"],
+  ["spin",     TR("fxRot",   "Rotator"),     "Вращающиеся объекты"],
+  ["cover",    TR("fxCover", "Cover"),       "Укрытия для пряток"],
+  ["gravzone", TR("fxGrav",  "Gravitation"), "Зоны гравитации"],
+  ["inv",      TR("fxInv",   "Invisible"),   "Невидимые в игре объекты"],
+  ["trigger",  TR("fxTrig",  "Triger"),      "Триггеры"],
+  ["bg",       TR("fxBg",    "Backround"),   "Фоновые объекты (параллакс)"]
+];
+var fxHide = (function(){ try { return JSON.parse(localStorage.getItem("bfFxHide") || "{}") || {}; } catch(e){ return {}; } })();
+function saveFxHide(){ try { localStorage.setItem("bfFxHide", JSON.stringify(fxHide)); } catch(e){} }
+function fxHidden(o){
+  if(!o || playing) return false;
+  if(fxHide.rect && o.type === "rect") return true;
+  if(fxHide.gate && o.type === "gate") return true;
+  if(fxHide.spin && o.spins) return true;
+  if(fxHide.cover && o.type === "cover") return true;
+  if(fxHide.gravzone && o.type === "gravzone") return true;
+  if(fxHide.inv && o.inv) return true;
+  if(fxHide.trigger && o.type === "trigger") return true;
+  if(fxHide.bg && o.parallax) return true;
+  return false;
+}
+(function(){
+  var p = document.createElement("div");
+  p.id = "fxPanel"; p.className = "panel";
+  p.style.cssText = "position:fixed;right:14px;bottom:64px;z-index:11;display:none;padding:10px 12px;min-width:190px";
+  p.innerHTML = '<div style="font-weight:800;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">' + TR("fxTitle","Effects") + '</div>';
+  FX_ITEMS.forEach(function(it){
+    var row = document.createElement("label");
+    row.style.cssText = "display:flex;align-items:center;gap:8px;font-size:12.5px;margin:5px 0;cursor:pointer;white-space:nowrap";
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.dataset.fx = it[0];
+    cb.checked = !fxHide[it[0]];           // галочка стоит = тип виден
+    cb.title = it[2];
+    cb.addEventListener("change", function(){
+      if(cb.checked) delete fxHide[it[0]]; else fxHide[it[0]] = 1;
+      saveFxHide();
+      if(sel && fxHidden(sel)){ sel = null; inspect(); }
+    });
+    var tx = document.createElement("span"); tx.textContent = it[1];
+    row.appendChild(cb); row.appendChild(tx); p.appendChild(row);
+  });
+  document.body.appendChild(p);
+})();
+document.getElementById("bFx").addEventListener("click", function(){
+  var p = document.getElementById("fxPanel");
+  var open = p.style.display !== "none" && p.style.display !== "";
+  p.style.display = open ? "none" : "block";
+  this.classList.toggle("on", !open);
+});
 sceneEl.appendChild(Object.assign(document.createElement("div"),{className:"sep"}));
 [["bUndo",SVG.undo,"btnUndoTip","Отменить (Ctrl+Z)","","tbUndo","Undo"],["bRedo",SVG.redo,"btnRedoTip","Вернуть (Ctrl+Y)","","tbRedo","Redo"],
  ["bCopy",SVG.copy,"btnCopyTip","Дубликат (Ctrl+D)","","tbCopy","Copy"],["bDel",SVG.trash,"btnDelTip","Удалить (Del)","","tbDel","Delete"],["bGrid",SVG.grid,"btnGridTip","Сетка (G)","","tbGrid","Grid"]]
@@ -5421,6 +5483,7 @@ function at(x,y){
   // и круглые объекты ловятся мимо картинки
   for(var i = objects.length-1; i >= 0; i--){
     var o = objects[i];
+    if(fxHidden(o)) continue;
     if(!inLayer(o)) continue;
     if(o.type === "text"){
       if(x >= o.x && x <= o.x+o.w && y >= o.y && y <= o.y+o.h) return o;
@@ -5983,7 +6046,7 @@ function up(){
     var mx0 = Math.min(marquee.x0, marquee.x1), mx1 = Math.max(marquee.x0, marquee.x1);
     var my0 = Math.min(marquee.y0, marquee.y1), my1 = Math.max(marquee.y0, marquee.y1);
     selMulti = objects.filter(function(o){
-      if(!inLayer(o) || STAMP_NO[o.type]) return false;
+      if(!inLayer(o) || fxHidden(o) || STAMP_NO[o.type]) return false;
       var b = bbox(o);
       return b[0] >= mx0 && b[1] >= my0 && b[2] <= mx1 && b[3] <= my1;
     });
@@ -7535,6 +7598,27 @@ function applyMapJson(d){
   if(apoc) objects = objects.filter(function(o){ return o.type !== "seekerSpot"; });
   syncTools(); sel = null; inspect();
 }
+/* Project: New (фото-референс «Project — New/Save/Load»): чистый холст.
+   Подтверждение обязательно, пока на карте есть объекты: правки нельзя
+   потерять одним случайным кликом. Режим и модификация остаются. */
+document.getElementById("bNew").addEventListener("click", function(){
+  if(playing) return;
+  var doNew = function(){
+    applyMapJson({ objects: [], mode: mode, kind: mapKind, apoc: apoc });
+    undoStack.length = 0; redoStack.length = 0;
+    mapBg = "";
+    var mbg = document.getElementById("bMapBg");
+    if(mbg){ mbg.value = "#dbeafe"; mbg.parentNode.classList.remove("on"); }
+    edDirty = false;
+    if(window.draftClear) draftClear();
+    showMsg(TR("newMapDone","Новая карта"), TR("newMapDoneBody","Холст очищен — строй заново. Режим остался прежним."));
+    setTimeout(hideMsg, 2200);
+  };
+  if(!objects.length){ doNew(); return; }
+  dialog(TR("newMapTitle","Новая карта"),
+      TR("newMapBody","Убрать все объекты и начать заново? Несохранённые правки пропадут."),
+      doNew);
+});
 document.getElementById("bSave").addEventListener("click", async function(){
   var json = JSON.stringify(withRaceRules({mode:mode, gravity:gravityScale, objects:clean(), version:4}));
   var sig = fnv(json, SIGN_SEED), r = await zip(json);

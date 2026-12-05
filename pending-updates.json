@@ -2,6 +2,26 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Add friends right from the player list",
+   "text": "Press Tab in a room and every player now has an Add friend button next to Mute and Hide. If you already sent a request it turns into Cancel request, if someone invited you it turns into Accept request, and friends show Remove friend. The result appears right in the popup."
+  },
+  {
+   "title": "Report about user dialog",
+   "text": "The Report button on profiles now opens a proper dialog: pick one of 8 reasons from the dropdown (cheating, bad content, stealing, profanity, spam, personal info, fake admin, other) and press the red Send report button, or close it with Cancel request. The same 8 reasons are in the in-game player list."
+  },
+  {
+   "title": "Friends pages on the profile",
+   "text": "A profile with many friends shows them in pages of 10 with a Friends (N) counter and 1/11 style page switcher instead of one endless list."
+  },
+  {
+   "title": "New and Effects buttons in the editor",
+   "text": "The editor toolbar has a New button that clears the canvas after a confirmation (your mode stays), and an Effects panel with checkboxes: Platform, Gate, Rotator, Cover, Gravitation, Invisible, Triger and Backround. Uncheck a type and those objects disappear from the canvas and cannot be clicked until you check it back - handy for editing packed maps."
+  },
+  {
+   "title": "Pixel fist logo",
+   "text": "The site brand, favicon and all app icons now use a pixel-art fist mark in a strict black frame with a green accent - the hand-drawn BROFIST.io logo style."
+  },
+  {
    "title": "Strict black and white redesign",
    "text": "The whole site now shares one strict look: pure black and white with sharp corners, 2px black borders and hard offset shadows - the main menu, all mode pages, the sidebar, dialogs, popups and the game interface itself. Mode covers are back in full color: no more gray filters on mode pictures, the coin and every illustration show their real colors. Buttons, chips, tabs and inputs are square with black outlines, section titles are uppercase labels, and the mode pages show a live Online counter right next to the Play button."
   },

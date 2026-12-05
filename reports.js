@@ -9,7 +9,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const REASONS = ['cheating', 'abuse', 'griefing', 'other'];
+/* Причины — ровно как в окне «Report about user» (фото-референс):
+   cheating/content/stealing/profanity/spam/doxx/admin/other. */
+const REASONS = ['cheating', 'content', 'stealing', 'profanity', 'spam', 'doxx', 'admin', 'other'];
 const MAX_TEXT = 200;
 
 function fileOf() { return path.join(__dirname, 'data', 'reports.json'); }

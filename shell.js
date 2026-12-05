@@ -83,7 +83,24 @@
     { txt: 'Discord',  href: 'https://discord.gg/mTnybcXZsM',    icon: ICONS.discord }
   ];
 
-  var MARK = '<span class="bfBrandMark"><i></i><i></i></span>';
+  /* Бренд-марка (фото-идея IMG_3224): пиксельный кулак в строгой рамке
+     с зелёным акцентом — как зелёная «O» на рисованной надписи BROFIST.io. */
+  var MARK = '<svg class="bfBrandMark" viewBox="0 0 24 24" aria-hidden="true">'
+    + '<rect width="24" height="24" fill="#ffffff"/>'
+    + '<rect x="1" y="1" width="22" height="22" fill="none" stroke="#000000" stroke-width="2"/>'
+    + '<rect x="6" y="4" width="12" height="12" fill="#000000"/>'
+    + '<rect x="4" y="7" width="3" height="5" fill="#000000"/>'
+    + '<rect x="6" y="4" width="1" height="1" fill="#ffffff"/>'
+    + '<rect x="17" y="4" width="1" height="1" fill="#ffffff"/>'
+    + '<rect x="6" y="15" width="1" height="1" fill="#ffffff"/>'
+    + '<rect x="17" y="15" width="1" height="1" fill="#ffffff"/>'
+    + '<rect x="10" y="6" width="1" height="1" fill="#ffffff"/>'
+    + '<rect x="13" y="6" width="1" height="1" fill="#ffffff"/>'
+    + '<rect x="16" y="6" width="1" height="1" fill="#ffffff"/>'
+    + '<rect x="9" y="16" width="6" height="2" fill="#000000"/>'
+    + '<rect x="14" y="18" width="2" height="2" fill="#22c55e"/>'
+    + '<rect x="13" y="20" width="1" height="1" fill="#22c55e"/>'
+    + '</svg>';
   var me = null;
 
   // пустая фигура — пока не подгрузился настоящий скин

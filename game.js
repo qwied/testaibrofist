@@ -1685,7 +1685,47 @@
   /* Список игроков комнаты (идеи «Tab — list of players», «Mute player», «Hide player»):
      Tab или клик по «Игроков: N» в шапке. У каждого — «Заглушить» (его чат не показывается)
      и «Скрыть» (не рисуется). Всё локально: другим об этом ничего не уходит. */
-  var plOpen = false, chatHist = [], plReport = null, plReportMsg = '';
+  var plOpen = false, chatHist = [], plReport = null, plReportMsg = '', plFriendMsg = '', plFriendOk = false;
+  /* Заявки в друзья прямо из списка игроков (фото-идея «Add friend» в попапе
+     игрока): у каждой строки своя кнопка — «Добавить в друзья», «Отменить
+     заявку», «Принять» или «Удалить из друзей». Отношения с игроками берутся
+     с /getRelation и кэшируются в plRel на время открытого списка. Работает
+     и без сервера: офлайн-режим обслуживает те же эндпоинты. */
+  var plRel = Object.create(null);
+  function loadRelations(names) {
+    var left = names.length;
+    if (!left) { plRender(); return; }
+    names.forEach(function (n) {
+      fetch('/getRelation?name=' + encodeURIComponent(n), { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { plRel[String(n).toLowerCase()] = d && d.type ? d : { type: '0' }; })
+        .catch(function () { plRel[String(n).toLowerCase()] = { type: '0' }; })
+        .then(function () { if (--left === 0 && plOpen) plRender(); });
+    });
+  }
+  function friendLabel(n) {
+    if (myFriends[String(n).toLowerCase()]) return TR('plUnfriend', 'Удалить из друзей');
+    var rel = plRel[String(n).toLowerCase()] || { type: '0' };
+    if (rel.type === '2') return rel.init && me.name && String(rel.init).toLowerCase() === String(me.name).toLowerCase()
+      ? TR('plCancelReq', 'Отменить заявку') : TR('plAcceptReq', 'Принять заявку');
+    return TR('plAddFriend', 'Добавить в друзья');
+  }
+  function friendAction(n) {
+    var rel = plRel[String(n).toLowerCase()] || { type: myFriends[String(n).toLowerCase()] ? '1' : '0' };
+    var body = { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: n }) };
+    var url = rel.type === '1' ? '/unfriend'
+      : (rel.type === '2' && rel.init && String(rel.init).toLowerCase() === String(me.name || '').toLowerCase()) ? '/cancelFriendRequest'
+      : (rel.type === '2') ? '/acceptFriendRequest' : '/friendRequest';
+    fetch(url, body).then(function (r) { return r.json(); }).then(function (d) {
+      if (d === '0' || (d && d.status === 'success')) {
+        if (url === '/friendRequest') { plFriendOk = true; plFriendMsg = TR('friendReqSent', 'Заявка отправлена'); plRel[String(n).toLowerCase()] = { type: '2', init: me.name }; }
+        else if (url === '/acceptFriendRequest') { plFriendOk = true; plFriendMsg = TR('friendReqAccepted', 'Теперь вы друзья'); myFriends[String(n).toLowerCase()] = 1; plRel[String(n).toLowerCase()] = { type: '1' }; }
+        else if (url === '/cancelFriendRequest') { plFriendOk = true; plFriendMsg = TR('friendReqCanceled', 'Заявка отменена'); plRel[String(n).toLowerCase()] = { type: '0' }; }
+        else { plFriendOk = true; plFriendMsg = TR('friendReqRemoved', 'Удалён из друзей'); delete myFriends[String(n).toLowerCase()]; plRel[String(n).toLowerCase()] = { type: '0' }; }
+      } else { plFriendOk = false; plFriendMsg = (d && d.message) || TR('friendReqErr', 'Не получилось. Войди в аккаунт.'); }
+      plRender();
+    }).catch(function () { plFriendOk = false; plFriendMsg = TR('friendReqErr', 'Не получилось. Войди в аккаунт.'); plRender(); });
+  }
   function plBox() {
     var b = $('gPlayers');
     if (b) return b;
@@ -1708,6 +1748,7 @@
       if (t.dataset && t.dataset.pcosm) { cosmDialog(); return; }
       if (!name) return;
       if (t.dataset.pa === 'mute') { if (isMuted(name)) unmuteName(name); else muteName(name); }
+      else if (t.dataset.pa === 'friend') { friendAction(name); return; }
       else if (t.dataset.pa === 'hide') toggleHiddenP(name);
       else if (t.dataset.pa === 'vkick') {
         // голос за изгнание (идея #979): результат придёт событием voteKickTally
@@ -1752,7 +1793,7 @@
           if (plReport === n) {
             // раскрытая строка жалобы: причины + отмена (идея «Report player»)
             extra = row('<span style="flex:1;color:#595959">' + esc(TR('repWhy', 'Причина жалобы:')) + '</span>'
-              + ['cheating', 'abuse', 'griefing', 'other'].map(function (rz) {
+              + ['cheating', 'content', 'stealing', 'profanity', 'spam', 'doxx', 'admin', 'other'].map(function (rz) {
                   return '<button data-pa="reportGo" data-pr="' + rz + '" data-pn="' + esc(n) + '" style="' + btn + '">' + esc(TR('rep_' + rz, rz)) + '</button>';
                 }).join('')
               + '<button data-pa="reportBack" data-pn="' + esc(n) + '" style="' + btn + '">&times;</button>');
@@ -1761,12 +1802,14 @@
             + (fr ? ' <span style="color:#16a34a;font-size:11px"><svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M12 2.5l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7z"/></svg> ' + esc(TR('plFriend', 'друг')) + '</span>' : '') + '</span>'
             + '<button data-pa="mute" data-pn="' + esc(n) + '" style="' + (m ? on : btn) + '">' + esc(m ? TR('plUnmute', 'Вернуть чат') : TR('plMute', 'Заглушить')) + '</button>'
             + '<button data-pa="hide" data-pn="' + esc(n) + '" style="' + (h ? on : btn) + '">' + esc(h ? TR('plShow', 'Показать') : TR('plHide', 'Скрыть')) + '</button>'
+            + '<button data-pa="friend" data-pn="' + esc(n) + '" style="' + btn + '">' + esc(friendLabel(n)) + '</button>'
             + (ids.length >= 2 ? '<button data-pa="vkick" data-pn="' + esc(n) + '" style="' + btn + ';color:#dc2626;border-color:#f3c1c1">' + esc(TR('plVkick', 'Изгнать')) + '</button>' : '')
             + '<button data-pa="report" data-pn="' + esc(n) + '" style="' + btn + ';color:#dc2626;border-color:#f3c1c1">' + esc(TR('repBtn', 'Жалоба')) + '</button>'
             + (SPEC ? '<button data-specfollow="' + esc(id) + '" style="' + (specFollow === id ? on : btn) + '">' + esc(specFollow === id ? TR('specUnfollowBtn', 'Отпустить') : TR('specFollowBtn', 'Следить')) + '</button>' : '')
             ) + extra;
         }).join('')
       + (plReportMsg ? '<div style="padding:6px 0;font-size:12.5px;color:' + (plReportMsg === TR('repSent', 'Жалоба отправлена') ? '#16a34a' : '#dc2626') + '">' + esc(plReportMsg) + '</div>' : '')
+      + (plFriendMsg ? '<div style="padding:6px 0;font-size:12.5px;color:' + (plFriendOk ? '#16a34a' : '#dc2626') + '">' + esc(plFriendMsg) + '</div>' : '')
       + (chatHist.length ? '<div style="margin-top:10px;font-weight:700">' + esc(TR('chatHistTitle', 'История чата')) + '</div>'
         + '<div style="max-height:160px;overflow:auto;font-size:12.5px;border-top:1px solid #f0f0f0;padding-top:4px">'
         + chatHist.slice().reverse().map(function (c) { return '<div><b>' + esc(c.n) + ':</b> ' + esc(c.t) + '</div>'; }).join('') + '</div>' : '')
@@ -1793,7 +1836,13 @@
     plOpen = v === undefined ? !plOpen : !!v;
     var b = plBox();
     b.style.display = plOpen ? '' : 'none';
-    if (plOpen) plRender();
+    if (plOpen) {
+      plRender();
+      // отношения с игроками (для кнопки «Добавить в друзья») — догружаем при открытии
+      var ids = Object.keys(others).filter(function (id) { return others[id] && !others[id].gone && others[id].name; })
+        .map(function (id) { return others[id].name; });
+      if (me.name && ids.length) loadRelations(ids);
+    }
   }
   document.addEventListener('keydown', function (e) {
     if (e.code === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
