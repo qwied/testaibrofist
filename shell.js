@@ -47,6 +47,8 @@
     gear:    icon('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
     server:  icon('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>'),
     chart:   icon('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'),
+    // сердце — пункт Supporters (фото-идея IMG_3195: раздел Supporters в меню сайта)
+    heart:   icon('<path d="M12 21s-7.5-4.6-9.3-9A5.4 5.4 0 0 1 12 6.3 5.4 5.4 0 0 1 21.3 12c-1.8 4.4-9.3 9-9.3 9z"/>'),
     // билет промокода (страница Promocodes с фото): прямоугольник с насечками
     tag:     icon('<path d="M4 8h16v8H4Z"/><path d="M8 8v8M16 8v8"/><path d="M10.5 12h.01M13.5 12h.01"/>'),
     // официальный знак Discord (заливка, не обводка) — узнаваемый «блоб»
@@ -70,6 +72,7 @@
     { key: 'arcade',      href: 'arcade',      txt: 'Arcade',       icon: ICONS.gamepad },
     { key: 'story',       href: 'story',       txt: 'Story Mode',   icon: ICONS.book },
     { key: 'clans',       href: 'clans',       txt: 'Clans',        icon: ICONS.shield },
+    { key: 'supporters',  href: 'supporters',  txt: 'Supporters',   icon: ICONS.heart },
     { key: 'logs',        href: 'logs',        txt: 'Logs',         icon: ICONS.list },
     { key: 'messages',    href: 'messages',    txt: 'Messages',     icon: ICONS.chat },
     { key: 'avatar',      href: 'avatar',      txt: 'Avatar',       icon: ICONS.user },
@@ -87,7 +90,7 @@
   ];
 
   /* Бренд-марка (фото-идея IMG_3224): пиксельный кулак в строгой рамке
-     с зелёным акцентом — как зелёная «O» на рисованной надписи BROFIST.io. */
+     с зелёным акцентом — фирменная метка бренда AIBROFIST. */
   var MARK = '<svg class="bfBrandMark" viewBox="0 0 24 24" aria-hidden="true">'
     + '<rect width="24" height="24" fill="#ffffff"/>'
     + '<rect x="1" y="1" width="22" height="22" fill="none" stroke="#000000" stroke-width="2"/>'

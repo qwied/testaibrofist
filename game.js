@@ -2096,6 +2096,95 @@
     } catch (e) {
       $('gMapAuthor').textContent = TR('brokenMap', 'карта повреждена');
     }
+    /* Кнопка «VOTE THIS MAP» и подсказка про пад скорости — по карте
+       под рукой: обе привязаны к текущей карте (см. ниже). */
+    voteSync(m);
+    padsMaybe(m);
+  }
+
+  /* ---------- «VOTE THIS MAP» (фото-идея IMG_3194) ----------
+     Белая кнопка сверху по центру, как на фото. Голос уходит в
+     /uploadVote (+1); свою карту не даём голосовать вовсе (кнопка
+     прячется), уже отмеченную за эту сессию показываем как «VOTED».
+     В песочнице маршрут тот же — работает без сервера. */
+  var voteBtn = document.getElementById('voteBanner');
+  function lowName(v) { return String(v || '').toLowerCase(); }
+  function voteKey(m) { return 'bfVoted:' + lowName(m.author) + '|' + lowName(m.mapName); }
+  function voteSync(m) {
+    if (!voteBtn) return;
+    if (!m || !m.mapName || (me && me.name && lowName(m.author) === lowName(me.name))) {
+      voteBtn.classList.remove('on');
+      return;
+    }
+    var voted = false;
+    try { voted = localStorage.getItem(voteKey(m)) === '1'; } catch (e) {}
+    voteBtn.textContent = voted ? TR('voteDone', 'VOTED') : TR('voteBanner', 'VOTE THIS MAP');
+    voteBtn.disabled = !!voted;
+    voteBtn.classList.add('on');
+  }
+  if (voteBtn) {
+    var voteSend = function () {
+      if (!currentMap || voteBtn.disabled) return;
+      voteBtn.disabled = true;
+      fetch('/uploadVote', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author: currentMap.author, mapName: currentMap.mapName, vote: 1 })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (r.status === 'success') {
+            try { localStorage.setItem(voteKey(currentMap), '1'); } catch (e) {}
+            voteBtn.textContent = TR('voteDone', 'VOTED');
+            log(TR('voteThanks', 'Thanks — your vote is counted.'), 's');
+          } else {
+            voteBtn.textContent = TR('voteBanner', 'VOTE THIS MAP');
+            voteBtn.disabled = false;
+            log(r.message || TR('voteFail', 'Vote failed.'), 'e');
+          }
+        })
+        .catch(function () { voteBtn.disabled = false; });
+    };
+    voteBtn.addEventListener('click', voteSend);
+  }
+
+  /* ---------- Подсказка по падам скорости (фото-идея IMG_3192) ----------
+     Кнопка «PADS» в HUD открывает окно в любой момент; при первой
+     встрече пада на карте (speedMul в объектах) окно показывается само
+     — один раз за браузер (localStorage bfPadsSeen). */
+  var padsBox = document.getElementById('padsHelp');
+  var padsSeen = false;
+  try { padsSeen = localStorage.getItem('bfPadsSeen') === '1'; } catch (e) {}
+  function padsOpen() {
+    if (!padsBox) return;
+    var t = document.getElementById('padsTitleTxt');
+    if (t) t.textContent = TR('padsTitle', 'Speed pads');
+    var inc = document.getElementById('padsIncTxt');
+    if (inc) inc.textContent = TR('padsInc', 'Increase speed');
+    var red = document.getElementById('padsRedTxt');
+    if (red) red.textContent = TR('padsRed', 'Reduce speed');
+    var txt = document.getElementById('padsText');
+    if (txt) txt.textContent = TR('padsText', 'Boost strips speed you up, cyan strips slow you down. Plan your route around them.');
+    padsBox.classList.add('on');
+  }
+  function padsCloseNow() {
+    if (!padsBox) return;
+    padsBox.classList.remove('on');
+    try { localStorage.setItem('bfPadsSeen', '1'); } catch (e) {}
+  }
+  var padsBtn = document.getElementById('padsBtn');
+  if (padsBtn) padsBtn.addEventListener('click', padsOpen);
+  var padsX = document.getElementById('padsClose');
+  if (padsX) padsX.addEventListener('click', padsCloseNow);
+  function padsMaybe(m) {
+    if (!padsBox || padsSeen || !m || !m.mapData) return;
+    var has = false;
+    try {
+      var md = typeof m.mapData === 'string' ? JSON.parse(m.mapData) : m.mapData;
+      var objs = (md && md.objects) || md || [];
+      has = objs.some && objs.some(function (o) { return o && typeof o.speedMul === 'number' && o.speedMul !== 0; });
+    } catch (e) {}
+    if (has) { padsSeen = true; padsOpen(); }   // закроют через CLOSE — там же запоминаем
   }
 
   function nextMap(cb) {

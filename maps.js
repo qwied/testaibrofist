@@ -894,6 +894,29 @@ function register(app, getUser, acc, cleanText) {
     res.json(m ? { author: m.author, mapName: m.mapName, date: dayKey(), done: !!(u && u.dailyDone === dayKey()), streak: u ? u.dailyStreak || 0 : 0 } : null);
   });
 
+  // ---------- «Daily map»: три коробки с вопросом (фото-идея IMG_3189) ----------
+  // GET — сегодняшняя тройка и, если игрок уже выбирал, его коробка.
+  // POST — выбор коробки: номер запоминается на сутки, коробка открывается.
+  app.get('/getDailyTrio', (req, res) => {
+    const u = getUser(req);
+    const day = dayKey();
+    const trio = dailyTrio().map(m => ({ author: m.author, mapName: m.mapName, mapType: m.mapType }));
+    const pick = u && u.dailyTrioPick && u.dailyTrioPick.day === day ? u.dailyTrioPick.index : -1;
+    res.json({ date: day, trio: trio, pick: pick, pickMap: (pick >= 0 && trio[pick]) ? trio[pick] : null });
+  });
+  app.post('/pickDailyTrio', (req, res) => {
+    const u = getUser(req);
+    if (!u) return res.json({ status: 'error', message: 'Sign in first' });
+    const day = dayKey();
+    const trio = dailyTrio();
+    const i = parseInt(req.body.index, 10);
+    if (!(i >= 0 && i < Math.min(3, trio.length))) return res.json({ status: 'error', message: 'No such box' });
+    u.dailyTrioPick = { day: day, index: i };
+    if (acc && typeof acc.save === 'function') acc.save();
+    const m = trio[i];
+    res.json({ status: 'success', pick: i, map: m ? { author: m.author, mapName: m.mapName, mapType: m.mapType } : null });
+  });
+
   // ---------- данные карты ----------
   app.get('/getMapData', (req, res) => {
     const m = maps.find(x => low(x.author) === low(req.query.author) &&
@@ -1338,6 +1361,28 @@ function dailyMap(t) {
 function find(author, mapName) {
   return maps.find(x => low(x.author) === low(author) && low(x.mapName) === low(mapName));
 }
+/* Тройка «Daily map» (фото-идея IMG_3189: три коробки «?» и кнопка
+   «Take your pick!»): три РАЗНЫЕ карты на сутки, одинаковые для всех.
+   Выбор детерминированный, по дате, — как у карты дня выше, поэтому
+   игроки в песочнице и на сервере видят одну и ту же тройку. */
+function dailyTrio(t) {
+  const pool = maps.filter(m => !m.showcase && (m.mapType === 'race' || m.mapType === 'hideAndSeek'))
+    .sort((a, b) => (low(a.author + a.mapName) < low(b.author + b.mapName) ? -1 : 1));
+  if (pool.length < 3) return [];
+  const s = dayKey(t);
+  const used = {};
+  const out = [];
+  for (let i = 0; i < 3; i++) {
+    let h = 7;
+    const seed = s + '#' + i;
+    for (let j = 0; j < seed.length; j++) h = (h * 31 + seed.charCodeAt(j)) >>> 0;
+    let idx = h % pool.length, tries = 0;
+    while (used[idx] && tries < pool.length) { idx = (idx + 1) % pool.length; tries++; }
+    used[idx] = 1;
+    out.push(pool[idx]);
+  }
+  return out;
+}
 // копия списка карт — для ranks.js (см. build(): только оттуда и собираются
 // rankTiers всех карт сразу, по одному циклу на пересчёт, а не по карте)
 function allMaps() {
@@ -1408,4 +1453,4 @@ function newFromFriends(user) {
   return out;
 }
 
-module.exports = { raceStat, finishRate, CATEGORIES, PROMO_PRICE, countPlay, addRecord, dailyMap, dayKey, register, reload: load, MODES, FAMILY, familyOf, COIN_LIMIT, OBJ_LIMIT, OBJ_MIN, TEXT_MAX_RATIO, REWARD, TOOL_MODES, find, allMaps, setBoost, setInGame, inGameList, tally, newFromFriends, randomFor, candidatesFor, renameAuthor };
+module.exports = { raceStat, finishRate, CATEGORIES, PROMO_PRICE, countPlay, addRecord, dailyMap, dailyTrio, dayKey, register, reload: load, MODES, FAMILY, familyOf, COIN_LIMIT, OBJ_LIMIT, OBJ_MIN, TEXT_MAX_RATIO, REWARD, TOOL_MODES, find, allMaps, setBoost, setInGame, inGameList, tally, newFromFriends, randomFor, candidatesFor, renameAuthor };

@@ -182,6 +182,7 @@
   /* ---------- модули сервера: исходники грузим разом, require — синхронно из кэша ---------- */
   var FILES = ['accounts', 'maps', 'ranks', 'quests', 'themes', 'extras', 'messages', 'notifications', 'clans',
                'userSkins', 'skins', 'dailyRewards', 'dailyChallenge', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social',
+               'supporters',
                'arcadeServer', 'achievements', 'reports', 'seasonEvent'];
   var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'brotower', 'crystaldefense', 'broarena', 'towerfall', 'park',
     'training-c1', 'training-c2', 'training-c3', 'training-cp1', 'training-cp2', 'training-cp3',
@@ -281,6 +282,7 @@
     req('achievements').register(app, acc);          // достижения
     req('reports').register(app, acc);               // жалобы на игроков (панель владельца их читает)
     req('progress').register(app, acc);              // уровень, значки, промокоды, подарки монет
+    req('supporters').register(app, acc);            // ULTRA BRO (фото-идея IMG_3193) — статус и список supporters
     req('cosmShop').register(app, acc);
     req('social').register(app, acc);
     req('seasonEvent').register(app, acc);           // сезонные яйца — те же окна событий, что на сайте

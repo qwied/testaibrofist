@@ -170,6 +170,43 @@ body.play #hud{display:flex}
 #exitBtn{padding:6px 13px;border-radius:0;background:#fee2e2;color:#dc2626;font-size:12px;
   font-weight:600;cursor:pointer;transition:.14s}
 #exitBtn:hover{background:#dc2626;color:#fff}
+
+/* «VOTE THIS MAP» (фото-идея IMG_3194): белая кнопка сверху под HUD.
+   Видна только в игре (body.play) и когда загружена чужая карта —
+   класс .on ставит game.js. Прямые углы, чёрная рамка, жёсткая тень. */
+#voteBanner{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:12;
+  padding:10px 24px;border:2px solid #000;background:#fff;color:#000;
+  font-size:14px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;
+  cursor:pointer;box-shadow:4px 4px 0 0 #000;-webkit-tap-highlight-color:transparent}
+#voteBanner.on{display:block}
+#voteBanner:hover{background:#000;color:#fff}
+#voteBanner[disabled]{cursor:default;background:#fff;color:#000;border-color:#000}
+#voteBanner[disabled]:hover{background:#fff;color:#000}
+body:not(.play) #voteBanner,body:not(.play) #padsHelp{display:none!important}
+
+/* Кнопка «PADS» в HUD и подсказка по падам скорости (фото-идея IMG_3192:
+   CLOSE слева сверху, персонаж, жёлтые стрелки «Increase speed», голубые
+   стрелки «Reduce speed», чёрная полоса). Жёлтый и голубой здесь — не
+   украшение: это цвета самих стрелок-подсказок с фото. */
+#padsBtn{cursor:pointer;user-select:none}
+#padsBtn:hover{background:#000;color:#fff}
+#padsHelp{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:60;
+  width:min(92vw,440px);background:#fff;border:2px solid #000;box-shadow:6px 6px 0 0 #000;
+  padding:14px 16px;font-family:inherit}
+#padsHelp.on{display:block}
+#padsHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+#padsClose{padding:6px 16px;border:2px solid #000;background:#fff;color:#000;
+  font-size:11.5px;font-weight:800;letter-spacing:1.2px;cursor:pointer}
+#padsClose:hover{background:#000;color:#fff}
+#padsTitleTxt{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.padRow{display:flex;align-items:center;gap:16px;padding:12px 0}
+.padRow + .padRow{border-top:2px solid #000}
+.padChar{flex:0 0 auto;width:44px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.padChar i{font-style:normal;font-size:11px;font-weight:800}
+.padArrows{display:flex;flex-direction:column;gap:2px}
+.padLbl{font-size:14.5px;font-weight:800}
+.padBar{height:10px;background:#000;width:100%}
+#padsText{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:#333}
 #msg{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:13;text-align:center;
   display:none;pointer-events:none;opacity:0;transition:.32s cubic-bezier(.2,1.2,.3,1)}
 #msg.show{display:block;opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -313,8 +350,45 @@ body{background:#f0f0f0;overflow:hidden}
   <div id="exitBtn" data-i18n="edExit">Выйти</div>
   <div class="stat"><i><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></i><span id="sTime">0.0</span></div>
   <div class="stat" data-i18n-title="edDeathTip" title="смертей"><i data-i18n="hudDeathLabel">Смерти</i><span id="sDeath">0</span></div>
+  <div class="stat" id="padsBtn" data-i18n="padsBtn" title="Speed pads">PADS</div>
 </div>
 <div id="msg"><h1 id="msgT"></h1><p id="msgS"></p></div>
+
+<!-- «VOTE THIS MAP» (фото-идея IMG_3194): белая кнопка под HUD,
+     видна в игре на чужой карте; голос уходит в /uploadVote -->
+<div id="voteBanner" role="button" tabindex="0">VOTE THIS MAP</div>
+
+<!-- Подсказка по падам скорости (фото-идея IMG_3192): CLOSE слева,
+     персонаж «Bro», жёлтые стрелки «Increase speed», голубые «Reduce speed» -->
+<div id="padsHelp" role="dialog" aria-modal="true">
+  <div id="padsHead">
+    <button id="padsClose">CLOSE</button>
+    <span id="padsTitleTxt">Speed pads</span>
+    <span style="width:64px;display:block"></span>
+  </div>
+  <div class="padRow">
+    <span class="padChar" aria-hidden="true">
+      <svg viewBox="0 0 24 40" width="20" height="34"><circle cx="12" cy="8" r="7" fill="#000000"/><rect x="8.6" y="17" width="6.8" height="23" fill="#000000"/></svg>
+      <i>Bro</i>
+    </span>
+    <span class="padArrows" aria-hidden="true">
+      <svg viewBox="0 0 34 20" width="34" height="20" fill="#f59e0b"><path d="M2 1l8 9-8 9V1zm11 0l8 9-8 9V1z" transform="translate(1 0)"/><path d="M15 1l8 9-8 9V1zm11 0l8 9-8 9V1z" transform="translate(1 0)"/></svg>
+      <b class="padLbl" id="padsIncTxt" style="color:#b45309">Increase speed</b>
+    </span>
+  </div>
+  <div class="padRow">
+    <span class="padArrows" aria-hidden="true">
+      <svg viewBox="0 0 34 20" width="34" height="20" fill="#0ea5e9"><path d="M32 1l-8 9 8 9V1zm-11 0l-8 9 8 9V1z" transform="translate(-1 0)"/><path d="M19 1l-8 9 8 9V1zm-11 0l-8 9 8 9V1z" transform="translate(-1 0)"/></svg>
+      <b class="padLbl" id="padsRedTxt" style="color:#0369a1">Reduce speed</b>
+    </span>
+    <span class="padChar" aria-hidden="true" style="margin-left:auto">
+      <svg viewBox="0 0 24 40" width="20" height="34"><circle cx="12" cy="8" r="7" fill="#000000"/><rect x="8.6" y="17" width="6.8" height="23" fill="#000000"/></svg>
+      <i>Bro</i>
+    </span>
+  </div>
+  <div class="padBar"></div>
+  <p id="padsText">Boost strips speed you up, cyan strips slow you down. Plan your route around them.</p>
+</div>
 
 <div id="pad">
   <div class="padG"><div class="pBtn" id="pLeft" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4.5 6.5 12 16 19.5z"/></svg></div><div class="pBtn" id="pRight" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 17.5 12 8 19.5z"/></svg></div></div>

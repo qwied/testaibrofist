@@ -34,6 +34,18 @@
   <!-- всю карточку рисует dailyReward.js; здесь только место под неё -->
   <div id="bfDailyWheel" style="display:none"></div>
 
+  <!-- «Daily map»: три коробки с «?» и кнопка «Take your pick!»
+       (фото-идея IMG_3189). Тройку на сутки отдаёт /getDailyTrio —
+       детерминированно по дате, одинаковая у всех; выбор коробки
+       запоминается (POST /pickDailyTrio) и в песочнице работает без
+       сервера. Карточку рисует скрипт внизу страницы. -->
+  <div id="bfDailyTrio" class="bfPanel" style="margin-top:18px;display:none">
+    <div style="font:800 18px/1.2 sans-serif;color:#000000;text-transform:uppercase;letter-spacing:.4px" id="dmT">Daily map</div>
+    <div id="dmSub" style="font:600 13.5px/1.5 sans-serif;color:#333333;margin:6px 0 14px">Three mystery maps for today — same for everyone.</div>
+    <div id="dmBoxes" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px"></div>
+    <button class="bfBtn go" id="dmPickBtn" style="max-width:320px;margin:16px auto 0">Take your pick!</button>
+  </div>
+
   <!-- Ежедневный челлендж (идея #391 «Daily challenge for special rewards»):
        одна задача на сутки у всех игроков, особая награда монетами.
        Карточку рисует скрипт внизу страницы (после i18n.js — нужен словарь). -->
@@ -51,6 +63,73 @@
 <script src="account.js?v=246" defer></script>
 <script src="owner.js?v=246" defer></script>
 <script src="dailyReward.js?v=241" defer></script>
+<script>
+/* «Daily map» — три коробки с вопросом (фото-идея IMG_3189).
+   До выбора: три чёрные коробки с «?» и кнопка «Take your pick!».
+   Клик по коробке или по кнопке (случайная) открывает одну из них;
+   выбранная карта подсвечивается, у неё появляется кнопка «Play now».
+   В гостях выбор недоступен — просим войти, как на остальных страницах. */
+(function () {
+  'use strict';
+  var box = document.getElementById('bfDailyTrio');
+  if (!box) return;
+  function T(k, fb) { try { if (window.I18N && I18N.t) return I18N.t(k, fb); } catch (e) {} return fb; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"/]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '/' : '&#47;' })[c]; }); }
+  var data = null, busy = false;
+  function boxHTML(i, m, picked) {
+    var inner = m
+      ? '<div style="font:800 14px/1.3 sans-serif;color:#000000;word-break:break-word">' + esc(m.mapName) + '</div>'
+        + '<div style="font:600 12px/1.3 sans-serif;color:#333333;margin-top:3px">' + esc(m.author) + '</div>'
+        + (picked
+          ? '<a class="bfBtn go" style="margin:10px 0 0;text-decoration:none" href="game?mode=' + encodeURIComponent(m.mapType || 'race') + '&view=' + encodeURIComponent(m.mapName) + '&author=' + encodeURIComponent(m.author) + '">' + T('dmPlay', 'Play now') + '</a>'
+          : '')
+      : '<div style="font:800 34px/1 sans-serif;color:#000000">?</div>';
+    var border = picked ? '4px solid #000000;background:#ffffff' : '2px solid #000000;background:#ffffff';
+    return '<button data-i="' + i + '" style="min-height:120px;padding:12px 10px;border:' + border +
+      ';cursor:pointer;font:inherit;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center">' + inner + '</button>';
+  }
+  function draw() {
+    if (!data || !data.trio || data.trio.length < 3) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    document.getElementById('dmT').textContent = T('dailyMapT', 'Daily map');
+    document.getElementById('dmSub').textContent = T('dmSub', 'Three mystery maps for today — same for everyone. Take your pick!');
+    var picked = data.pick;
+    var b = document.getElementById('dmBoxes');
+    b.innerHTML = data.trio.map(function (m, i) { return boxHTML(i, picked === i ? m : null, picked === i); }).join('');
+    var btn = document.getElementById('dmPickBtn');
+    if (picked >= 0) {
+      btn.textContent = T('dmPicked', 'Your pick today');
+      btn.disabled = true;
+      btn.style.opacity = '.75';
+    } else {
+      btn.textContent = T('dmPick', 'Take your pick!');
+      btn.disabled = false;
+      btn.style.opacity = '';
+    }
+  }
+  function pick(i) {
+    if (busy || !data || data.pick >= 0) return;
+    busy = true;
+    fetch('/pickDailyTrio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ index: i }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        busy = false;
+        if (r.status === 'success') { data.pick = r.pick; draw(); }
+        else document.getElementById('dmSub').textContent = r.message || T('supErr', 'Sign in first.');
+      })
+      .catch(function () { busy = false; });
+  }
+  document.getElementById('dmBoxes').addEventListener('click', function (e) {
+    var t = e.target.closest('button[data-i]');
+    if (t) pick(parseInt(t.getAttribute('data-i'), 10));
+  });
+  document.getElementById('dmPickBtn').addEventListener('click', function () {
+    if (data && data.pick < 0) pick(Math.floor(Math.random() * Math.min(3, data.trio.length)));
+  });
+  fetch('/getDailyTrio', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) { data = d; draw(); }).catch(function () {});
+  window.addEventListener('bf-lang', draw);
+})();
+</script>
 <script>
 /* Ежедневный челлендж (идея #391 «Daily challenge for special rewards»):
    карточка с задачей дня и кнопкой особой награды. Скрипт после i18n.js:

@@ -149,6 +149,8 @@
 .upBadges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .upBadge{padding:3px 9px;border-radius:0;font-size:11.5px;font-weight:700;background:#f0f0f0;color:#000000;border:1px solid #d7dee7}
 .upBadge.b-creator{background:#000000;color:#fff;border-color:#000000}
+/* ULTRA BRO — статус supporters (фото-идея IMG_3193): красная плашка у имени */
+.upBadge.b-ultra{background:#dc2626;color:#ffffff;border-color:#000000}
 .upBadge.b-veteran{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
 .upBadge.b-builder,.upBadge.b-builder2{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
 .upBadge.b-racer{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
@@ -370,7 +372,7 @@
     return '<div class="upTop">'
       + '<div class="upAva"><img class="profile-picture" data-bf-name="' + esc(who) + '" alt=""></div>'
       + '<div class="upInfo">'
-      +   '<div class="upName">' + esc(who) + '</div>'
+      +   '<div class="upName">' + esc(who) + '<span id="upUltra"></span></div>'
       +   '<div class="upMeta">' + T('joinDate', 'Дата регистрации') + ': ' + when(d.joined) + '</div>'
       +   (s.played > 0 ? '<div class="upMeta">' + T('playedLbl', 'В игре') + ': ' + playedTxt(s.played) + '</div>' : '')
       +   '<div class="upClan" id="upClan"></div>'
@@ -803,6 +805,15 @@
       });
 
       drawProgress();
+
+      /* ---------- ULTRA BRO badge (фото-идея IMG_3193: «ULTRA BRO badge
+         on profile») — статус supporters у имени ---------- */
+      get('/supporters/list').then(function (s) {
+        var host = $('upUltra');
+        if (!host || !s || !Array.isArray(s.supporters)) return;
+        var on = s.supporters.some(function (u) { return u && u.name && u.name.toLowerCase() === who.toLowerCase(); });
+        host.innerHTML = on ? ' <span class="upBadge b-ultra">ULTRA BRO</span>' : '';
+      }).catch(function () {});
 
       /* ---------- достижения (идея «Achievements system») ---------- */
       get('/achievements?name=' + encodeURIComponent(who)).then(function (r) {

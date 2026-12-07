@@ -2,6 +2,26 @@
   "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
   "updates": [
     {
+      "title": "Everything on the site grows",
+      "text": "The home page section grid now also has Skin Editor, Skins Browser, Supporters and Logs tiles, plus a black Support us! strip with Boosty, Patreon and a Join us on Discord button."
+    },
+    {
+      "title": "Supporters page with ULTRA BRO",
+      "text": "New Supporters page in the menu: the ULTRA BRO card with its perks list and a JOIN button (demo activation for now). Joining gives you a red ULTRA BRO badge on your profile and puts your name in the supporters list."
+    },
+    {
+      "title": "Speed pads guide",
+      "text": "New PADS button in the game HUD opens a small guide: yellow arrows mean Increase speed, cyan arrows mean Reduce speed. It also pops up once automatically the first time a map with boost strips loads."
+    },
+    {
+      "title": "VOTE THIS MAP in game",
+      "text": "A white VOTE THIS MAP button now sits under the HUD while you play someone else's map. One click sends a like to the map, the button flips to VOTED and your name counts in the map rating."
+    },
+    {
+      "title": "Daily map: three mystery boxes",
+      "text": "The Daily Reward page has a new Daily map panel: three boxes with a question mark, the same trio for every player today. Click Take your pick! or open any box, and the chosen map reveals its name with a Play now button."
+    },
+    {
       "title": "Promocodes page",
       "text": "New Promocodes page in the menu: type a code, press Activate and get coins. Starter codes AIBRO, BROFIST and PARK2026 are live right now, and codes made by the owner work the same way."
     },

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AIBrofist — Supporters</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="ui.css?v=248">
+<script src="offline.js?v=11"></script>
+<script src="offlineServer.js?v=16"></script>
+<script src="theme.js?v=245"></script>
+<script src="device.js?v=240"></script>
+<script src="sound.js?v=240"></script>
+        <link rel="icon" href="favicon.ico" sizes="any">
+        <link rel="icon" type="image/svg+xml" href="favicon.svg">
+        <link rel="apple-touch-icon" href="apple-touch-icon.png">
+        <link rel="manifest" href="site.webmanifest">
+        <meta name="theme-color" content="#000000">
+        <link rel="canonical" href="https://aibrofist.online/supporters">
+        <meta name="description" content="Supporters — ULTRA BRO membership: badge on profile, custom chat color and early access.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="AIBrofist">
+        <meta property="og:title" content="AIBrofist — Supporters">
+        <meta property="og:description" content="ULTRA BRO membership and the supporters list.">
+        <meta property="og:url" content="https://aibrofist.online/supporters">
+        <meta property="og:image" content="https://aibrofist.online/preview.png">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="https://aibrofist.online/preview.png">
+<style>
+/* ---------- карточка ULTRA BRO (фото-идея IMG_3193) ----------
+   Белая карточка на чёрной странице, красные акценты статуса (красный —
+   фирменный цвет уровня, как у обложек режимов — осмысленное исключение
+   из монохрома). Прямые углы и жёсткая тень — как весь сайт. */
+.upWrap{max-width:660px;margin:0 auto}
+.ultraCard{background:#000000;color:#ffffff;padding:26px 24px;border:2px solid #000000;
+  box-shadow:6px 6px 0 0 rgba(0,0,0,.35)}
+.ultraInner{background:#ffffff;color:#000000;border:2px solid #000000;padding:22px 20px}
+.ultraHead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ultraAva{width:52px;height:52px;flex:0 0 auto;background:#dc2626;border:2px solid #000000;
+  display:flex;align-items:center;justify-content:center}
+.ultraAva svg{display:block}
+.ultraTitle{font-size:26px;font-weight:800;letter-spacing:1.6px;color:#dc2626;text-transform:uppercase;line-height:1.1}
+.ultraSite{font-size:12px;font-weight:700;letter-spacing:1px;color:#000000;opacity:.7;text-transform:uppercase}
+.ultraList{list-style:none;margin:0 0 16px;padding:0}
+.ultraList li{position:relative;padding:9px 0 9px 26px;font-size:14.5px;line-height:1.45;
+  border-bottom:1px solid #000000}
+.ultraList li:last-child{border-bottom:none}
+.ultraList li::before{content:'';position:absolute;left:2px;top:14px;width:10px;height:10px;background:#dc2626}
+.ultraList a{color:#000000;font-weight:700;text-decoration:underline}
+.ultraPrice{font-size:21px;font-weight:800;margin:2px 0 14px}
+.ultraPrice small{font-size:13px;font-weight:700;color:#333333}
+.ultraJoin{display:block;width:100%;padding:15px 0;border:2px solid #000000;border-radius:0;
+  background:#dc2626;color:#ffffff;font-size:17px;font-weight:800;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;transition:background .12s ease,color .12s ease}
+.ultraJoin:hover{background:#000000;color:#ffffff}
+.ultraJoin:active{transform:translate(1px,1px)}
+.ultraJoin[disabled]{background:#f0f0f0;color:#333333;border-color:#000000;cursor:default}
+.ultraNote{margin-top:10px;font-size:12px;color:#333333;line-height:1.5}
+/* ---------- список supporters ---------- */
+.supGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:14px}
+.supItem{border:2px solid #000000;background:#ffffff;padding:10px 12px;display:flex;align-items:center;gap:10px;
+  text-decoration:none;color:#000000;transition:transform .12s ease,box-shadow .12s ease}
+.supItem:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 0 #000000}
+.supMark{width:26px;height:26px;flex:0 0 auto;background:#dc2626;color:#ffffff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.supName{min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.supName small{display:block;font-size:11px;font-weight:600;color:#333333}
+@media (max-width:640px){
+  .ultraCard{padding:16px 12px}
+  .ultraInner{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+<div class="bfWrap">
+  <div class="upWrap">
+    <div class="bfTitle" data-i18n="supporters">Supporters</div>
+    <div class="bfSub" data-i18n="supSub">ULTRA BRO — badge on your profile, custom chat color, early access and your name on this page.</div>
+
+    <!-- Карточка подписки ULTRA BRO: фото-идея IMG_3193 -->
+    <div class="ultraCard">
+      <div class="ultraInner">
+        <div class="ultraHead">
+          <span class="ultraAva" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="#ffffff"><circle cx="12" cy="7.4" r="4.4"/><path d="M4 22c1.2-5 4.4-7.4 8-7.4S18.8 17 20 22Z"/></svg>
+          </span>
+          <span>
+            <span class="ultraTitle">ULTRA BRO</span><br>
+            <span class="ultraSite">AIBROFIST</span>
+          </span>
+        </div>
+        <ul class="ultraList">
+          <li data-i18n="supB1">ULTRA BRO badge on profile</li>
+          <li data-i18n="supB2">Listed on <a href="#supList">supporters page</a></li>
+          <li data-i18n="supB3">Early access of AIBROFIST 2</li>
+          <li data-i18n="supB4">Custom chat color</li>
+        </ul>
+        <div class="ultraPrice">$10 <span style="font-size:15px">/</span> <small>month</small></div>
+        <button class="ultraJoin" id="ultraJoin">JOIN</button>
+        <div class="ultraNote" id="ultraNote" data-i18n="supNote">Payments are not wired up yet — JOIN activates the demo status so you can see every perk right now.</div>
+      </div>
+    </div>
+
+    <!-- Список supporters (фото-идея IMG_3195: раздел Supporters) -->
+    <div class="bfLbl" id="supList" style="margin-top:26px" data-i18n="supListT">Supporters list</div>
+    <div class="supGrid" id="supGrid"></div>
+    <div class="bfHint" id="supEmpty" style="display:none" data-i18n="supEmpty">No supporters yet — be the first ULTRA BRO.</div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="mobile.css?v=243">
+<script src="i18n.js?v=256"></script>
+<script src="fontSwitch.js?v=240"></script>
+<script src="coin.js?v=240"></script>
+<script src="skinRender.js?v=240"></script>
+<script src="skinAvatar.js?v=240" defer></script>
+<script src="shell.js?v=249"></script>
+<script src="abuseShow.js?v=240" defer></script>
+<script src="account.js?v=246" defer></script>
+<script src="owner.js?v=246" defer></script>
+<script>
+/* Карточка и список рисуются здесь: один GET /supporters/list — и статус,
+   и список. JOIN отправляет POST /supporters/join (в песочнице работает
+   тот же маршрут без сервера — см. offlineServer.js). */
+(function () {
+  'use strict';
+  function T(k, fb) { try { if (window.I18N && I18N.t) return I18N.t(k, fb); } catch (e) {} return fb; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  var btn = document.getElementById('ultraJoin');
+  var note = document.getElementById('ultraNote');
+  var grid = document.getElementById('supGrid');
+  var empty = document.getElementById('supEmpty');
+  var since = 0;
+  function when(t) {
+    if (!t) return '';
+    var d = new Date(t);
+    return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
+  }
+  function drawList(sup) {
+    grid.innerHTML = sup.map(function (u) {
+      return '<a class="supItem" href="users?name=' + encodeURIComponent(u.name) + '">'
+        + '<span class="supMark">U</span>'
+        + '<span class="supName">' + esc(u.name) + '<small>' + esc(T('supSince', 'since {d}').replace('{d}', when(u.since))) + '</small></span></a>';
+    }).join('');
+    empty.style.display = sup.length ? 'none' : '';
+  }
+  function draw(d) {
+    if (!d) return;
+    drawList(d.supporters || []);
+    if (d.ultra && d.ultra.active) {
+      since = d.ultra.since;
+      btn.textContent = T('ultraActive', 'ULTRA BRO ACTIVE');
+      btn.disabled = true;
+      note.textContent = T('ultraSinceNote', 'Your status is active since {d}. Perks: profile badge, chat color, this page lists you.').replace('{d}', when(since));
+    } else {
+      btn.textContent = 'JOIN';
+      btn.disabled = false;
+    }
+  }
+  function load() {
+    fetch('/supporters/list', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(draw).catch(function () {});
+  }
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    fetch('/supporters/join', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.status === 'success') { load(); }
+        else { btn.disabled = false; note.textContent = r.message || T('supErr', 'Sign in first to join.'); }
+      })
+      .catch(function () { btn.disabled = false; });
+  });
+  load();
+  window.addEventListener('bf-lang', load);
+})();
+</script>
+</body>
+</html>

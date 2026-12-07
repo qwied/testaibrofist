@@ -57,7 +57,7 @@ body{
 }
 .card:active{ transform: translate(2px, 2px); box-shadow: 3px 3px 0 0 #000; }
 
-/* Обложки режимов показываются В ЦВЕТЕ (как обложки у brofist.io) —
+/* Обложки режимов показываются В ЦВЕТЕ (как обложки на фото-референсах) —
    серые фильтры убраны. Единые пропорции: ряды стоят ровно, подписи
    совпадают по строке. */
 .card img{
@@ -261,6 +261,22 @@ body{
 .tutBtns button:hover{background:#f0f0f0}
 .tutBtns button.go{background:#000;color:#fff}
 .tutBtns button.go:hover{background:#fff;color:#000}
+
+/* Support strip (photo idea IMG_3195): two “Support us!” buttons and a “Join us!”
+   Discord button. Black plaque, white buttons with black border, straight corners. */
+.supportStrip{ max-width:1000px; margin:26px auto 0; padding:0 10px; }
+.spBox{ border:3px solid #000; background:#000; color:#fff; box-shadow:8px 8px 0 0 #000;
+  padding:20px 22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.spTitle{ font-size:19px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
+.spSub{ font-size:13px; color:#d9d9d9; }
+.spBtns{ display:flex; gap:10px; flex-wrap:wrap; margin-left:auto; }
+.spBtn{ display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border:2px solid #fff;
+  background:#fff; color:#000; text-decoration:none; font-size:13.5px; font-weight:800;
+  letter-spacing:.8px; text-transform:uppercase; transition:background .12s ease,color .12s ease; }
+.spBtn:hover{ background:#000; color:#fff; }
+.spBtn.join{ background:#000; color:#fff; }
+.spBtn.join:hover{ background:#fff; color:#000; }
+@media (max-width:640px){ .spBtns{ margin-left:0; } }
 </style>
         <script src="offline.js?v=11"></script>
 <script src="offlineServer.js?v=16"></script>
@@ -386,7 +402,7 @@ body{
                 })();
                 </script>
                 <!-- лидеры недели на главной (идея «weekly leaderboard displayed
-                     on the brofist.io home page»): топ-10 по монетам за 7 дней -->
+                     on the home page (photo reference)»): топ-10 по монетам за 7 дней -->
                 <div class="weekTop weekPlayers" id="weekPlayers" style="display:none"></div>
                 <script>
                 (function () {
@@ -468,8 +484,29 @@ body{
                         <a class="secTile" href="mapsBrowser"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 6-4 2 2-6Z"/></svg></span><span data-i18n="mapsBrowser">Maps Browser</span></a>
                         <a class="secTile" href="messages"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M9 12h.01M13 12h.01"/></svg></span><span data-i18n="messages">Messages</span></a>
                         <a class="secTile" href="avatar"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span><span data-i18n="avatar">Avatar</span></a>
+                        <a class="secTile" href="avatar"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3 5.8.4-4.4 3.8 1.4 5.6L12 15.2 6.9 18l1.4-5.6L4 8.7l5.8-.4z"/></svg></span><span data-i18n="skinEditor">Skin Editor</span></a>
+                        <a class="secTile" href="skinsBrowser"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="8"/><rect x="13" y="4" width="8" height="8"/><rect x="3" y="14" width="8" height="6"/><rect x="13" y="14" width="8" height="6"/></svg></span><span data-i18n="skinsBrowser">Skins Browser</span></a>
+                        <a class="secTile" href="supporters"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.3-9A5.4 5.4 0 0 1 12 6.3 5.4 5.4 0 0 1 21.3 12c-1.8 4.4-9.3 9-9.3 9z"/></svg></span><span data-i18n="supporters">Supporters</span></a>
+                        <a class="secTile" href="logs"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span data-i18n="logs">Logs</span></a>
                   </div>
                 </div>
+
+                <!-- Support strip (photo idea IMG_3195): Boosty/Patreon — "Support us!",
+                     Discord — "Join us!". Пока у владельца нет прямых ссылок на платформы,
+                     обе кнопки поддержки ведут на нашу страницу Supporters (карточка ULTRA BRO);
+                     прямую ссылку достаточно один раз подставить в href. -->
+                <div class="supportStrip">
+                  <div class="spBox">
+                    <span class="spTitle" data-i18n="spSupportUs">Support us!</span>
+                    <span class="spSub" data-i18n="spSupportSub">ULTRA BRO keeps the project running.</span>
+                    <span class="spBtns">
+                      <a class="spBtn" href="supporters" data-i18n="spBoosty">Boosty</a>
+                      <a class="spBtn" href="supporters" data-i18n="spPatreon">Patreon</a>
+                      <a class="spBtn join" href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener" data-i18n="spJoinUs">Join us on Discord</a>
+                    </span>
+                  </div>
+                </div>
+
                 <script>
                 /* живой счётчик онлайна в приветственном блоке: тот же
                    /api/online, что и у Discord-бота, — цифры совпадают.
