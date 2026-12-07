@@ -2187,6 +2187,55 @@
     if (has) { padsSeen = true; padsOpen(); }   // закроют через CLOSE — там же запоминаем
   }
 
+  /* ---------- «Private lobby» (фото-идея IMG_3186) ----------
+     Панель приватной комнаты: список игроков с готовностью, счётчик
+     «N/M ready» и строка карты, как на эскизе. Панель показывается
+     только в комнатах по коду (…-pk3x9aq) и в story-комнатах — в
+     обычных публичных комнатах она не мешает. */
+  var plBox = document.getElementById('plobby');
+  var lastLobbyList = null;
+  var myReady = false;                     // своя готовность в приватной комнате
+  function isPrivateRoomName(r) { return /p[a-z0-9]{6}$/i.test(String(r || '')); }
+  function lobbyVisible() { return !!(plBox && joined && (STORY || isPrivateRoomName(ROOM))); }
+  function lobbySync(list) {
+    if (!plBox) return;
+    lastLobbyList = list || lastLobbyList || [];
+    var rows = document.getElementById('plobbyRows');
+    var cnt = document.getElementById('plobbyCnt');
+    var mapEl = document.getElementById('plobbyMap');
+    var btn = document.getElementById('plobbyReadyBtn');
+    var ttl = document.getElementById('plobbyT');
+    if (ttl) ttl.textContent = TR('plobbyTitle', 'Private lobby');
+    var on = lobbyVisible() && document.body.classList.contains('play');
+    plBox.classList.toggle('on', !!on);
+    if (!on || !rows) return;
+    rows.innerHTML = lastLobbyList.map(function (p) {
+      var mine = p.id === socket.id;
+      return '<div class="plRow">'
+        + '<span class="plAva"><img data-bf-name="' + esc(p.name) + '" alt=""></span>'
+        + '<span class="plName' + (mine ? ' me' : '') + '">' + esc(p.name) + '</span>'
+        + '<span class="plReady' + (p.ready ? ' on' : ' wait') + '">' + (p.ready ? TR('plobbyReadyTag', 'READY') : '...') + '</span>'
+        + '</div>';
+    }).join('');
+    var total = lastLobbyList.length;
+    var readyN = lastLobbyList.filter(function (p) { return p.ready; }).length;
+    if (cnt) cnt.textContent = readyN + '/' + total + ' ready';
+    if (mapEl) mapEl.textContent = currentMap && currentMap.mapName
+      ? TR('plobbyMapLbl', 'Map') + ': ' + currentMap.mapName + TR('mapBy', ' — автор: ') + currentMap.author
+      : '';
+    if (btn) {
+      btn.textContent = myReady ? TR('plobbyWaiting', 'WAITING') : TR('plobbyReadyBtn', 'READY');
+      btn.classList.toggle('on', myReady);
+    }
+    if (window.BFAvatar && BFAvatar.scan) BFAvatar.scan(plBox);
+  }
+  var plBtn = document.getElementById('plobbyReadyBtn');
+  if (plBtn) plBtn.addEventListener('click', function () {
+    myReady = !myReady;
+    socket.emit('lobbyReady', { ready: myReady });
+    lobbySync(lastLobbyList);
+  });
+
   function nextMap(cb) {
     var u = '/getRandomMap?mapType=' + encodeURIComponent(MODE)
           + (currentMap ? '&not=' + encodeURIComponent(currentMap.mapName) : '');
@@ -3493,17 +3542,21 @@
         setChatColor(p.name, p.chatColor);
         setNickColor(p.name, p.nickColor);
         setClan(p.name, p.clanTag, p.clanColor);
-        if (p.id === socket.id) return;
+        /* «Private lobby» (фото-идея IMG_3186): готовность каждого в комнате.
+           Своя готовность тоже приходит с сервера — берём её как истину. */
+        if (p.id === socket.id) { myReady = !!p.ready; return; }
         seen[p.id] = 1;
         var o = others[p.id] || (others[p.id] = { x: 0, y: 0, tx: 0, ty: 0 });
         o.name = p.name;
         o.nid = p.nid;
+        o.ready = !!p.ready;
         applyKnown(o, p.position);
         bindNid(o);
       });
       Object.keys(others).forEach(function (id) { if (!seen[id]) delete others[id]; });
       $('gCount').textContent = Object.keys(others).length + 1;
       if (drawMode) refreshDrawTargets();
+      lobbySync(list);
       // роль приходит из рулетки (hsRoulette/hsState) — здесь её больше не считаем
     });
 

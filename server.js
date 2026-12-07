@@ -2254,7 +2254,8 @@ io.on('connection', (socket) => {
       nickColor: account ? accountsRef.nickColorOf(account) : '',   // купленный цвет ника под фигурой
       clanTag: clan ? clan.tag : '',       // тег и цвет клана рядом с ником, см. clans.js
       clanColor: clan ? clan.color : '',
-      linesUsed: 0    // «нарисовать линию» — ограниченное число раз за вход, см. drawLine
+      linesUsed: 0,    // «нарисовать линию» — ограниченное число раз за вход, см. drawLine
+      ready: false     // «Private lobby» (фото-идея IMG_3186): готовность к старту в приватной комнате
     };
 
     gameState.players.set(socket.id, player);
@@ -2464,6 +2465,22 @@ io.on('connection', (socket) => {
   /* saveMap/getMaps удалены в v103: эти сокет-обработчики были мёртвым
      кодом (ни одна страница игры их не вызывает), но позволяли любому
      игроку забить до 400 МБ памяти сервера спамом «карт» по 400 КБ. */
+
+  /* ---------- «Private lobby» (фото-идея IMG_3186) ----------
+     В приватной комнате игрок отмечается готовым: галочка у имени в
+     панели лобби, под ней «N/M ready». Готовость хранится на объекте
+     игрока и рассылается всем через playersList — картой и раундами
+     это не управляет (старт раундов ведёт сервер как раньше), но
+     комната сразу видит, кто на месте и кто ещё собирается. */
+  socket.on('lobbyReady', (d) => {
+    const p = gameState.players.get(socket.id);
+    if (!p) return;
+    p.ready = !!(d && d.ready);
+    const set = gameState.rooms.get(p.room);
+    if (!set) return;
+    const roomPlayers = Array.from(set).map(id => gameState.players.get(id)).filter(Boolean);
+    io.to(p.room).emit('playersList', roomPlayers);
+  });
 
   socket.on('sendChat', (data) => {
     if (limChat()) return;

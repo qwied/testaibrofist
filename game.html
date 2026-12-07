@@ -207,6 +207,40 @@ body:not(.play) #voteBanner,body:not(.play) #padsHelp{display:none!important}
 .padLbl{font-size:14.5px;font-weight:800}
 .padBar{height:10px;background:#000;width:100%}
 #padsText{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:#333}
+
+/* ---------- «Private lobby» (фото-идея IMG_3186) ----------
+   Панель приватной комнаты: список игроков с готовностью, строка
+   «N/M ready» внизу и строка выбранной карты. Видна только в комнатах
+   по коду/приглашению (room или story), в обычных режимах её нет. */
+#plobby{display:none;position:fixed;top:110px;right:12px;z-index:14;width:230px;
+  background:#fff;border:2px solid #000;box-shadow:6px 6px 0 0 #000;padding:12px 12px 10px}
+#plobby.on{display:block}
+#plobbyT{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  margin:0 0 8px;padding-bottom:7px;border-bottom:2px solid #000}
+.plRow{display:flex;align-items:center;gap:8px;padding:5px 0}
+.plAva{width:22px;height:22px;flex:0 0 auto;border:1px solid #000;background:#f2f2f2;
+  overflow:hidden}
+.plAva img{width:100%;height:100%;display:block;object-fit:cover}
+.plName{flex:1 1 auto;min-width:0;font-size:13px;font-weight:700;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plName.me{font-weight:800}
+.plReady{flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:.6px;
+  padding:2px 7px;border:1.5px solid #000}
+.plReady.on{background:#000;color:#fff}
+.plReady.wait{color:#595959}
+#plobbyCnt{margin:8px 0 0;padding-top:8px;border-top:2px solid #000;
+  font-size:12.5px;font-weight:800}
+#plobbyMap{margin:5px 0 0;font-size:11.5px;color:#333;line-height:1.4;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plobbyReadyBtn{display:block;width:100%;margin-top:9px;padding:9px 0;
+  border:2px solid #000;background:#000;color:#fff;font:inherit;font-size:13px;
+  font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+#plobbyReadyBtn:hover{background:#fff;color:#000}
+#plobbyReadyBtn.on{background:#fff;color:#000}
+#plobbyReadyBtn.on:hover{background:#000;color:#fff}
+@media (max-width:860px){
+  #plobby{top:auto;bottom:86px;right:8px;width:196px}
+}
 #msg{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:13;text-align:center;
   display:none;pointer-events:none;opacity:0;transition:.32s cubic-bezier(.2,1.2,.3,1)}
 #msg.show{display:block;opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -294,7 +328,7 @@ body.mob #msg h1{font-size:38px}
 #zoomBox,#hint,#hud,#file{display:none !important}
 body{background:#f0f0f0;overflow:hidden}
 </style>
-        <script src="offline.js?v=11"></script>
+        <script src="offline.js?v=12"></script>
         <script src="offlineServer.js?v=16"></script>
         <script src="offlineModes.js?v=12"></script>
 <script src="device.js?v=240"></script>
@@ -357,6 +391,17 @@ body{background:#f0f0f0;overflow:hidden}
 <!-- «VOTE THIS MAP» (фото-идея IMG_3194): белая кнопка под HUD,
      видна в игре на чужой карте; голос уходит в /uploadVote -->
 <div id="voteBanner" role="button" tabindex="0">VOTE THIS MAP</div>
+
+<!-- «Private lobby» (фото-идея IMG_3186): панель приватной комнаты —
+     игроки с отметкой готовности, «N/M ready» внизу, строка карты.
+     Наполняет game.js по playersList; видна только в комнатах по коду. -->
+<div id="plobby">
+  <div id="plobbyT">Private lobby</div>
+  <div id="plobbyRows"></div>
+  <div id="plobbyCnt">0/0 ready</div>
+  <div id="plobbyMap"></div>
+  <button id="plobbyReadyBtn">READY</button>
+</div>
 
 <!-- Подсказка по падам скорости (фото-идея IMG_3192): CLOSE слева,
      персонаж «Bro», жёлтые стрелки «Increase speed», голубые «Reduce speed» -->

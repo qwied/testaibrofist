@@ -500,6 +500,12 @@
         if (A && A.creditScore) A.creditScore(currentUser().name, 1);
         fire('coinsAwarded', { amount: got, coins: A ? currentUser().coins : sock.localCoins, reason: 'offlineRaceFinish' });
         myScore++; raceScores();
+      } else if (ev === 'lobbyReady') {
+        /* «Private lobby» (фото-идея IMG_3186): в песочнице готовность
+           живёт только у себя — боты не отвечают, свой флаг сразу
+           возвращаем через playersList, панель лобби перерисуется. */
+        fire('playersList', [{ id: sock.id, name: currentUser().name, nid: 1, position: {}, ready: !!(data && data.ready) }]
+          .concat((ghosts || []).map(function (g) { return { id: g.id, name: g.name, nid: g.nid, position: {}, ready: false }; })));
       } else if (ev === 'drawLine') {
         fire('drawLineQuota', { left: 999 });
       } else if (ev === 'sendChat') {
