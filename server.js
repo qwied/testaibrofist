@@ -72,7 +72,7 @@ app.use((req, res, next) => {
    не работает и это видно на первой же проверке; добавил новый
    СЕРВЕРНЫЙ модуль — он закрыт сам, без единой правки здесь. */
 const PUBLIC_JS = new Set([
-  'abuseshow.js', 'account.js', 'adminabuse.js', 'coin.js', 'consent.js',
+  'modeart.js', 'abuseshow.js', 'account.js', 'adminabuse.js', 'coin.js', 'consent.js',
   'dailyreward.js', 'device.js', 'editorai.js', 'editorhelp.js', 'game.js',
   'gifplayer.js', 'gifuct.bundle.js', 'i18n.js', 'owner.js',
   'roomlist.js', 'shell.js', 'skinavatar.js', 'skincanvas.js', 'skinrender.js',

@@ -2,6 +2,10 @@
   "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
   "updates": [
     {
+      "title": "Flat covers on mode pages",
+      "text": "The mode pages (Hide and Seek, Race, Murder Mystery, Team Battle, War, Party, Adventure) now show the same crisp hand-drawn flat covers as the home page cards instead of the blurry old renders."
+    },
+    {
       "title": "Home page like the reference",
       "text": "The home page now opens like the photo: a white bar with the AIBROFIST name and the Sign in / Sign up button, mode cards with new hand-drawn flat covers, little bros standing right on the Boosty, Patreon and Discord buttons under Support Us! / Join Us! tags, and a white bar with every section above the footer."
     },
