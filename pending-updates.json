@@ -416,6 +416,30 @@
     {
       "title": "Sandbox mini-game in Arcade",
       "text": "Arcade has a tenth game: Sandbox. A small yard with a WELCOME sign, a bench, a tree and a road sign, with four passers-by walking around. Move with A/D, jump with W, press Space to switch between sign, bench, tree, road sign and eraser, then click the ground to place. Click a sign to change what it says. Your yard is saved in the browser, so it is still there next time."
+    },
+    {
+      "title": "Daily features work in the sandbox",
+      "text": "The Map of the day line on Maps Browser now shows the real map name and author instead of an empty line. Finishing that map in a race marks it done, keeps your day streak and pays bonus coins. The Map pack of the week row is back too."
+    },
+    {
+      "title": "Quests page works offline",
+      "text": "The Quests page shows the four daily quests with progress bars and Claim buttons instead of a server-unavailable note. Finishing races and rating maps moves the matching quests."
+    },
+    {
+      "title": "Daily page extras",
+      "text": "The Daily page now shows the three mystery map boxes and the Challenge of the day card with its reward, progress and claim button."
+    },
+    {
+      "title": "Winterfest banner and eggs",
+      "text": "The home page shows the Winterfest Egg Hunt banner while the event runs, with your eggs found today and the days left. Eggs found on maps pay 2 coins each, up to 5 a day."
+    },
+    {
+      "title": "Shop, colors and themes in the sandbox",
+      "text": "The accessory shop, the chat color unlock (now showing its 500 coin price), the dark theme unlock and arcade coin rewards all work without the server: coins are spent and credited on the spot."
+    },
+    {
+      "title": "Hall of Fame on the leaderboard",
+      "text": "The leaderboard page now shows the Hall of Fame columns with local top authors, racers, hunters and levels instead of an empty block."
     }
   ]
 }

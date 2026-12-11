@@ -35,6 +35,154 @@
   function safeName(s) { return String(s || '').replace(/[<>"']/g, '').trim().slice(0, 40) || 'Local Tester'; }
   function now() { return Date.now(); }
 
+  /* ---------- общие помощники простого API: сутки, хэш, детерминированные подборы ---------- */
+  function dayKey(ms) {
+    var d = new Date(ms === undefined ? now() : ms);
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function hashKey(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function sortedPool(type) {
+    return maps.filter(function (m) { return !m.showcase && (!type || m.mapType === type); })
+      .sort(function (a, b) { var x = (a.author + a.mapName).toLowerCase(), y = (b.author + b.mapName).toLowerCase(); return x < y ? -1 : 1; });
+  }
+  /* Карта дня — та же схема, что в maps.js: детерминированный подбор по дате, у всех одинаковый */
+  function pickByDay(pool, salt) {
+    if (!pool.length) return null;
+    var seed = dayKey() + (salt ? '#' + salt : '');
+    return pool[hashKey(seed) % pool.length];
+  }
+
+  /* Ежедневный челлендж (как dailyChallenge.js): одна задача на сутки, свой прогресс в песочнице.
+     Монеты и финиш гонки копятся сами (см. hooks в makeLocalSocket), остальные счётчики — на сервере. */
+  var CH_POOL = [
+    { kind: 'coins', goal: 25, title: 'Pocket full of coins', desc: 'Collect 25 coins today', reward: 100 },
+    { kind: 'raceFinish', goal: 2, title: 'Racing day', desc: 'Finish 2 race runs today', reward: 150 },
+    { kind: 'hsSurvive', goal: 2, title: 'Untouchable', desc: 'Survive 2 rounds as a hider', reward: 150 },
+    { kind: 'hsCatch', goal: 3, title: 'Gotcha, gotcha, gotcha', desc: 'Catch 3 players as a seeker', reward: 150 },
+    { kind: 'maps', goal: 3, title: 'Map tourist', desc: 'Play 3 different maps today', reward: 120 }
+  ];
+  function chPick() { return CH_POOL[hashKey(dayKey()) % CH_POOL.length]; }
+  function chOf(u) {
+    var today = dayKey();
+    if (!u.challenge || typeof u.challenge !== 'object' || u.challenge.date !== today)
+      u.challenge = { date: today, coins: 0, raceFinish: 0, hsSurvive: 0, hsCatch: 0, maps: [], claimed: false };
+    if (!Array.isArray(u.challenge.maps)) u.challenge.maps = [];
+    return u.challenge;
+  }
+  function chSnapshot(u) {
+    var pick = chPick(), ch = chOf(u);
+    var prog = pick.kind === 'maps' ? Math.min(ch.maps.length, 99) : Math.min(Number(ch[pick.kind]) || 0, 9999);
+    return { status: 'success', signed: true, date: dayKey(), kind: pick.kind, goal: pick.goal, title: pick.title, desc: pick.desc,
+      reward: pick.reward, prog: prog, done: prog >= pick.goal, claimed: !!ch.claimed };
+  }
+  function chBump(u, kind, n, mapKeyStr) {
+    var ch = chOf(u);
+    if (kind === 'maps') { if (mapKeyStr && ch.maps.indexOf(mapKeyStr) === -1 && ch.maps.length < 50) ch.maps.push(mapKeyStr); return; }
+    ch[kind] = (Number(ch[kind]) || 0) + (n || 1);
+  }
+
+  /* Ежедневные квесты (как quests.js): 4 задания из пула, три уровня сложности, бонус за все.
+     Прогресс заданий «гонки» и «оценки карт» копится в песочнице, остальные — на сервере. */
+  var QUEST_TIERS = { easy: { mul: 1, reward: 5 }, medium: { mul: 2, reward: 7 }, hard: { mul: 3, reward: 10 } };
+  var QUEST_POOL = [
+    { hook: 'hs_survive_hider', base: 2, text: function (n) { return 'Survive ' + n + (n === 1 ? ' round' : ' rounds') + ' as a hider in Hide and Seek'; } },
+    { hook: 'hs_catch', base: 2, text: function (n) { return 'Catch ' + n + (n === 1 ? ' hider' : ' hiders') + ' as a seeker in Hide and Seek'; } },
+    { hook: 'race_finish', base: 2, text: function (n) { return 'Finish ' + n + (n === 1 ? ' race' : ' races'); } },
+    { hook: 'map_vote', base: 5, text: function (n) { return 'Rate ' + n + (n === 1 ? ' map' : ' maps') + ' in Maps Browser'; } }
+  ];
+  var QUEST_BONUS = 10;
+  function questsRoll(u) {
+    if (!u.questDay || now() - u.questDay > 864e5 || !Array.isArray(u.questSet) || !u.questSet.length) {
+      u.questDay = now();
+      u.questSet = QUEST_POOL.map(function (q, i) {
+        var tier = ['easy', 'medium', 'hard'][i % 3], target = q.base * QUEST_TIERS[tier].mul;
+        return { id: q.hook, hook: q.hook, tier: tier, target: target, reward: QUEST_TIERS[tier].reward, text: q.text(target) };
+      });
+      u.questProgress = {}; u.questClaimed = {}; u.questBonusClaimed = false;
+    }
+    u.questProgress = u.questProgress || {}; u.questClaimed = u.questClaimed || {};
+  }
+  function questsView(u) {
+    questsRoll(u);
+    var list = u.questSet.map(function (q) {
+      return { id: q.id, text: q.text, target: q.target, reward: q.reward, tier: q.tier,
+        progress: Math.min(q.target, u.questProgress[q.id] || 0), claimed: !!u.questClaimed[q.id] };
+    });
+    return { guest: false, quests: list,
+      bonus: { reward: QUEST_BONUS, available: list.every(function (x) { return x.claimed; }), claimed: !!u.questBonusClaimed },
+      msLeft: Math.max(0, u.questDay + 864e5 - now()) };
+  }
+  function questTrack(u, hook, n) {
+    questsRoll(u);
+    var q = u.questSet.filter(function (x) { return x.hook === hook; })[0];
+    if (!q || (u.questProgress[q.id] || 0) >= q.target) return;
+    u.questProgress[q.id] = Math.min(q.target, (u.questProgress[q.id] || 0) + (n || 1));
+  }
+  function creditCoins(u, n) { u.coins = Math.max(0, (u.coins || 0) + (n || 0)); }
+
+  /* Косметика (как cosmShop.js): тот же каталог вещами и ценами, покупка, надевание.
+     Слитые вещи (merge) в простом API не делаем — они видны только при запущенном offlineServer. */
+  var COSM_CATALOG = [
+    { id: 'hat_party', slot: 'hat', price: 30 }, { id: 'hat_cap', slot: 'hat', price: 40 },
+    { id: 'hat_beanie', slot: 'hat', price: 40 }, { id: 'hat_top', slot: 'hat', price: 80 },
+    { id: 'hat_crown', slot: 'hat', price: 250 }, { id: 'cape_red', slot: 'back', price: 60 },
+    { id: 'cape_blue', slot: 'back', price: 60 }, { id: 'wings_bat', slot: 'back', price: 150 },
+    { id: 'wings_angel', slot: 'back', price: 200 }, { id: 'trail_spark', slot: 'trail', price: 80 },
+    { id: 'trail_fire', slot: 'trail', price: 120 }, { id: 'trail_rainbow', slot: 'trail', price: 200 },
+    { id: 'pet_slime', slot: 'pet', price: 100 }, { id: 'pet_cat', slot: 'pet', price: 150 },
+    { id: 'pet_dog', slot: 'pet', price: 150 }, { id: 'death_confetti', slot: 'death', price: 60 },
+    { id: 'death_ghost', slot: 'death', price: 80 }, { id: 'glow_rgb', slot: 'glow', price: 300 },
+    { id: 'nick_gold', slot: 'nick', price: 120 }, { id: 'nick_glow', slot: 'nick', price: 200 },
+    { id: 'jetpack', slot: 'gear', price: 400 }, { id: 'jetpack_gold', slot: 'gear', price: 900 },
+    { id: 'guitar', slot: 'gear', price: 75 }, { id: 'speaker', slot: 'gear', price: 0 },
+    { id: 'hat_knight', slot: 'hat', price: 80 }, { id: 'hat_ghostface', slot: 'hat', price: 70 },
+    { id: 'hat_witch', slot: 'hat', price: 50 }, { id: 'hat_soldier', slot: 'hat', price: 60 },
+    { id: 'hat_astronaut', slot: 'hat', price: 90 }, { id: 'hat_pharaoh', slot: 'hat', price: 120 },
+    { id: 'hat_viking', slot: 'hat', price: 60 }, { id: 'hat_wizard', slot: 'hat', price: 50 },
+    { id: 'hat_mushroom', slot: 'hat', price: 50 }, { id: 'hat_beret', slot: 'hat', price: 40 },
+    { id: 'hat_explorer', slot: 'hat', price: 50 }, { id: 'hat_box', slot: 'hat', price: 45 },
+    { id: 'hat_candle', slot: 'hat', price: 55 }, { id: 'hat_antlers', slot: 'hat', price: 60 },
+    { id: 'hat_rabbit', slot: 'hat', price: 55 }, { id: 'hat_dino', slot: 'hat', price: 80 },
+    { id: 'hat_shark', slot: 'hat', price: 80 }, { id: 'hat_ghost', slot: 'hat', price: 65 },
+    { id: 'hat_pirate', slot: 'hat', price: 50 }, { id: 'hat_captain', slot: 'hat', price: 70 },
+    { id: 'hat_clown', slot: 'hat', price: 60 }, { id: 'hat_wolf', slot: 'hat', price: 80 },
+    { id: 'hat_cathood', slot: 'hat', price: 70 }, { id: 'hat_jelly', slot: 'hat', price: 70 },
+    { id: 'hat_owl', slot: 'hat', price: 75 }, { id: 'hat_sunglasses', slot: 'hat', price: 45 },
+    { id: 'hat_winter_red', slot: 'hat', price: 55 }, { id: 'hat_winter_green', slot: 'hat', price: 55 },
+    { id: 'hat_winter_blue', slot: 'hat', price: 55 }, { id: 'hat_fishbowl', slot: 'hat', price: 100 },
+    { id: 'hat_skeleton', slot: 'hat', price: 100 }, { id: 'wings_moth', slot: 'back', price: 160 },
+    { id: 'wings_eagle', slot: 'back', price: 180 }
+  ];
+  var COSM_SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear'];
+  function cosmOwned(u) { if (!Array.isArray(u.cosmOwned)) u.cosmOwned = []; return u.cosmOwned; }
+  function cosmEquipped(u) { u.cosmEquipped = u.cosmEquipped || {}; return u.cosmEquipped; }
+
+  /* Сезонное событие (как seasonEvent.js): Winterfest 12.1–1.7, яйца по 2 монеты, до 5 в сутки */
+  var EVENT_LIST = [
+    { id: 'winterfest', name: 'Winterfest', from: [12, 1], to: [1, 7], color: '#38bdf8' },
+    { id: 'valentine', name: 'Valentine', from: [2, 10], to: [2, 16], color: '#f472b6' },
+    { id: 'easter', name: 'Easter', from: [4, 2], to: [4, 19], color: '#fbbf24' }
+  ];
+  function eventNow(ms) {
+    var d = new Date(ms === undefined ? now() : ms), v = (d.getMonth() + 1) * 100 + d.getDate();
+    for (var i = 0; i < EVENT_LIST.length; i++) {
+      var e = EVENT_LIST[i], a = e.from[0] * 100 + e.from[1], b = e.to[0] * 100 + e.to[1];
+      if (a <= b ? (v >= a && v <= b) : (v >= a || v <= b)) return e;
+    }
+    return null;
+  }
+  function msLeftEvent(e) {
+    var d = new Date(now());
+    var end = new Date(d.getFullYear(), e.to[0] - 1, e.to[1], 23, 59, 59);
+    if (e.from[0] > e.to[0] && d.getMonth() + 1 >= e.from[0]) end = new Date(d.getFullYear() + 1, e.to[0] - 1, e.to[1], 23, 59, 59);
+    return Math.max(0, end.getTime() - d.getTime());
+  }
+  function eggsOf(u) {
+    var today = dayKey();
+    if (!u.eggs || u.eggs.day !== today) u.eggs = { day: today, n: 0 };
+    return u.eggs;
+  }
+
   function makeMaps() {
     var base = function (mode, name, index) {
       var race = mode === 'race';
@@ -284,7 +432,8 @@
     if (clanRes) return clanRes;
     if (path === '/whoAmI' || path === '/iSigned') return Promise.resolve(response({ name: user.name, guest: false, data: user, owner: false }));
     if (path === '/getMySettings') return Promise.resolve(response({ status: 'success', data: user.settings || {} }));
-    if (path === '/getMyProfile') return Promise.resolve(response({ status: 'success', data: user }));
+    if (path === '/getMyProfile') return Promise.resolve(response({ status: 'success', data: Object.assign({}, user,
+      { chatColorUnlocked: !!user.chatColorUnlocked, chatColorPrice: 500 }) }));
     if (path === '/getBestRoom' || path === '/getRoomList') {
       // отдельные режимы (Война, Вечеринка, Приключение) живут в комнатах «war-1» и т.п. — см. offlineModes.js
       var vr = /^(murder|team|war|party|adventure)$/.test(sp.get('variant') || '') ? sp.get('variant') + '-1' : 'local-room-' + (sp.get('mode') || 'race');
@@ -307,7 +456,9 @@
     if (path === '/abuse/state') return Promise.resolve(response(read('abuseState', { v: 0, reward: false, weather: 'none', count: 1, until: 0, media: [], song: null })));
     if (path === '/update/get') return Promise.resolve(response(read('updateState', { seconds: 0, at: 0 })));
     if (path === '/getUploadLimit') return Promise.resolve(response({ status: 'success', left: 999, max: 999 }));
-    if (path === '/getMyBio') return Promise.resolve(response({ status: 'success', bio: user.bio || '' }));
+    if (path === '/getMyBio') return Promise.resolve(response({ name: user.name, avatar: user.avatar || '0',
+      chatColor: user.chatColor || '#000000', nickColor: user.nickColor || '#ffffff', whatBro: user.whatBro || 'none',
+      chatColorUnlocked: !!user.chatColorUnlocked, chatColorPrice: 500, nickPrice: 1500, coins: user.coins || 0 }));
     if (path === '/getJoinDate') return Promise.resolve(response({ status: 'success', date: user.joinDate || now() }));
     if (path === '/getCoins') return Promise.resolve(response({ status: 'success', coins: user.coins || 0 }));
     if (path === '/getAboutMe') return Promise.resolve(response({ status: 'success', about: user.bio || '' }));
@@ -325,6 +476,76 @@
     }
     if (path === '/messages/threads' || path === '/notifications') return Promise.resolve(response({ status: 'success', threads: [], notifications: [] }));
     if (path === '/skins/many' || path === '/skin/my') return Promise.resolve(response({ status: 'success', skins: {}, skin: null }));
+
+    /* ---------- простой API: витрины и ежедневки (как на сервере, локально) ---------- */
+    if (path === '/getDailyMap') {
+      var dm = pickByDay(sortedPool('race'));
+      if (!dm) return Promise.resolve(response(null, 404));
+      return Promise.resolve(response({ author: dm.author, mapName: dm.mapName, date: dayKey(), done: user.dailyDone === dayKey(), streak: user.dailyStreak || 0 }));
+    }
+    if (path === '/getDailyTrio') {
+      var pool = sortedPool('race').concat(sortedPool('hideAndSeek'));
+      var trio = [];
+      for (var ti = 0; ti < 3 && pool.length >= 3; ti++) trio.push(pickByDay(pool, ti));
+      var tpick = user.dailyTrioPick && user.dailyTrioPick.day === dayKey() ? user.dailyTrioPick.index : -1;
+      return Promise.resolve(response({ date: dayKey(), trio: trio.map(function (m) { return { author: m.author, mapName: m.mapName, mapType: m.mapType }; }),
+        pick: tpick, pickMap: tpick >= 0 && trio[tpick] ? { author: trio[tpick].author, mapName: trio[tpick].mapName } : null }));
+    }
+    if (path === '/mapPack') {
+      var wk = sortedPool('race').slice(0, 5);
+      var packDone = user.mapPackDone && user.mapPackDone.week === dayKey() ? user.mapPackDone.list : [];
+      return Promise.resolve(response({ signed: true, claimed: !!(user.mapPackDone && user.mapPackDone.claimed), reward: 25,
+        maps: wk.map(function (m) { return { author: m.author, mapName: m.mapName, done: packDone.indexOf(mapKey(m.author, m.mapName)) !== -1 }; }) }));
+    }
+    if (path === '/getMapRecords') {
+      var rm = findMap(sp.get('author'), sp.get('mapName'));
+      return Promise.resolve(response({ records: rm && Array.isArray(rm.records) ? rm.records.map(function (r) { return { name: r.name, ms: r.ms }; }) : [], plays: rm ? rm.plays || 0 : 0 }));
+    }
+    if (path === '/map/likes') {
+      var lm = findMap(sp.get('author'), sp.get('mapName'));
+      var lvotes = lm && lm.votes ? lm.votes : {};
+      var likedBy = Object.keys(lvotes).filter(function (n) { return lvotes[n] > 0; });
+      var dislikedBy = Object.keys(lvotes).filter(function (n) { return lvotes[n] < 0; });
+      return Promise.resolve(response({ status: 'success', likedBy: likedBy, dislikedBy: dislikedBy }));
+    }
+    if (path === '/maps/banStatus') return Promise.resolve(response({ banned: false }));
+    if (path === '/quests/status') return Promise.resolve(response(questsView(user)));
+    if (path === '/daily/challenge') return Promise.resolve(response(chSnapshot(user)));
+    if (path === '/event/info') {
+      var ev = eventNow();
+      if (!ev) return Promise.resolve(response({}));
+      var eg = eggsOf(user);
+      return Promise.resolve(response({ event: { id: ev.id, name: ev.name, color: ev.color }, msLeft: msLeftEvent(ev),
+        signed: true, found: eg.n, limit: 5, coinsPerEgg: 2 }));
+    }
+    if (path === '/supporters/list') {
+      return Promise.resolve(response({ supporters: [{ name: 'Sample Boss', since: now() - 864e5 * 21 }], ultra: { active: false, since: 0 } }));
+    }
+    if (path === '/hallOfFame') {
+      var byAuthor = {}, racers = [{ name: user.name, v: user.score || 0 }];
+      maps.forEach(function (m) { byAuthor[m.author] = (byAuthor[m.author] || 0) + 1; });
+      var creators = Object.keys(byAuthor).map(function (n) { return { name: n, v: byAuthor[n] }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 10);
+      return Promise.resolve(response({ creators: creators, racers: racers, hunters: [{ name: user.name, v: user.hsScore || 0 }], levels: [{ name: user.name, v: (user.score || 0) + (user.hsScore || 0) }] }));
+    }
+    if (path === '/cosm/shop') {
+      return Promise.resolve(response({ items: COSM_CATALOG.slice(), owned: cosmOwned(user).slice(), equipped: cosmEquipped(user), coins: user.coins || 0, signed: true, mergePrice: 200 }));
+    }
+    if (path === '/cosm/my') return Promise.resolve(response(cosmEquipped(user)));
+    if (path === '/cosm/many') return Promise.resolve(response({ cosm: {} }));
+    if (path === '/api/online') return Promise.resolve(response({ total: 1, modes: {} }));
+    if (path === '/i18n/get') return Promise.resolve(response({ guest: false, lang: (user.settings || {}).lang || '' }));
+    if (path === '/theme/get') {
+      return Promise.resolve(response({ guest: false, unlocked: !!user.themeUnlocked, price: 100, coins: user.coins || 0,
+        mode: user.themeUnlocked ? (user.themeMode || 'light') : 'light', colors: Array.isArray(user.themeColors) ? user.themeColors : [] }));
+    }
+    if (path === '/arcade/status') {
+      var arcDay = user.arcadeDay !== dayKey() ? (user.arcadeDay = dayKey(), user.arcadeToday = {}) : (user.arcadeToday = user.arcadeToday || {});
+      return Promise.resolve(response({ guest: false, best: user.arcadeBest || {}, today: arcDay, limits: {
+        tetris: { per: 40, cap: 15 }, match3: { per: 30, cap: 15 }, clicker: { per: 2, cap: 10 },
+        bomber: { per: 50, cap: 15 }, maze: { per: 20, cap: 15 }, dropper: { per: 5, cap: 15 },
+        lava: { per: 5, cap: 15 }, tourney: { per: 0, cap: 25 }, gauntlet: { per: 0, cap: 15 } }, msLeft: 0 }));
+    }
+
     if (method !== 'POST') return Promise.resolve(response({ status: 'error', message: 'Local endpoint not found' }, 404));
     if (path === '/story/create') {
       var roomId = 'local-story-' + now().toString(36), storyRooms = read('storyRooms', {});
@@ -379,7 +600,7 @@
     }
     if (path === '/uploadVote') {
       var vm = findMap(data.author, data.mapName);
-      if (vm) { var vote = Number(data.vote) > 0 ? 1 : -1; vm.votes[user.name] = vote; vm.likes = Object.values(vm.votes).filter(function (v) { return v > 0; }).length; vm.dislikes = Object.values(vm.votes).filter(function (v) { return v < 0; }).length; vm.rating = vm.likes - vm.dislikes; write('maps', maps); }
+      if (vm) { var vote = Number(data.vote) > 0 ? 1 : -1; var freshVote = !vm.votes[user.name]; vm.votes[user.name] = vote; vm.likes = Object.values(vm.votes).filter(function (v) { return v > 0; }).length; vm.dislikes = Object.values(vm.votes).filter(function (v) { return v < 0; }).length; vm.rating = vm.likes - vm.dislikes; write('maps', maps); if (freshVote) { questTrack(user, 'map_vote', 1); saveUser(user); } }
       return Promise.resolve(response({ status: 'success' }));
     }
     if (path === '/addMapComment') {
@@ -389,7 +610,124 @@
     if (path === '/deleteMapComment') {
       var dm = findMap(data.author, data.mapName); if (dm) dm.comments = commentList(dm).filter(function (c) { return String(c.id) !== String(data.id); }); if (dm) { dm.commentCount = dm.comments.length; write('maps', maps); } return Promise.resolve(response({ status: 'success' }));
     }
-    if (path === '/messages/start' || path === '/messages/send' || path === '/quests/claim') return Promise.resolve(response({ status: 'success', id: 'local-thread' }));
+    if (path === '/quests/claim') {
+      var qid = String(data.id || '');
+      var qv = questsView(user);
+      var saveQ = function () { saveUser(user); return Promise.resolve(response({ status: 'success', coins: user.coins })); };
+      if (qid === 'bonus') {
+        if (!qv.quests.every(function (x) { return x.claimed; })) return Promise.resolve(response({ status: 'error', message: 'Complete every quest first' }));
+        if (user.questBonusClaimed) return Promise.resolve(response({ status: 'error', message: 'Already claimed' }));
+        user.questBonusClaimed = true; creditCoins(user, QUEST_BONUS); return saveQ();
+      }
+      var q = user.questSet.filter(function (x) { return x.id === qid; })[0];
+      if (!q) return Promise.resolve(response({ status: 'error', message: 'No such quest' }));
+      if ((user.questProgress[q.id] || 0) < q.target) return Promise.resolve(response({ status: 'error', message: 'Quest is not finished yet' }));
+      if (user.questClaimed[q.id]) return Promise.resolve(response({ status: 'error', message: 'Already claimed' }));
+      user.questClaimed[q.id] = true; creditCoins(user, q.reward); return saveQ();
+    }
+    if (path === '/daily/challenge/claim') {
+      var pick = chPick(), ch = chOf(user);
+      if (ch.claimed) return Promise.resolve(response({ status: 'error', message: 'Already claimed today' }));
+      var prog = pick.kind === 'maps' ? ch.maps.length : (Number(ch[pick.kind]) || 0);
+      if (prog < pick.goal) return Promise.resolve(response({ status: 'error', message: 'Challenge is not finished yet' }));
+      ch.claimed = true; creditCoins(user, pick.reward); saveUser(user);
+      return Promise.resolve(response({ status: 'success', reward: pick.reward, coins: user.coins, kind: pick.kind }));
+    }
+    if (path === '/mapPack/claim') {
+      var pd = user.mapPackDone;
+      if (!pd || pd.claimed || !pd.list || !pd.list.length) return Promise.resolve(response({ status: 'error', message: 'Nothing to claim yet' }));
+      pd.claimed = true; creditCoins(user, 25); saveUser(user);
+      return Promise.resolve(response({ status: 'success', reward: 25, coins: user.coins }));
+    }
+    if (path === '/pickDailyTrio') {
+      var pi = parseInt(data.index, 10);
+      if (!(pi >= 0 && pi < 3)) return Promise.resolve(response({ status: 'error', message: 'No such box' }));
+      user.dailyTrioPick = { day: dayKey(), index: pi }; saveUser(user);
+      var tp = pickByDay(sortedPool('race').concat(sortedPool('hideAndSeek')), pi);
+      return Promise.resolve(response({ status: 'success', pick: pi, map: tp ? { author: tp.author, mapName: tp.mapName, mapType: tp.mapType } : null }));
+    }
+    if (path === '/event/egg/take') {
+      var evNow = eventNow();
+      if (!evNow) return Promise.resolve(response({ status: 'error', message: 'No event now' }));
+      if (String(data.day || '') !== dayKey()) return Promise.resolve(response({ status: 'error', message: 'Wrong day' }));
+      var eg2 = eggsOf(user);
+      if (eg2.n >= 5) return Promise.resolve(response({ status: 'error', message: 'Egg limit for today is reached' }));
+      eg2.n += 1; creditCoins(user, 2); saveUser(user);
+      return Promise.resolve(response({ status: 'success', found: eg2.n, limit: 5, coins: user.coins, coinsPerEgg: 2 }));
+    }
+    if (path === '/chatColor/unlock') {
+      if (user.chatColorUnlocked) return Promise.resolve(response({ status: 'error', message: 'Colors are already unlocked' }));
+      if ((user.coins || 0) < 500) return Promise.resolve(response({ status: 'error', message: 'You need ' + (500 - (user.coins || 0)) + ' more of 500 coins' }));
+      creditCoins(user, -500); user.chatColorUnlocked = true; saveUser(user);
+      return Promise.resolve(response({ status: 'success', coins: user.coins }));
+    }
+    if (path === '/cosm/buy') {
+      var ci = COSM_CATALOG.filter(function (x) { return x.id === String(data.id || ''); })[0];
+      if (!ci) return Promise.resolve(response({ status: 'error', message: 'No such item' }));
+      if (cosmOwned(user).indexOf(ci.id) !== -1) return Promise.resolve(response({ status: 'error', message: 'Already owned' }));
+      if ((user.coins || 0) < ci.price) return Promise.resolve(response({ status: 'error', message: 'Not enough coins' }));
+      creditCoins(user, -ci.price); cosmOwned(user).push(ci.id); saveUser(user);
+      return Promise.resolve(response({ status: 'success', coins: user.coins, owned: cosmOwned(user).slice() }));
+    }
+    if (path === '/cosm/equip') {
+      var es = String(data.slot || ''), ei = String(data.id || '');
+      if (COSM_SLOTS.indexOf(es) === -1) return Promise.resolve(response({ status: 'error', message: 'No such slot' }));
+      var eq = cosmEquipped(user);
+      if (!ei) delete eq[es]; else {
+        if (cosmOwned(user).indexOf(ei) === -1) return Promise.resolve(response({ status: 'error', message: 'Buy it first' }));
+        eq[es] = ei;
+      }
+      saveUser(user); return Promise.resolve(response({ status: 'success', equipped: eq }));
+    }
+    if (path === '/cosm/random') {
+      var notOwned = COSM_CATALOG.filter(function (x) { return cosmOwned(user).indexOf(x.id) === -1 && x.price > 0; });
+      if (!notOwned.length) return Promise.resolve(response({ status: 'error', message: 'Everything is already owned' }));
+      var ri = notOwned[Math.floor(Math.random() * notOwned.length)];
+      if ((user.coins || 0) < ri.price) return Promise.resolve(response({ status: 'error', message: 'Not enough coins' }));
+      creditCoins(user, -ri.price); cosmOwned(user).push(ri.id); saveUser(user);
+      return Promise.resolve(response({ status: 'success', item: ri, coins: user.coins, owned: cosmOwned(user).slice() }));
+    }
+    if (path === '/arcade/score') {
+      var ag = String(data.game || ''), score = Math.floor(Number(data.score));
+      var AGAMES = { tetris: 200000, match3: 9999, clicker: 500, bomber: 9999, maze: 9999, dropper: 5000, lava: 5000, tourney: 3, gauntlet: 3 };
+      if (!AGAMES[ag] || !isFinite(score) || score < 0 || score > AGAMES[ag]) return Promise.resolve(response({ status: 'error', message: 'Bad score' }));
+      var abest = user.arcadeBest || (user.arcadeBest = {});
+      var isRec = ag === 'gauntlet' ? (score >= 1 && (abest[ag] === undefined || score < abest[ag])) : score > (abest[ag] || 0);
+      if (isRec) abest[ag] = score;
+      var atoday = user.arcadeDay === dayKey() ? (user.arcadeToday || (user.arcadeToday = {})) : (user.arcadeDay = dayKey(), user.arcadeToday = {});
+      var ACAPS = { tetris: 15, match3: 15, clicker: 10, bomber: 15, maze: 15, dropper: 15, lava: 15, tourney: 25, gauntlet: 15 };
+      var APERS = { tetris: 40, match3: 30, clicker: 2, bomber: 50, maze: 20, dropper: 5, lava: 5, tourney: 0, gauntlet: 0 };
+      var acoins = ag === 'tourney' ? (score >= 1 ? Math.max(0, ACAPS[ag] - (atoday[ag] || 0)) : 0)
+        : ag === 'gauntlet' ? Math.max(0, Math.min({ 1: 20, 2: 12, 3: 8 }[score] || 0, ACAPS[ag] - (atoday[ag] || 0)))
+        : Math.max(0, Math.min(ACAPS[ag], Math.floor(score / APERS[ag])) - (atoday[ag] || 0));
+      atoday[ag] = (atoday[ag] || 0) + acoins;
+      if (acoins > 0) creditCoins(user, acoins);
+      saveUser(user);
+      return Promise.resolve(response({ status: 'success', coins: acoins, record: isRec, best: abest[ag], coinsLeft: Math.max(0, ACAPS[ag] - (atoday[ag] || 0)) }));
+    }
+    if (path === '/theme/mode') {
+      if (!user.themeUnlocked) return Promise.resolve(response({ status: 'error', message: 'Themes are not unlocked yet — needs 100 coins' }));
+      user.themeMode = String(data.mode || 'light') === 'dark' ? 'dark' : 'light'; saveUser(user);
+      return Promise.resolve(response({ status: 'success', mode: user.themeMode }));
+    }
+    if (path === '/theme/colors') {
+      user.themeColors = Array.isArray(data.colors) ? data.colors.slice(0, 8).map(function (c) { return String(c).slice(0, 9); }) : []; saveUser(user);
+      return Promise.resolve(response({ status: 'success' }));
+    }
+    if (path === '/theme/unlock') {
+      if (user.themeUnlocked) return Promise.resolve(response({ status: 'success', coins: user.coins }));
+      if ((user.coins || 0) < 100) return Promise.resolve(response({ status: 'error', message: 'You need ' + (100 - (user.coins || 0)) + ' more coins' }));
+      creditCoins(user, -100); user.themeUnlocked = true; saveUser(user);
+      return Promise.resolve(response({ status: 'success', coins: user.coins }));
+    }
+    if (path === '/i18n/set') {
+      user.settings = user.settings || {}; user.settings.lang = String(data.lang || 'en').slice(0, 5); saveUser(user);
+      return Promise.resolve(response({ status: 'success' }));
+    }
+    if (path === '/logOut' || path === '/logOutAll') return Promise.resolve(response({ status: 'success' }));
+    if (path === '/consent/accept') return Promise.resolve(response({ status: 'success' }));
+    if (path === '/report' || path === '/reportMap' || path === '/reportUser') return Promise.resolve(response({ status: 'success', message: 'Thanks, the owner will look at it' }));
+    if (path === '/messages/start' || path === '/messages/send') return Promise.resolve(response({ status: 'success', id: 'local-thread' }));
     if (path === '/maps/seen' || path === '/uploadVote' || path === '/update/set' || path === '/abuse/set' || path === '/abuse/coin') return Promise.resolve(response({ status: 'success' }));
     if (path === '/story/create') return Promise.resolve(response({ status: 'success', room: 'local-story', mode: 'race' }));
     try { console.warn('[offline] no local endpoint: ' + path); } catch (e) {}
@@ -400,13 +738,17 @@
     var sock = { id: 'local-player', connected: true, _ls: {}, localCoins: 0 };
     function fire(ev, data) {
       (sock._ls[ev] || []).slice().forEach(function (fn) { try { fn(data); } catch (e) {} });
+      /* монеты с любых источников (гонка, прятки, события) — в прогресс челленджа */
+      if (ev === 'coinsAwarded' && data && data.amount) {
+        try { var cu = currentUser(); chBump(cu, 'coins', data.amount); saveUser(cu); } catch (e) {}
+      }
     }
     sock.on = function (ev, fn) {
       (sock._ls[ev] = sock._ls[ev] || []).push(fn);
       return sock;
     };
     // общая гонка в песочнице: раунд за раундом по картам песочницы (см. raceRooms в server.js)
-    var raceK = 0, raceT = null;
+    var raceK = 0, raceT = null, racePhaseMap = null;   // карта текущего раунда — для карты дня и челленджа
     /* боты-соперники гонки: бегут от старта к финишу по физике игрока (BFBotPhys в offlineModes.js),
        финишируют со своим местом и попадают в таблицу очков. Сколько — панель Sandbox. */
     var ghosts = [], ghostT = null, finishedN = 0, myScore = 0;
@@ -450,6 +792,7 @@
       clearTimeout(raceT);
       var list = (window.BFOffline && BFOffline.getMaps('race')) || [];
       var map = list.length ? list[raceK % list.length] : null;
+      racePhaseMap = map;
       fire('racePhase', { phase: 'round', map: map, msLeft: 120000, goal: '', roundNum: ++raceK });
       ghostsStart(map);
       raceT = setTimeout(raceRound, 120000);
@@ -499,6 +842,23 @@
         var A = window.BFOfflineServer && BFOfflineServer.acc(), got = A ? A.creditCoins(currentUser().name, 1) : 1;
         if (A && A.creditScore) A.creditScore(currentUser().name, 1);
         fire('coinsAwarded', { amount: got, coins: A ? currentUser().coins : sock.localCoins, reason: 'offlineRaceFinish' });
+        /* финиш гонки — в прогресс челленджа и квеста «race_finish» (как dailyChallenge.bump и quests.track на сервере);
+           финиш карты дня за сутки — отметка done и серия дней подряд, как в maps.js */
+        try {
+          var ru = currentUser();
+          chBump(ru, 'raceFinish', 1);
+          if (racePhaseMap && racePhaseMap.mapName) chBump(ru, 'maps', 1, racePhaseMap.author + '\u0000' + racePhaseMap.mapName);
+          questTrack(ru, 'race_finish', 1);
+          var daily = pickByDay(sortedPool('race'));
+          if (daily && racePhaseMap && racePhaseMap.author === daily.author && racePhaseMap.mapName === daily.mapName && ru.dailyDone !== dayKey()) {
+            var yesterday = dayKey(now() - 864e5);
+            ru.dailyStreak = ru.dailyDone === yesterday ? (ru.dailyStreak || 0) + 1 : 1;
+            ru.dailyDone = dayKey();
+            creditCoins(ru, 5);
+            fire('coinsAwarded', { amount: 5, coins: ru.coins, reason: 'dailyMap' });
+          }
+          saveUser(ru);
+        } catch (e) {}
         myScore++; raceScores();
       } else if (ev === 'lobbyReady') {
         /* «Private lobby» (фото-идея IMG_3186): в песочнице готовность
