@@ -233,7 +233,7 @@ app.get('/robots.txt', (req, res) => {
 app.get('/sitemap.xml', (req, res) => {
   const base = siteOrigin(req);
   const pages = ['/', '/hide-and-seek', '/race', '/murder-mystery', '/team-battle', '/war', '/party', '/adventure', '/mapsBrowser',
-                 '/editor', '/leaderboard', '/logs', '/training', '/supporters',
+                 '/editor', '/leaderboard', '/logs', '/training', '/supporters', '/team',
                  '/users', '/quests', '/daily', '/clans'];
   res.set('Content-Type', 'application/xml; charset=utf-8');
   res.set('Cache-Control', 'public, max-age=3600');
@@ -274,7 +274,7 @@ app.get('/favicon.ico', (req, res) => {
    раньше express.static (см. ниже) — иначе static успеет отдать файл
    первым, до того как маршрут до него доберётся. */
 const PAGE_FILES = ['arcade', 'avatar', 'clans', 'daily', 'editor', 'game', 'hide-and-seek',
-  'leaderboard', 'logs', 'mapsBrowser', 'messages', 'promocodes', 'quests', 'race', 'servers', 'settings', 'skinsBrowser', 'story', 'supporters', 'terms', 'training', 'users', 'privacy'];
+  'leaderboard', 'logs', 'mapsBrowser', 'messages', 'promocodes', 'quests', 'race', 'servers', 'settings', 'skinsBrowser', 'story', 'supporters', 'team', 'terms', 'training', 'users', 'privacy'];
 /* Превью ссылки на профиль (идея «og-meta профиля»): в мессенджерах и Discord ссылка
    users?name=… показывает ник игрока, а не общий заголовок сайта. */
 app.get('/users', (req, res, next) => {

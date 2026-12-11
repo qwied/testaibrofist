@@ -2176,6 +2176,36 @@
   if (padsBtn) padsBtn.addEventListener('click', padsOpen);
   var padsX = document.getElementById('padsClose');
   if (padsX) padsX.addEventListener('click', padsCloseNow);
+
+  /* ---------- Подсказка по клавишам (фото IMG_3164) ----------
+     Кнопка «KEYS» рядом с «PADS»: три группы зелёных кнопок через красные
+     линии — медленный slow / быстрый speed / повороты turns, подписи на
+     русском и английском, как на фотографии. */
+  var ctrlBox = document.getElementById('ctrlHelp');
+  var ctrlBtn = document.getElementById('ctrlBtn');
+  if (ctrlBtn) ctrlBtn.addEventListener('click', function () { if (ctrlBox) ctrlBox.classList.add('on'); });
+  var ctrlX = document.getElementById('ctrlClose');
+  if (ctrlX) ctrlX.addEventListener('click', function () { if (ctrlBox) ctrlBox.classList.remove('on'); });
+
+  /* ---------- Часы и погода (фото IMG_3169) ----------
+     В углу HUD — электронное время и иконка погоды: днём солнце,
+     ночью луна. Местное время игрока, обновление раз в 20 секунд. */
+  var clockTxt = document.getElementById('gClockTxt');
+  var clockIcon = document.getElementById('gClockIcon');
+  function clockPaint() {
+    if (!clockTxt) return;
+    var d = new Date();
+    clockTxt.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    if (clockIcon) {
+      var day = d.getHours() >= 6 && d.getHours() < 20;
+      clockIcon.innerHTML = day
+        ? '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="#fbbf24"/><g stroke="#b45309" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></g></svg>'
+        : '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z" fill="#dbeafe" stroke="#64748b" stroke-width="1.4"/></svg>';
+    }
+  }
+  clockPaint();
+  setInterval(clockPaint, 20000);
+
   function padsMaybe(m) {
     if (!padsBox || padsSeen || !m || !m.mapData) return;
     var has = false;

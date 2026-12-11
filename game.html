@@ -199,6 +199,47 @@ body:not(.play) #voteBanner,body:not(.play) #padsHelp{display:none!important}
   font-size:11.5px;font-weight:800;letter-spacing:1.2px;cursor:pointer}
 #padsClose:hover{background:#000;color:#fff}
 #padsTitleTxt{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+/* Подсказка по клавишам (фото IMG_3164): белый лист, три группы зелёных
+   кнопок через красные линии-разделители — «медленный slow», «быстрый
+   speed», «повороты turns»; подписи сверху, крупные названия снизу,
+   русский и английский. Зелёный #84cc16 и красный #dc2626 — цвета с фото. */
+#ctrlBtn{cursor:pointer;user-select:none}
+#ctrlBtn:hover{background:#000;color:#fff}
+#ctrlHelp{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:60;
+  width:min(94vw,640px);background:#fff;border:2px solid #000;box-shadow:6px 6px 0 0 #000;
+  padding:14px 16px 16px;font-family:inherit}
+#ctrlHelp.on{display:block}
+#ctrlHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#ctrlClose{padding:6px 16px;border:2px solid #000;background:#fff;color:#000;
+  font-size:11.5px;font-weight:800;letter-spacing:1.2px;cursor:pointer}
+#ctrlClose:hover{background:#000;color:#fff}
+#ctrlTitleTxt{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.ctrlGroups{display:flex;align-items:stretch;justify-content:center}
+.ctrlGroup{flex:1 1 0;min-width:0;padding:0 4px}
+.ctrlDiv{width:2px;background:#dc2626;flex:0 0 auto}
+.ctrlLbls,.ctrlSigns{display:flex;gap:4px;justify-content:center;margin-bottom:5px}
+.ctrlLbl{width:30px;text-align:center;font-size:9px;line-height:1.15;font-weight:700;color:#000}
+.ctrlSign{width:30px;text-align:center;font-size:19px;font-weight:800;line-height:1;color:#000}
+.ctrlBtns{display:flex;gap:4px;justify-content:center}
+.ctrlK{width:30px;height:34px;border-radius:7px;position:relative;flex:0 0 auto;
+  background:#84cc16;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.25);
+  border:2px solid #9ca3af;display:flex;align-items:center;justify-content:center}
+.ctrlK svg{display:block}
+.ctrlT{font-size:17px;font-weight:800;text-align:center;line-height:1.12;margin-top:9px;color:#000}
+.ctrlT i{font-style:normal;font-size:14px;font-weight:800}
+.ctrlT.sm{font-size:14.5px}
+.ctrlT.sm i{font-size:12px}
+@media (max-width:640px){
+  #ctrlHelp{width:96vw;padding:10px}
+  .ctrlK{width:24px;height:28px}
+  .ctrlK svg{width:13px;height:13px}
+  .ctrlLbl{width:24px;font-size:8px}
+  .ctrlSign{width:24px;font-size:15px}
+  .ctrlT{font-size:13px}
+  .ctrlT i{font-size:11px}
+  .ctrlT.sm{font-size:11.5px}
+  .ctrlT.sm i{font-size:10px}
+}
 .padRow{display:flex;align-items:center;gap:16px;padding:12px 0}
 .padRow + .padRow{border-top:2px solid #000}
 .padChar{flex:0 0 auto;width:44px;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -328,7 +369,7 @@ body.mob #msg h1{font-size:38px}
 #zoomBox,#hint,#hud,#file{display:none !important}
 body{background:#f0f0f0;overflow:hidden}
 </style>
-        <script src="offline.js?v=13"></script>
+        <script src="offline.js?v=14"></script>
         <script src="offlineServer.js?v=16"></script>
         <script src="offlineModes.js?v=12"></script>
 <script src="device.js?v=240"></script>
@@ -385,6 +426,8 @@ body{background:#f0f0f0;overflow:hidden}
   <div class="stat"><i><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></i><span id="sTime">0.0</span></div>
   <div class="stat" data-i18n-title="edDeathTip" title="смертей"><i data-i18n="hudDeathLabel">Смерти</i><span id="sDeath">0</span></div>
   <div class="stat" id="padsBtn" data-i18n="padsBtn" title="Speed pads">PADS</div>
+  <div class="stat" id="ctrlBtn" data-i18n="ctrlBtn" title="Controls">KEYS</div>
+  <div class="stat" id="gClock" data-i18n-title="gClockTip" title="Local time"><i id="gClockIcon"></i><span id="gClockTxt">--:--</span></div>
 </div>
 <div id="msg"><h1 id="msgT"></h1><p id="msgS"></p></div>
 
@@ -433,6 +476,56 @@ body{background:#f0f0f0;overflow:hidden}
   </div>
   <div class="padBar"></div>
   <p id="padsText">Boost strips speed you up, cyan strips slow you down. Plan your route around them.</p>
+</div>
+
+<!-- Подсказка по клавишам (фото IMG_3164): три группы зелёных кнопок через
+     красные линии — «медленный slow» (стрелки-треугольники), «быстрый speed»
+     (двойные стрелки), «повороты turns» (круговые стрелки, сверху + и −).
+     Подписи над кнопками и названия групп — по-русски и по-английски. -->
+<div id="ctrlHelp" role="dialog" aria-modal="true">
+  <div id="ctrlHead">
+    <button id="ctrlClose">CLOSE</button>
+    <span id="ctrlTitleTxt" data-i18n="ctrlTitle">Controls</span>
+    <span style="width:64px;display:block"></span>
+  </div>
+  <div class="ctrlGroups">
+    <div class="ctrlGroup">
+      <div class="ctrlLbls">
+        <span class="ctrlLbl">прыг<br>up</span><span class="ctrlLbl">спуск<br>down</span><span class="ctrlLbl">влево<br>left</span><span class="ctrlLbl">вправо<br>right</span>
+      </div>
+      <div class="ctrlBtns">
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><path d="M12 5l8 14H4z"/></svg></span>
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><path d="M12 19L4 5h16z"/></svg></span>
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><path d="M5 12l14-8v16z"/></svg></span>
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><path d="M19 12L5 4v16z"/></svg></span>
+      </div>
+      <div class="ctrlT">медленный<br><i>slow</i></div>
+    </div>
+    <div class="ctrlDiv"></div>
+    <div class="ctrlGroup">
+      <div class="ctrlLbls">
+        <span class="ctrlLbl">прыг<br>up</span><span class="ctrlLbl">спуск<br>down</span><span class="ctrlLbl">влево<br>left</span><span class="ctrlLbl">вправо<br>right</span>
+      </div>
+      <div class="ctrlBtns">
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><path d="M12 3.5l6.5 5.5H5.5z"/><path d="M12 11l6.5 5.5H5.5z" opacity=".72"/></svg></span>
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><path d="M12 20.5L5.5 15h13z"/><path d="M12 13L5.5 7.5h13z" opacity=".72"/></svg></span>
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><path d="M3.5 12L9 5.5v13z"/><path d="M11 12l5.5-6.5v13z" opacity=".72"/></svg></span>
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><path d="M20.5 12L15 18.5v-13z"/><path d="M13 12L7.5 18.5v-13z" opacity=".72"/></svg></span>
+      </div>
+      <div class="ctrlT">быстрый<br><i>speed</i></div>
+    </div>
+    <div class="ctrlDiv"></div>
+    <div class="ctrlGroup">
+      <div class="ctrlSigns">
+        <span class="ctrlSign">+</span><span class="ctrlSign">&minus;</span>
+      </div>
+      <div class="ctrlBtns">
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M17.5 2.5v4.2h4.2"/></svg></span>
+        <span class="ctrlK"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M6.5 2.5v4.2H2.3"/></svg></span>
+      </div>
+      <div class="ctrlT sm">повороты<br><i>turns</i></div>
+    </div>
+  </div>
 </div>
 
 <div id="pad">
@@ -6434,12 +6527,12 @@ addEventListener("beforeunload", function(e){
 <!-- Administrative/account panels are not part of the game screen. -->
 
 
-<script src="cosmDraw.js?v=244"></script>
+<script src="cosmDraw.js?v=245"></script>
 <script src="profanity.js?v=240"></script>
 <script src="noteblocks.js?v=1"></script>
 <script src="voice.js?v=1"></script>
-<script src="game.js?v=255"></script>
-        <script src="i18n.js?v=256"></script>
+<script src="game.js?v=256"></script>
+        <script src="i18n.js?v=257"></script>
 <script src="fontSwitch.js?v=240"></script>
         <script src="skinAvatar.js?v=240" defer></script>
 </body>

@@ -81,7 +81,7 @@ body{
 }
 
 /* живой счётчик игроков прямо на карточке режима: белый чип с рамкой */
-.card .cardOnline{
+.cardOnline{
     position: absolute;
     top: 8px; right: 8px;
     padding: 4px 9px;
@@ -93,48 +93,150 @@ body{
     font-weight: 800;
 }
 
-/* ---------- шапка главной: белая полоса с логотипом (фото IMG_3195) ----------
-   Слева крупное имя игры, справа — «Sign in / Sign up». Ровная белая
-   полоса с тонкой чёрной рамкой, ничего не съезжает и не перекошено. */
-.topbar{
+/* ---------- главное меню (фото IMG_3165): ржаво-коричневая панель ----------
+   Логотип-стикер слева (белые буквы с чёрным контуром), справа — стикер
+   «Leave» с иконкой «i» (гостю — «Sign in / Sign up»). Ниже три большие
+   белые карточки с рисунком как на фото, под ними две таблетки
+   «JOIN ON DISCORD» и «Support on patreon». Цвет фона #8a3d1b взят
+   прямо с фотографии. */
+.menuHero{
     max-width: 1000px;
     margin: 18px auto 0;
-    padding: 0 10px;
+    padding: 16px 18px 20px;
+    border: 2px solid #000;
+    border-radius: 14px;
+    background: #8a3d1b;
 }
-.topbarIn{
+.menuTop{
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    padding: 12px 18px;
-    border: 2px solid #000;
-    border-radius: 12px;
-    background: #fff;
+    margin-bottom: 18px;
 }
-.topbarBrand{
-    font-size: 27px;
+/* белый стикер с «рваными» краями — как наклейка на фотографии */
+.sticker{
+    display: inline-block;
+    background: #fff;
+    padding: 8px 16px;
+    border-radius: 4px 14px 6px 16px / 12px 5px 14px 6px;
+    box-shadow: 1px 2px 0 rgba(0,0,0,.28);
+    text-decoration: none;
+}
+.brandSticker b{
+    font-size: 26px;
     font-weight: 900;
     letter-spacing: .5px;
-    color: #000;
-    text-decoration: none;
+    color: #fff;
+    -webkit-text-stroke: 1.6px #000;
+    text-shadow: 1.5px 1.5px 0 #000;
     white-space: nowrap;
 }
-.topbarAuth{
-    border: 2px solid #000;
-    border-radius: 9px;
+.authWrap{ display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nickSticker{
+    border: 0; background: #fff; cursor: pointer;
+    padding: 9px 14px;
+    border-radius: 3px 12px 5px 14px / 10px 4px 12px 5px;
+    font: 800 14.5px/1.2 sans-serif; color: #111;
+    max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    box-shadow: 1px 2px 0 rgba(0,0,0,.28);
+}
+.nickSticker:hover{ color: #9c2f12; }
+.leaveSticker{
+    display: flex; align-items: center; gap: 9px;
+    border: 0; background: #fff; cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 14px 4px 14px 6px / 6px 12px 4px 14px;
+    box-shadow: 1px 2px 0 rgba(0,0,0,.28);
+}
+.leaveSticker b{
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: .4px;
+    color: #9c2f12;
+    white-space: nowrap;
+}
+.leaveSticker:hover b{ color: #6d2008; }
+.leaveSticker svg{ display: block; }
+/* три большие карточки режимов: белые, с «рисованно» неровными краями */
+.featCards{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    max-width: 780px;
+    margin: 0 auto;
+}
+.featCard{
+    position: relative;
+    display: block;
+    background: #fff;
+    border: 2px solid #141414;
+    overflow: hidden;
+    text-decoration: none;
+    color: #000;
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+.featCard:nth-child(1){ border-radius: 3px 10px 4px 12px / 10px 4px 12px 5px; }
+.featCard:nth-child(2){ border-radius: 10px 4px 12px 4px / 4px 12px 5px 11px; }
+.featCard:nth-child(3){ border-radius: 4px 12px 5px 10px / 12px 5px 10px 4px; }
+.featCard:hover{
+    color: #000;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 rgba(0,0,0,.35);
+}
+.featCard:active{ transform: translateY(0); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.featCard svg{ display: block; width: 100%; height: auto; }
+.featLbl{
+    display: block;
+    padding: 8px 6px 9px;
+    border-top: 2px solid #141414;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: .2px;
+    text-align: center;
     background: #fff;
     color: #000;
-    font: 800 14.5px/1.2 sans-serif;
-    padding: 11px 18px;
-    cursor: pointer;
+}
+/* две белые таблетки под карточками (Discord / Patreon) */
+.menuPills{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+.menuPill{
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.25);
+    border-radius: 9px;
+    padding: 8px 13px;
+    text-decoration: none;
+    color: #000;
+    box-shadow: 1px 2px 0 rgba(0,0,0,.28);
+    font-weight: 800;
+    font-size: 12.5px;
+    letter-spacing: .3px;
     white-space: nowrap;
 }
-.topbarAuth:hover{ background: #000; color: #fff; }
+.menuPill:hover{ transform: translateY(-2px); }
+.menuPill svg{ flex: 0 0 auto; }
 @media (max-width:640px){
-    .topbar{ margin: 12px 6px 0; padding: 0; }
-    .topbarIn{ padding: 9px 12px; gap: 10px; flex-wrap: wrap; }
-    .topbarBrand{ font-size: 17px; min-width: 0; }
-    .topbarAuth{ font-size: 12.5px; padding: 9px 12px; margin-left: auto; }
+    .menuHero{ margin: 10px 6px 0; padding: 12px 10px 16px; }
+    .menuTop{ margin-bottom: 12px; }
+    .brandSticker b{ font-size: 16px; -webkit-text-stroke-width: 1.2px; }
+    .sticker{ padding: 6px 10px; }
+    .nickSticker{ font-size: 12px; padding: 7px 10px; max-width: 130px; }
+    .leaveSticker{ padding: 6px 10px; gap: 6px; }
+    .leaveSticker b{ font-size: 14px; }
+    .leaveSticker svg{ width: 16px; height: 16px; }
+    .featCards{ gap: 10px; }
+    .featLbl{ font-size: 10.5px; padding: 6px 3px 7px; }
+    .menuPills{ gap: 8px; margin-top: 16px; }
+    .menuPill{ font-size: 10.5px; padding: 7px 10px; }
     .card .cardLabel{ font-size: 12.5px; padding: 4px 10px; bottom: 8px; }
 }
 
@@ -277,7 +379,7 @@ body{
   font-size:12.5px; color:#595959; line-height:1.8; }
 .homeFoot a{ color:#000; }
 </style>
-        <script src="offline.js?v=13"></script>
+        <script src="offline.js?v=14"></script>
 <script src="offlineServer.js?v=16"></script>
 <script src="device.js?v=240"></script>
         <script src="sound.js?v=240"></script>
@@ -304,39 +406,95 @@ body{
 <body>
         <div class="container">
 
-                <!-- Шапка главной (фото IMG_3195): белая полоса — крупное имя
-                     игры слева, «Sign in / Sign up» справа. Кнопка открывает
-                     окно входа; у вошедшего игрока на ней его ник, клик ведёт
-                     в профиль. -->
-                <div class="topbar">
-                  <div class="topbarIn">
-                    <a class="topbarBrand" href="./">AIBROFIST</a>
-                    <button class="topbarAuth" id="topbarAuth" type="button">Sign in / Sign up</button>
+                <!-- Главное меню (фото IMG_3165): ржаво-коричневая панель — стикер-логотип
+                     слева, справа «Leave» с иконкой «i» (гостю — «Sign in / Sign up»);
+                     три большие карточки Two Player Adventure / Hide and Seek / Sandbox
+                     с рисунком как на фото; под ними «JOIN ON DISCORD» и «Support on patreon». -->
+                <div class="menuHero">
+                  <div class="menuTop">
+                    <a class="sticker brandSticker" href="./"><b>AIBROFIST</b></a>
+                    <div class="authWrap">
+                      <button class="nickSticker" id="topbarAuth" type="button">Sign in / Sign up</button>
+                      <button class="leaveSticker" id="topbarLeave" type="button" style="display:none">
+                        <b data-i18n="leave">Leave</b>
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#000000" stroke-width="2"/><rect x="11" y="7" width="2" height="2.4" rx="1" fill="#000000"/><rect x="11" y="10.8" width="2" height="6.2" rx="1" fill="#000000"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="featCards">
+                    <a href="adventure" class="featCard" data-mode="adventure">
+                      <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                        <rect width="400" height="300" fill="#ffffff"/>
+                        <rect y="250" width="400" height="50" fill="#000000"/>
+                        <circle cx="118" cy="104" r="27" fill="#000000"/>
+                        <rect x="92" y="132" width="52" height="120" rx="10" fill="#000000"/>
+                        <circle cx="282" cy="104" r="27" fill="#000000"/>
+                        <rect x="256" y="132" width="52" height="120" rx="10" fill="#000000"/>
+                        <circle cx="200" cy="172" r="10" fill="#000000"/>
+                      </svg>
+                      <span class="featLbl" data-i18n="modeAdventure">Two Player Adventure</span>
+                    </a>
+                    <a href="hide-and-seek" class="featCard" data-mode="hideAndSeek">
+                      <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                        <rect width="400" height="300" fill="#ffffff"/>
+                        <rect y="264" width="400" height="36" fill="#c47a30"/>
+                        <circle cx="198" cy="150" r="13" fill="#000000"/>
+                        <rect x="187" y="162" width="22" height="88" rx="6" fill="#000000"/>
+                        <rect x="172" y="112" width="32" height="152" fill="#cf7f2e"/>
+                        <rect x="96" y="26" width="184" height="110" rx="26" fill="#3fae3f"/>
+                        <rect x="132" y="48" width="112" height="62" rx="22" fill="#4fbf4f"/>
+                        <circle cx="296" cy="180" r="14" fill="#000000"/>
+                        <rect x="282" y="193" width="28" height="71" rx="7" fill="#000000"/>
+                        <text x="296" y="156" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800" text-anchor="middle" fill="#000000">?</text>
+                      </svg>
+                      <span class="featLbl" data-i18n="hideAndSeek">Hide and Seek</span>
+                    </a>
+                    <a href="arcade?play=sandbox" class="featCard" data-mode="sandbox">
+                      <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                        <rect width="400" height="300" fill="#dff2fb"/>
+                        <rect y="272" width="400" height="28" fill="#3fae3f"/>
+                        <rect x="196" y="84" width="18" height="46" fill="#4a2f16"/>
+                        <circle cx="206" cy="72" r="9" fill="#9ca3af"/>
+                        <circle cx="220" cy="55" r="11" fill="#a8b0b8"/>
+                        <circle cx="238" cy="38" r="13" fill="#b6bec6"/>
+                        <rect x="50" y="112" width="206" height="18" fill="#4a2f16"/>
+                        <rect x="58" y="128" width="190" height="144" fill="#5b3a1e"/>
+                        <rect x="80" y="152" width="34" height="34" fill="#4a90d9"/>
+                        <path d="M97 152 v34 M80 169 h34" stroke="#dff2fb" stroke-width="3"/>
+                        <rect x="128" y="206" width="34" height="34" fill="#4a90d9"/>
+                        <path d="M145 206 v34 M128 223 h34" stroke="#dff2fb" stroke-width="3"/>
+                        <rect x="188" y="206" width="30" height="66" fill="#3a2410"/>
+                        <rect x="322" y="204" width="16" height="68" fill="#8a5a2b"/>
+                        <circle cx="330" cy="178" r="34" fill="#3fae3f"/>
+                        <circle cx="262" cy="238" r="8" fill="#000000"/>
+                        <rect x="256" y="246" width="12" height="26" fill="#000000"/>
+                        <circle cx="283" cy="243" r="7" fill="#000000"/>
+                        <rect x="278" y="250" width="10" height="22" fill="#000000"/>
+                        <circle cx="302" cy="247" r="6" fill="#000000"/>
+                        <rect x="298" y="253" width="8" height="19" fill="#000000"/>
+                      </svg>
+                      <span class="featLbl" data-i18n="modeSandbox">Sandbox</span>
+                    </a>
+                  </div>
+                  <div class="menuPills">
+                    <a class="menuPill" href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">
+                      <svg viewBox="0 0 24 24" width="17" height="17" fill="#5865F2" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                      <span>JOIN ON DISCORD</span>
+                      <svg class="pillBro" viewBox="0 0 24 40" width="12" height="20" aria-hidden="true"><circle cx="12" cy="8" r="7" fill="#000000"/><rect x="8.6" y="17" width="6.8" height="23" fill="#000000"/></svg>
+                    </a>
+                    <a class="menuPill" href="supporters">
+                      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5" fill="#f96854"/><rect x="17.5" y="3" width="4" height="18" rx="1" fill="#f96854"/></svg>
+                      <span data-i18n="spPatreon">Support on patreon</span>
+                      <svg class="pillBro" viewBox="0 0 24 40" width="12" height="20" aria-hidden="true"><circle cx="12" cy="8" r="7" fill="#000000"/><rect x="8.6" y="17" width="6.8" height="23" fill="#000000"/></svg>
+                    </a>
                   </div>
                 </div>
 
-                <!-- Game mode cards (photo IMG_3195): white card, thin black frame,
-                     flat hard-edge scene inside, white label pill on the bottom.
-                     Scenes are inline SVG: solid fills only, no gradients —
-                     crisp hand-made look instead of a blurred AI render. -->
-                <div class="cards">
-                    <div class="cardContainer">
-                            <a href="hide-and-seek" class="card" data-mode="hideAndSeek">
-                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                                        <rect width="400" height="300" fill="#e9f4fc"/>
-                                        <rect y="264" width="400" height="36" fill="#c47a30"/>
-                                        <rect x="172" y="112" width="32" height="152" fill="#cf7f2e"/>
-                                        <rect x="96" y="26" width="184" height="110" rx="26" fill="#3fae3f"/>
-                                        <rect x="132" y="48" width="112" height="62" rx="22" fill="#4fbf4f"/>
-                                        <circle cx="214" cy="163" r="13" fill="#000000"/>
-                                        <rect x="203" y="175" width="22" height="89" rx="6" fill="#000000"/>
-                                        <circle cx="296" cy="180" r="14" fill="#000000"/>
-                                        <rect x="282" y="193" width="28" height="71" rx="7" fill="#000000"/>
-                                        <text x="296" y="156" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800" text-anchor="middle" fill="#000000">?</text>
-                                    </svg>
-                                    <div class="cardLabel" data-i18n="hideAndSeek">Hide and Seek</div>
-                            </a>
-                    </div>
+                <!-- Остальные режимы — второй ряд, в том же белом стиле карточек -->
+                <div style="max-width:1000px;margin:26px auto 0;padding:0 10px">
+                  <h2 class="secTitle" data-i18n="moreModes">More modes</h2>
+                </div>
+                <div class="cards" style="margin-top:10px">
                     <div class="cardContainer">
                             <a href="race" class="card" data-mode="race">
                                     <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
@@ -445,22 +603,6 @@ body{
                                         </g>
                                     </svg>
                                     <div class="cardLabel" data-i18n="modeParty">Party</div>
-                            </a>
-                    </div>
-                    <div class="cardContainer">
-                            <a href="adventure" class="card" data-mode="adventure">
-                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                                        <rect width="400" height="300" fill="#ffffff"/>
-                                        <rect y="258" width="400" height="42" fill="#000000"/>
-                                        <circle cx="152" cy="110" r="17" fill="#000000"/>
-                                        <rect x="135" y="126" width="34" height="132" rx="8" fill="#000000"/>
-                                        <circle cx="248" cy="110" r="17" fill="#000000"/>
-                                        <rect x="231" y="126" width="34" height="132" rx="8" fill="#000000"/>
-                                        <rect x="169" y="150" width="31" height="16" rx="6" fill="#000000"/>
-                                        <rect x="200" y="150" width="31" height="16" rx="6" fill="#000000"/>
-                                        <path d="M200 142 v-14 M188 148 l-9 -12 M212 148 l9 -12" stroke="#000000" stroke-width="6" stroke-linecap="round" fill="none"/>
-                                    </svg>
-                                    <div class="cardLabel" data-i18n="modeAdventure">Adventure</div>
                             </a>
                     </div>
                 </div>
@@ -642,6 +784,7 @@ body{
                     <a href="mapsBrowser" data-i18n="mapsBrowser">Maps browser</a>
                     <a href="skinsBrowser" data-i18n="skinsBrowser">Skins browser</a>
                     <a href="supporters" data-i18n="supporters">Supporters</a>
+                    <a href="team" data-i18n="teamTitle">Team</a>
                     <a href="avatar" data-i18n="shop">Shop</a>
                     <a href="avatar" data-i18n="avatar">Avatar</a>
                     <a href="./#tutorial" data-i18n="navTutorial">Tutorial</a>
@@ -667,7 +810,7 @@ body{
                       var rooms = modes[m] || {}, n = 0;
                       Object.keys(rooms).forEach(function (r) { n += rooms[r].length; });
                       if (!n) return;
-                      var card = document.querySelector('.card[data-mode="' + m + '"]');
+                      var card = document.querySelector('[data-mode="' + m + '"]');
                       if (!card) return;
                       var b = document.createElement('span');
                       b.className = 'cardOnline';
@@ -679,13 +822,22 @@ body{
                 </script>
 
                 <script>
-                /* Кнопка «Sign in / Sign up» в шапке (фото IMG_3195): гостю открывает
-                   окно входа, вошедшему показывает ник и ведёт в профиль. */
+                /* Главное меню (фото IMG_3165): гостю — «Sign in / Sign up», вошедшему —
+                   ник и красный стикер «Leave» с иконкой «i»: клик выходит из аккаунта
+                   (POST /logOut, как в shell.js). Ник ведёт в профиль. */
                 (function () {
                   var btn = document.getElementById('topbarAuth');
-                  if (!btn) return;
+                  var leave = document.getElementById('topbarLeave');
+                  if (!btn || !leave) return;
                   function paint(me) {
-                    if (me && !me.guest && me.name) btn.textContent = me.name;
+                    var authed = me && !me.guest && me.name;
+                    if (authed) {
+                      btn.textContent = me.name;
+                      leave.style.display = '';
+                    } else {
+                      btn.textContent = 'Sign in / Sign up';
+                      leave.style.display = 'none';
+                    }
                   }
                   btn.addEventListener('click', function () {
                     if (window.BF_ME && !BF_ME.guest) {
@@ -694,6 +846,11 @@ body{
                     }
                     if (window.bfOpenAuth) window.bfOpenAuth();
                     else if (window.BFAuth && BFAuth.open) BFAuth.open();
+                  });
+                  leave.addEventListener('click', function () {
+                    fetch('/logOut', { method: 'POST', credentials: 'same-origin' })
+                      .then(function () { location.reload(); })
+                      .catch(function () { location.reload(); });
                   });
                   window.addEventListener('bf-shell-ready', function (e) { paint(e.detail); });
                   if (window.BF_ME) paint(window.BF_ME);
@@ -704,14 +861,14 @@ body{
 
 
         
-        <script src="account.js?v=246" defer></script>
-        <script src="i18n.js?v=256"></script>
+        <script src="account.js?v=247" defer></script>
+        <script src="i18n.js?v=257"></script>
         <script src="fontSwitch.js?v=240"></script>
         <script src="owner.js?v=246" defer></script>
         <script src="coin.js?v=240"></script>
         <script src="skinRender.js?v=240"></script>
         <script src="skinAvatar.js?v=240" defer></script>
-        <script src="shell.js?v=249"></script>
+        <script src="shell.js?v=250"></script>
         <script src="profanity.js?v=240"></script>
         <script src="lobbyChat.js?v=242" defer></script>
 <script src="abuseShow.js?v=240" defer></script>

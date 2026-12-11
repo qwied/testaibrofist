@@ -1896,6 +1896,28 @@
     svRoom1: "room",
     svRoom2: "rooms",
     svRoom5: "rooms",
+    /* ---------- фото-партия IMG_3160–IMG_3169 ---------- */
+    leave: "Leave",
+    spPatreon: "Support on patreon",
+    moreModes: "More modes",
+    modeSandbox: "Sandbox",
+    teamTitle: "Team",
+    teamSub: "People who keep AIBrofist in order: moderators watch the rooms, the map crew builds and picks maps.",
+    teamMods: "Moderators",
+    teamCrew: "Map Crew",
+    teamModRole: "moderator",
+    teamCrewRole: "map crew",
+    teamNote: "Want to help the game? Active map makers and fair players join the crew.",
+    navDiscord2: "Write us on Discord",
+    ctrlTitle: "Controls",
+    ctrlBtn: "KEYS",
+    gClockTip: "Local time",
+    hsMeme1: "Gotta catch every one",
+    hsMeme2: "Must escape from the blue ones",
+    cosm_wpn_p90_violet: "P90 Violet Circuit",
+    cosm_wpn_sniper_arctic: "Arctic Sniper",
+    cosm_wpn_p90_bubble: "Bubble P90",
+    cosm_wpn_sniper_sweet: "Sweetheart Sniper"
   };
 
   /* Русский. Ключи один в один как в D: чего тут нет, то покажется
@@ -3746,7 +3768,29 @@
     svPlayer5: "игроков",
     svRoom1: "комната",
     svRoom2: "комнаты",
-    svRoom5: "комнат"
+    svRoom5: "комнат",
+    /* ---------- фото-партия IMG_3160–IMG_3169 ---------- */
+    leave: "Выйти",
+    spPatreon: "Поддержать на патреоне",
+    moreModes: "Больше режимов",
+    modeSandbox: "Песочница",
+    teamTitle: "Команда",
+    teamSub: "Люди, которые держат порядок: модераторы следят за комнатами, карт-крю строит и отбирает карты.",
+    teamMods: "Модераторы",
+    teamCrew: "Карт-крю",
+    teamModRole: "модератор",
+    teamCrewRole: "карт-крю",
+    teamNote: "Хочешь помочь игре? Активные картмейкеры и честные игроки попадают в команду.",
+    navDiscord2: "Написать нам в Discord",
+    ctrlTitle: "Управление",
+    ctrlBtn: "КЛАВИШИ",
+    gClockTip: "Местное время",
+    hsMeme1: "Поймать всех до единого",
+    hsMeme2: "Синим — убежать!",
+    cosm_wpn_p90_violet: "П90 «Фиолетовая схема»",
+    cosm_wpn_sniper_arctic: "Снайперка «Арктика»",
+    cosm_wpn_p90_bubble: "П90 «Розовый пузырь»",
+    cosm_wpn_sniper_sweet: "Снайперка «Сердечки»"
   };
 
   /* строки, которые рисуют чужие бандлы — ловим по тексту */

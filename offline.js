@@ -135,6 +135,9 @@
     { id: 'nick_gold', slot: 'nick', price: 120 }, { id: 'nick_glow', slot: 'nick', price: 200 },
     { id: 'jetpack', slot: 'gear', price: 400 }, { id: 'jetpack_gold', slot: 'gear', price: 900 },
     { id: 'guitar', slot: 'gear', price: 75 }, { id: 'speaker', slot: 'gear', price: 0 },
+    /* оружие с фото IMG_3160 — зеркало cosmShop.js */
+    { id: 'wpn_p90_violet', slot: 'gear', price: 200 }, { id: 'wpn_sniper_arctic', slot: 'gear', price: 200 },
+    { id: 'wpn_p90_bubble', slot: 'gear', price: 200 }, { id: 'wpn_sniper_sweet', slot: 'gear', price: 200 },
     { id: 'hat_knight', slot: 'hat', price: 80 }, { id: 'hat_ghostface', slot: 'hat', price: 70 },
     { id: 'hat_witch', slot: 'hat', price: 50 }, { id: 'hat_soldier', slot: 'hat', price: 60 },
     { id: 'hat_astronaut', slot: 'hat', price: 90 }, { id: 'hat_pharaoh', slot: 'hat', price: 120 },

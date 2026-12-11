@@ -12,6 +12,9 @@
     nick_gold: 'Golden nick', nick_glow: 'Glowing nick',
     jetpack: 'Jetpack', jetpack_gold: 'Golden jetpack',
     guitar: 'Electric guitar', speaker: 'Amp speaker',
+    /* оружие с фото игрока (IMG_3160) */
+    wpn_p90_violet: 'P90 Violet Circuit', wpn_sniper_arctic: 'Arctic Sniper',
+    wpn_p90_bubble: 'Bubble P90', wpn_sniper_sweet: 'Sweetheart Sniper',
     /* пак образов с фото игрока (IMG_3200–IMG_3206) */
     hat_knight: 'Knight helmet', hat_ghostface: 'Ghostface', hat_witch: 'Witch hat',
     hat_soldier: 'Soldier helmet', hat_astronaut: 'Astronaut helmet', hat_pharaoh: 'Pharaoh',
@@ -362,11 +365,137 @@
     }
     ctx.restore();
   }
+  /* Оружие за спиной (фото IMG_3160): две формы — П90 и снайперская винтовка.
+     Рисуются по диагонали, как гитара; s — единица масштаба (ширина фигурки).
+     roundRect свой: ctx.roundRect есть не во всех встроенных WebView. */
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function heart(ctx, x, y, r) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(r / 10, r / 10);
+    ctx.beginPath();
+    ctx.moveTo(0, 3);
+    ctx.bezierCurveTo(-10, -6, -4, -14, 0, -8);
+    ctx.bezierCurveTo(4, -14, 10, -6, 0, 3);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawP90(ctx, x, y, s, body, dark, circuit) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.7);
+    var L = s * 1.6, H = s * 0.62;
+    ctx.lineWidth = Math.max(1, s * 0.06);
+    ctx.strokeStyle = '#000000';
+    ctx.fillStyle = body;                                                     // корпус
+    rr(ctx, 0, -H * 0.32, L * 0.78, H * 0.62, H * 0.18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = dark;                                                     // нос-ствол
+    rr(ctx, L * 0.74, -H * 0.18, L * 0.26, H * 0.3, H * 0.1); ctx.fill(); ctx.stroke();
+    ctx.save();                                                               // магазин
+    ctx.translate(L * 0.30, H * 0.26);
+    ctx.rotate(0.25);
+    ctx.fillStyle = dark;
+    ctx.fillRect(-L * 0.06, 0, L * 0.14, H * 0.62);
+    ctx.strokeRect(-L * 0.06, 0, L * 0.14, H * 0.62);
+    ctx.restore();
+    ctx.fillStyle = dark;                                                     // оптика
+    ctx.fillRect(L * 0.30, -H * 0.55, L * 0.22, H * 0.24);
+    ctx.strokeRect(L * 0.30, -H * 0.55, L * 0.22, H * 0.24);
+    ctx.save();                                                               // рукоять
+    ctx.translate(L * 0.12, H * 0.28);
+    ctx.rotate(0.35);
+    ctx.fillStyle = dark;
+    ctx.fillRect(0, 0, L * 0.10, H * 0.5);
+    ctx.strokeRect(0, 0, L * 0.10, H * 0.5);
+    ctx.restore();
+    if (circuit) {                                                            // «печатные дорожки»
+      ctx.strokeStyle = '#b9a6e0';
+      ctx.lineWidth = Math.max(1, s * 0.035);
+      ctx.beginPath();
+      ctx.moveTo(L * 0.06, -H * 0.1); ctx.lineTo(L * 0.22, -H * 0.1); ctx.lineTo(L * 0.28, -H * 0.24);
+      ctx.moveTo(L * 0.10, H * 0.14); ctx.lineTo(L * 0.30, H * 0.14); ctx.lineTo(L * 0.40, 0);
+      ctx.moveTo(L * 0.50, -H * 0.16); ctx.lineTo(L * 0.62, -H * 0.16);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawSniper(ctx, x, y, s, body, stripe, hearts) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.85);
+    var L = s * 2.0, H = s * 0.5;
+    ctx.lineWidth = Math.max(1, s * 0.06);
+    ctx.strokeStyle = '#000000';
+    ctx.fillStyle = body;                                                     // ствол
+    ctx.fillRect(L * 0.30, -H * 0.12, L * 0.70, H * 0.24);
+    ctx.strokeRect(L * 0.30, -H * 0.12, L * 0.70, H * 0.24);
+    ctx.fillStyle = '#111111';                                                // дуло
+    ctx.fillRect(L * 0.94, -H * 0.2, L * 0.08, H * 0.4);
+    ctx.fillStyle = body;                                                     // ресивер
+    rr(ctx, L * 0.05, -H * 0.3, L * 0.34, H * 0.6, H * 0.12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = stripe;                                                   // полоса-декор
+    ctx.fillRect(L * 0.10, -H * 0.22, L * 0.24, H * 0.16);
+    ctx.save();                                                               // приклад
+    ctx.translate(L * 0.05, 0);
+    ctx.rotate(0.18);
+    ctx.fillStyle = body;
+    rr(ctx, -L * 0.22, -H * 0.18, L * 0.26, H * 0.4, H * 0.1); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#111111';                                                // рукоять
+    ctx.save();
+    ctx.translate(L * 0.16, H * 0.28);
+    ctx.rotate(0.3);
+    ctx.fillRect(0, 0, L * 0.08, H * 0.55);
+    ctx.strokeRect(0, 0, L * 0.08, H * 0.55);
+    ctx.restore();
+    ctx.fillStyle = body;                                                     // магазин
+    ctx.save();
+    ctx.translate(L * 0.30, H * 0.24);
+    ctx.rotate(-0.12);
+    ctx.fillRect(0, 0, L * 0.10, H * 0.5);
+    ctx.strokeRect(0, 0, L * 0.10, H * 0.5);
+    ctx.restore();
+    ctx.fillStyle = '#111111';                                                // оптика
+    ctx.fillRect(L * 0.34, -H * 0.52, L * 0.20, H * 0.2);
+    ctx.strokeRect(L * 0.34, -H * 0.52, L * 0.20, H * 0.2);
+    if (hearts) {                                                             // сердечки «зефирной»
+      ctx.fillStyle = '#ffffff';
+      heart(ctx, L * 0.14, -H * 0.14, s * 0.10);
+      heart(ctx, L * 0.52, -H * 0.02, s * 0.07);
+      heart(ctx, L * 0.72, -H * 0.02, s * 0.05);
+    }
+    ctx.restore();
+  }
   /* Реактивный ранец (слот gear, см. cosmShop.js): бак со соплом за спиной.
        Огонь из сопла — лёгкая постоянная «мерцательная» струя: настоящий
        поток рисует игра частицами, пока игрок летит (см. game.html). */
   function gear(ctx, id, w, h, face, t) {
     var cx = w / 2, gold = id === 'jetpack_gold';
+    if (id === 'wpn_p90_violet' || id === 'wpn_p90_bubble') {
+      /* П90 (фото IMG_3160): за спиной по диагонали, у плеча. */
+      drawP90(ctx, cx - face * w * 0.40, h * 0.46, w,
+        id === 'wpn_p90_violet' ? '#4a2e66' : '#e0447c',
+        id === 'wpn_p90_violet' ? '#2e1c42' : '#b32b5f',
+        id === 'wpn_p90_violet');
+      return;
+    }
+    if (id === 'wpn_sniper_arctic' || id === 'wpn_sniper_sweet') {
+      /* Снайперская винтовка (фото IMG_3160): длинный ствол через спину. */
+      drawSniper(ctx, cx - face * w * 0.30, h * 0.40, w,
+        id === 'wpn_sniper_arctic' ? '#3f4450' : '#e0447c',
+        id === 'wpn_sniper_arctic' ? '#2456c9' : '#ffffff',
+        id === 'wpn_sniper_sweet');
+      return;
+    }
     if (id === 'guitar') {
       /* Электрогитара (фото IMG_3207): синий корпус-звезда с молнией,
          гриф вверх, за спиной на ремне. */
@@ -521,7 +650,22 @@
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     /* слот из id: у catalog-вещей имя вида 'jetpack_gold' не совпадает со
        слотом 'gear' — берём префикс, а исключения перечисляем явно */
-    var SLOT_BY_PREFIX = { jetpack: 'gear', guitar: 'gear', speaker: 'gear' };
+    var SLOT_BY_PREFIX = { jetpack: 'gear', guitar: 'gear', speaker: 'gear', wpn: 'gear' };
+    /* оружие (фото IMG_3160): карточка без фигурки — сам ствол по диагонали,
+       как на фотографии магазина */
+    if (id.indexOf('wpn_') === 0) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W * 0.10, H * 0.76);
+      ctx.rotate(-0.62);
+      var ws = W * 0.40;
+      if (id === 'wpn_p90_violet') drawP90(ctx, 0, 0, ws, '#4a2e66', '#2e1c42', true);
+      else if (id === 'wpn_p90_bubble') drawP90(ctx, 0, 0, ws, '#e0447c', '#b32b5f', false);
+      else if (id === 'wpn_sniper_arctic') drawSniper(ctx, 0, 0, ws * 0.9, '#3f4450', '#2456c9', false);
+      else drawSniper(ctx, 0, 0, ws * 0.9, '#e0447c', '#ffffff', true);
+      ctx.restore();
+      return;
+    }
     var head = id.split('_')[0];
     var slot = SLOT_BY_PREFIX[head] || (head === 'cape' || head === 'wings' ? 'back' : head);
     ctx.clearRect(0, 0, W, H);

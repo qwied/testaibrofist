@@ -5,7 +5,7 @@
 <title>AIBrofist — Avatar</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="ui.css?v=248">
-<script src="offline.js?v=13"></script>
+<script src="offline.js?v=14"></script>
 <script src="offlineServer.js?v=16"></script>
 <script src="theme.js?v=245"></script>
 <script src="device.js?v=240"></script>
@@ -145,15 +145,15 @@ html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=243">
-<script src="i18n.js?v=256"></script>
+<script src="i18n.js?v=257"></script>
 <script src="fontSwitch.js?v=240"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
-<script src="cosmDraw.js?v=244"></script>
+<script src="cosmDraw.js?v=245"></script>
 <script src="skinAvatar.js?v=240" defer></script>
-<script src="shell.js?v=249"></script>
+<script src="shell.js?v=250"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=246" defer></script>
+<script src="account.js?v=247" defer></script>
 <script src="owner.js?v=246" defer></script>
 <script>
 (function () {
@@ -272,7 +272,11 @@ html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
   /* Магазин косметики (см. cosmShop.js): купить — сразу надето; надетое можно снять,
      купленное — надеть снова. На карточке — превью на маленькой фигурке. */
   var SLOT_T = { hat: ['cosmHat', 'Hats'], back: ['cosmBack', 'Capes and wings'], trail: ['cosmTrail', 'Trails'],
-                 pet: ['cosmPet', 'Pets'], death: ['cosmDeath', 'Death effects'], glow: ['cosmGlow', 'Glow'], nick: ['cosmNick', 'Nick'] };
+                 pet: ['cosmPet', 'Pets'], death: ['cosmDeath', 'Death effects'], glow: ['cosmGlow', 'Glow'], nick: ['cosmNick', 'Nick'],
+                 /* слот gear (ранец, гитара, оружие с фото IMG_3160) — без него
+                    магазин падал с «Cannot read properties of undefined»: каталог
+                    содержит gear-вещи, а заголовка секции для них не было */
+                 gear: ['cosmGear', 'Gear'] };
   /* Корзина магазина (идея «shopping cart system so its easier to buy skins — add skins
      into cart, with one button buy them all»): отмечай вещи плюсом, сверху появится
      плашка «Купить всё» — одна оплата вместо клика по каждой карточке. Состав корзины

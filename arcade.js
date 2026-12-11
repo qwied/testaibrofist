@@ -1536,6 +1536,10 @@
     }
     buildMenu();
     loadStatus();
+    /* Прямой запуск с карточки Sandbox на главной (фото IMG_3165):
+       ссылка arcade?play=sandbox открывает список и сразу стартует игру. */
+    var play = (location.search.match(/[?&]play=([a-z]+)/) || [])[1];
+    if (play && GAMES[play]) start(play);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

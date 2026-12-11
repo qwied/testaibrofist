@@ -2,6 +2,46 @@
   "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
   "updates": [
     {
+      "title": "Home menu like the classic one",
+      "text": "The home page now opens like the old-school menu: a rust-brown panel with a hand-drawn sticker logo, your name and a red Leave sticker on the right, and three big cards exactly like the classic shots - Two Player Adventure, Hide and Seek and Sandbox - with JOIN ON DISCORD and Support on patreon pills under them. The other modes sit in a More modes row right below."
+    },
+    {
+      "title": "Leave sticker",
+      "text": "Signed in? The top-right sticker with the i icon now says Leave and signs you out in one click. Guests still see Sign in / Sign up in the same spot."
+    },
+    {
+      "title": "Sandbox straight from the menu",
+      "text": "The new Sandbox card on the home page drops you straight into your yard - signs, benches, trees and road signs - without digging through Arcade."
+    },
+    {
+      "title": "Weapons in the shop",
+      "text": "Four new gear items straight from the player photos: P90 Violet Circuit, Arctic Sniper, Bubble P90 and Sweetheart Sniper, 200 coins each. Buy one and your bro carries it on the back - the violet one even has circuit lines, the sweet one has little hearts."
+    },
+    {
+      "title": "Shop is back",
+      "text": "Fixed the shop showing an empty page: the Gear section (jetpack, guitar, speaker and the new weapons) had no header, and the whole shop stopped drawing. Everything renders again."
+    },
+    {
+      "title": "Popups like the photos",
+      "text": "Log in, sign up and settings windows now look like the reference shots: a white dialog with a blue frame, blue-bordered buttons and a red round X to close."
+    },
+    {
+      "title": "KEYS button in the game",
+      "text": "A KEYS button next to PADS in the game HUD opens the controls legend from the photos: three groups of green buttons split by red lines - медленный slow, быстрый speed and повороты turns - with Russian and English labels."
+    },
+    {
+      "title": "Clock in the HUD",
+      "text": "The game HUD now shows a little clock with the local time and a sun during the day, a moon at night - like the 13:49 clock in the reference shot."
+    },
+    {
+      "title": "Team page",
+      "text": "New Team page in the menu (and in the footer strip on the home page): Moderators and Map Crew lists with the crew names, each name opening the player profile. Want in? Write us on Discord."
+    },
+    {
+      "title": "Hide and Seek meme",
+      "text": "The Hide and Seek page got the famous joke as a tip card: Gotta catch every one - black i, must escape from the blue ones - blue i. Now you know which one you are."
+    },
+    {
       "title": "Flat covers on mode pages",
       "text": "The mode pages (Hide and Seek, Race, Murder Mystery, Team Battle, War, Party, Adventure) now show the same crisp hand-drawn flat covers as the home page cards instead of the blurry old renders."
     },

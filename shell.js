@@ -49,6 +49,8 @@
     chart:   icon('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'),
     // сердце — пункт Supporters (фото-идея IMG_3195: раздел Supporters в меню сайта)
     heart:   icon('<path d="M12 21s-7.5-4.6-9.3-9A5.4 5.4 0 0 1 12 6.3 5.4 5.4 0 0 1 21.3 12c-1.8 4.4-9.3 9-9.3 9z"/>'),
+    // команда (фото IMG_3163): два человека — Moderators и Map Crew
+    crew:    icon('<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c1-3 3-4.5 5.5-4.5S13.5 17 14.5 20"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.5 15.6c2.6.2 4.3 1.6 5 4.4"/>'),
     // билет промокода (страница Promocodes с фото): прямоугольник с насечками
     tag:     icon('<path d="M4 8h16v8H4Z"/><path d="M8 8v8M16 8v8"/><path d="M10.5 12h.01M13.5 12h.01"/>'),
     // официальный знак Discord (заливка, не обводка) — узнаваемый «блоб»
@@ -73,6 +75,8 @@
     { key: 'story',       href: 'story',       txt: 'Story Mode',   icon: ICONS.book },
     { key: 'clans',       href: 'clans',       txt: 'Clans',        icon: ICONS.shield },
     { key: 'supporters',  href: 'supporters',  txt: 'Supporters',   icon: ICONS.heart },
+    /* Команда сайта (фото IMG_3163: Moderators и Map Crew) — отдельный пункт меню */
+    { key: 'team',        href: 'team',        txt: 'Team',         icon: ICONS.crew },
     { key: 'logs',        href: 'logs',        txt: 'Logs',         icon: ICONS.list },
     { key: 'messages',    href: 'messages',    txt: 'Messages',     icon: ICONS.chat },
     { key: 'avatar',      href: 'avatar',      txt: 'Avatar',       icon: ICONS.user },
