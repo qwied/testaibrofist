@@ -2055,6 +2055,42 @@
     $('gBanner').style.display = show ? 'flex' : 'none';
   }
 
+  /* ---------- Обложка карты (фото-идея IMG_3147: «Cover», alpha-анимация) ----------
+     Спецификация с видео: появление за 500 мс (alpha 0 → 1), держится 4000 мс,
+     уходит за 500 мс. Белая карточка с чёрной рамкой и жёсткой тенью — в
+     стиле остального интерфейса; клики не блокирует (pointer-events:none),
+     стоит поверх всего лишь чтобы показать, на какую карту ты попал. */
+  var coverTimer = null;
+  function showMapCover(name, author) {
+    var e = $('mapCover');
+    if (!e) {
+      e = document.createElement('div'); e.id = 'mapCover';
+      e.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;'
+        + 'z-index:70;pointer-events:none;opacity:0;'
+        + 'background:rgba(255,255,255,.55)';
+      var card = document.createElement('div');
+      card.style.cssText = 'background:#fff;border:2px solid #000;box-shadow:8px 8px 0 0 #000;'
+        + 'padding:26px 44px;text-align:center;max-width:86vw';
+      var tag = document.createElement('div');
+      tag.style.cssText = 'font:800 12px/1 sans-serif;letter-spacing:4px;color:#000';
+      tag.textContent = 'AIBROFIST';
+      var nm = document.createElement('div'); nm.id = 'mcName';
+      nm.style.cssText = 'font:900 clamp(28px,6vw,56px)/1.1 sans-serif;color:#000;margin:10px 0 6px;word-break:break-word';
+      var by = document.createElement('div'); by.id = 'mcBy';
+      by.style.cssText = 'font:700 13px/1 sans-serif;color:#000';
+      card.appendChild(tag); card.appendChild(nm); card.appendChild(by);
+      e.appendChild(card);
+      document.body.appendChild(e);
+    }
+    $('mcName').textContent = name || '';
+    $('mcBy').textContent = author ? TR('mapBy', 'автор: ') + author : '';
+    if (coverTimer) clearTimeout(coverTimer);
+    e.style.transition = 'none'; e.style.opacity = '0';      // фото: alpha = 0
+    void e.offsetWidth;
+    e.style.transition = 'opacity .5s'; e.style.opacity = '1';   // alpha = 1, duration: 500
+    coverTimer = setTimeout(function () { e.style.opacity = '0'; }, 4000);   // duration: 4000
+  }
+
   // ---------- загрузка карт ----------
   function showMap(m) {
     currentMap = m;
@@ -2077,6 +2113,7 @@
       GAME.startPlay();
       finSent = false;
       applyColor();
+      showMapCover(m.mapName, m.author);   // обложка карты с alpha-анимацией (IMG_3147)
       // время на карту гонки задаёт сама карта (лабиринту — 5 или 10 минут, см. raceTimeMin)
       if (MODE === 'race' && !STORY && !VIEW && !raceSync) phaseEnds = Date.now() + (GAME.raceTimeMin ? GAME.raceTimeMin * 60000 : ROUND_MS);
       /* Сервер должен знать, что забег начался, ДО того как придёт

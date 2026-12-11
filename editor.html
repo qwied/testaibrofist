@@ -777,8 +777,43 @@ var PAINT = {
     ctx.restore();
   },
   circle: function(o){
+    if(o.balloon){ PAINT.balloon(o); return; }   // шар: конверт по хитбоксу круга
     ctx.fillStyle = shapeFill(o);
     ctx.beginPath(); ctx.ellipse(o.w/2,o.h/2,o.w/2,o.h/2,0,0,6.2832); ctx.fill();
+  },
+  /* Воздушный шар (фото IMG_3149): конверт ровно по хитбоксу круга — полосатый,
+     плоские цвета, ни одного градиента; канаты и корзина рисуются ниже рамки
+     объекта и в хитбокс не входят (как столбы у зиплайна). */
+  balloon: function(o){
+    var w = o.w, h = o.h, cx = w/2, cy = h/2;
+    var bw = Math.max(10, w*0.32), bh = Math.max(7, w*0.2), by = h + bh*0.55;
+    // канаты — сначала, чтобы конверт лежал поверх креплений
+    ctx.strokeStyle = "#713f12"; ctx.lineWidth = Math.max(1, w*0.022); ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx - w*0.32, h*0.66); ctx.lineTo(cx - bw*0.44, by);
+    ctx.moveTo(cx + w*0.32, h*0.66); ctx.lineTo(cx + bw*0.44, by);
+    ctx.stroke(); ctx.lineCap = "butt";
+    // конверт: белая основа с тёмным контуром
+    ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#1c1917";
+    ctx.beginPath(); ctx.ellipse(cx, cy, w/2, h/2, 0, 0, 6.2832); ctx.fill();
+    // дольки-полосы — клип по самому эллипсу, за край не выходит
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(cx, cy, w/2 - 0.6, h/2 - 0.6, 0, 0, 6.2832); ctx.clip();
+    ctx.fillStyle = "#ea580c";
+    var slW = w/5;
+    ctx.fillRect(0, -h, slW, h*3); ctx.fillRect(2*slW, -h, slW, h*3); ctx.fillRect(4*slW, -h, slW, h*3);
+    // плоский блик слева сверху
+    ctx.fillStyle = "rgba(255,255,255,.4)";
+    ctx.beginPath(); ctx.ellipse(cx - w*0.2, cy - h*0.22, w*0.14, h*0.16, -0.5, 0, 6.2832); ctx.fill();
+    ctx.restore();
+    // контур конверта
+    ctx.strokeStyle = "#1c1917"; ctx.lineWidth = Math.max(1.2, Math.min(2.2, Math.min(w,h)*0.02));
+    ctx.beginPath(); ctx.ellipse(cx, cy, w/2, h/2, 0, 0, 6.2832); ctx.stroke();
+    // корзина с планкой
+    ctx.fillStyle = "#a16207"; ctx.strokeStyle = "#1c1917"; ctx.lineWidth = Math.max(1, w*0.02);
+    ctx.beginPath(); ctx.rect(cx - bw/2, by, bw, bh); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#713f12";
+    ctx.beginPath(); ctx.moveTo(cx - bw/2, by + bh*0.38); ctx.lineTo(cx + bw/2, by + bh*0.38); ctx.stroke();
   },
   triangle: function(o){
     ctx.fillStyle = shapeFill(o);
@@ -1650,7 +1685,13 @@ var ALL = "hideAndSeek race";
 var FIGURE_TOOL = {
   diamond: {type:"triangle", shape:"rhombus"},
   oval: {type:"circle"},
-  semicircle: {type:"triangle", shape:"semicircle"}
+  semicircle: {type:"triangle", shape:"semicircle"},
+  /* Воздушный шар (фото IMG_3149: «на нём можно летать», годится и для 2P,
+     и для пряток): это обычный круг-платформа с предустановкой «Двигается»
+     — медленно взлетает и опускается обратно, пассажира везёт штатная
+     физика поездки (см. rideOn в step()). Кто стоит — может править
+     маршрут и скорость в инспекторе, как у любого лифта. */
+  balloon: {type:"circle", balloon:true, moves:true, speed:0.7, path:[[0,-260]]}
 };
 /* У каждого режима свои объекты. Общие есть везде, остальные привязаны
    к одному режиму и в другом просто не существуют — ни в палитре,
@@ -1715,6 +1756,11 @@ var TOOLS = [
      ключ от двери!»): не твёрдая, сквозь неё можно проходить; залезают
      кнопками вверх/вниз (см. ladderOf в step()). */
   {t:"ladder",     n:"Лестница",     k:"toolLadder",     m:ALL},
+  /* Воздушный шар (фото IMG_3149: «на нём можно летать»): круг-платформа
+     с предустановкой «Двигается» — летит вверх и опускается обратно,
+     стоящего везёт (см. FIGURE_TOOL.balloon). Годится и для гонки, и для
+     пряток: спрятаться можно и в небе. */
+  {t:"balloon",    n:"Воздушный шар", k:"toolBalloon",    m:ALL},
   /* Грядка с тыквами (фото IMG_3154: «[f] harvest»): рядом появляется
      подсказка, по F тыквы собраны, через полминуты вырастают снова. */
   {t:"harvest",    n:"Грядка",       k:"toolHarvest",    m:ALL},
@@ -1821,7 +1867,8 @@ var SIZES = {
   crusher:[64,64],                  // пресс — тяжёлая глыба, размер один у всех
   bridge:[160,26],                  // верёвочный мост: длина растягивается, глубина провиса — от высоты
   ladder:[40,140],                  // лестница: растягивается по высоте блока
-  harvest:[120,46]                  // грядка: широкая и низкая, как пашня на фото
+  harvest:[120,46],                 // грядка: широкая и низкая, как пашня на фото
+  balloon:[120,120]                 // шар: круглый конверт во всю рамку, корзина рисуется ниже
 };
 var SOLID  = ["rect","circle","triangle"];
 /* Раньше яд, шипы и ротатор убивали просто потому, что так называются.
@@ -5455,6 +5502,7 @@ function drawIcon(cvs, type){
     p.scale(unit,unit);
     var o = mk(model.type,0,0,s[0],s[1]); uid--;
     if(model.shape) o.shape = model.shape;
+    if(model.balloon) o.balloon = model.balloon;   // иконка шара рисует конверт с корзиной
     var solidModel = SOLID.indexOf(model.type) !== -1;
     if(solidModel){
       p.shadowColor = "rgba(0,0,0,.24)";
@@ -6065,6 +6113,13 @@ function down(x,y,alt,shift,mod){
   var d = SIZES[tool] || SIZES[model.type] || [50,50];
   var o = mk(model.type, x, y, 1, 1);
   if(model.shape) o.shape = model.shape;
+  /* Пресет инструмента (единственный пока — balloon): флаг рисования и
+     предустановка лифта (moves/speed/path) переносятся на объект целиком,
+     чтобы шар сразу летал без ручной настройки. Остальные инструменты
+     имеют в модели только type/shape — цикл им ничего не меняет. */
+  Object.keys(model).forEach(function(pk){
+    if(pk !== "type" && pk !== "shape") o[pk] = model[pk];
+  });
   // размер этих типов задан движком с первого кадра — см. move() ниже,
   // где для них перетаскивание двигает объект, а не растягивает
   if(tool === "spawn" || tool === "zombie" || tool === "teleport" || tool === "seekerSpot" || tool === "cannon" || tool === "camera" || tool === "spyFlag" || tool === "enemy" || tool === "crystal" || tool === "heli"){ o.w = d[0]; o.h = d[1]; }
