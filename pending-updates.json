@@ -2,6 +2,14 @@
   "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
   "updates": [
     {
+      "title": "Home page like the reference",
+      "text": "The home page now opens like the photo: a white bar with the AIBROFIST name and the Sign in / Sign up button, mode cards with new hand-drawn flat covers, little bros standing right on the Boosty, Patreon and Discord buttons under Support Us! / Join Us! tags, and a white bar with every section above the footer."
+    },
+    {
+      "title": "New mode covers",
+      "text": "Every mode card got a crisp flat cover drawn by hand: the Hide and Seek tree with a bro peeking, a Race bro sprinting to the checkered flag, the Murder scene on a dark pink map, red VS blue for Team Battle, rockets and a burst for War, confetti for Party and the classic fist bump for Adventure."
+    },
+    {
       "title": "Home page footer",
       "text": "The home page now ends like the reference: a row with every section (Map editor, Skin editor, Maps browser, Skins browser, Supporters, Shop, Avatar, Tutorial, Logs) and a footer with Support (Discord), Terms, Privacy policy and the copyright line."
     },

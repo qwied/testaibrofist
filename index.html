@@ -18,19 +18,20 @@ body{
     margin: 0px auto;
 }
 
-/* ---- режимы: ровная сетка одинаковых карточек ----
-   Карточка = цветная обложка + чёрная плашка с надписью режима.
-   Рамка 3px, прямые углы, жёсткая чёрная тень-смещение: строго и ровно,
-   ничего не обрезается краем экрана. */
+/* ---- режимы: карточки как на фото-референсе IMG_3195 ----
+   Белая карточка с тонкой чёрной рамкой и мягким скруглением.
+   Внутри — плоская цветная иллюстрация: жёсткие края, сплошные
+   заливки, ни одного градиента (никакого «нейронного» размытия).
+   Внизу — белая плашка с названием режима, как на фотографии. */
 .cards{
     width: 100%;
     max-width: 1000px;
-    margin: 26px auto 0;
+    margin: 22px auto 0;
     padding: 0 10px;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 20px;
 }
 @media (max-width: 640px){
     .cards{ grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 6px; }
@@ -42,50 +43,49 @@ body{
     text-decoration: none;
     display: block;
     position: relative;
-    border: 3px solid #000;
-    border-radius: 0;
+    border: 2px solid #000;
+    border-radius: 12px;
     color: #000;
     background: #fff;
-    box-shadow: 6px 6px 0 0 #000;
     overflow: hidden;
     transition: transform .12s ease, box-shadow .12s ease;
 }
 .card:hover{
     color: #000;
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 0 #000;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 0 #000;
 }
-.card:active{ transform: translate(2px, 2px); box-shadow: 3px 3px 0 0 #000; }
+.card:active{ transform: translateY(0); box-shadow: 0 2px 0 0 #000; }
 
-/* Обложки режимов показываются В ЦВЕТЕ (как обложки на фото-референсах) —
-   серые фильтры убраны. Единые пропорции: ряды стоят ровно, подписи
-   совпадают по строке. */
-.card img{
-    width: 100%;
-    display: block;
-    aspect-ratio: 11 / 10;
-    object-fit: cover;
-    border-bottom: 3px solid #000;
-}
+.card svg{ display: block; width: 100%; height: auto; }
 
-/* подпись режима — чёрная планка внизу карточки: надпись читается всегда */
+/* подпись режима — белая плашка с чёрной рамкой поверх низа сцены (как на фото) */
 .card .cardLabel{
-    padding: 11px 8px;
-    font-size: 15px;
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    max-width: calc(100% - 16px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 6px 16px;
+    border: 2px solid #000;
+    border-radius: 9px;
+    background: #fff;
+    color: #000;
+    font-size: 14.5px;
     font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    letter-spacing: .3px;
     text-align: center;
-    color: #fff;
-    background: #000;
 }
 
-/* живой счётчик игроков прямо на карточке режима: чёрный квадрат с числом */
+/* живой счётчик игроков прямо на карточке режима: белый чип с рамкой */
 .card .cardOnline{
     position: absolute;
-    top: 10px; right: 10px;
+    top: 8px; right: 8px;
     padding: 4px 9px;
-    border-radius: 0;
+    border-radius: 8px;
     border: 2px solid #000;
     background: #fff;
     color: #000;
@@ -93,67 +93,49 @@ body{
     font-weight: 800;
 }
 
-/* ---------- главный экран: приветственная шапка ---------- */
-/* Чёрная плашка без скруглений, белые надписи — как панели редактора. */
-.hero{
+/* ---------- шапка главной: белая полоса с логотипом (фото IMG_3195) ----------
+   Слева крупное имя игры, справа — «Sign in / Sign up». Ровная белая
+   полоса с тонкой чёрной рамкой, ничего не съезжает и не перекошено. */
+.topbar{
     max-width: 1000px;
-    margin: 22px auto 0;
-    padding: 26px 24px 22px;
-    border-radius: 0;
-    border: 3px solid #000;
-    background: #000;
-    color: #fff;
-    box-shadow: 8px 8px 0 0 #000;
-    outline: 3px solid #fff;
-    outline-offset: -9px;
+    margin: 18px auto 0;
+    padding: 0 10px;
 }
-.heroBadge{
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2.5px;
-    padding: 5px 12px;
-    border-radius: 0;
-    background: #fff;
-    color: #000;
-}
-.heroTitle{
-    margin: 14px 0 8px;
-    font-size: 33px;
-    line-height: 1.1;
-    font-weight: 800;
-    letter-spacing: .5px;
-    text-transform: uppercase;
-}
-.heroTitle b{ color: #fff; }
-.heroSub{
-    margin: 0;
-    max-width: 560px;
-    font-size: 15px;
-    line-height: 1.5;
-    color: #d9d9d9;
-}
-.heroLive{
+.topbarIn{
     display: flex;
     align-items: center;
-    gap: 9px;
-    margin-top: 16px;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #fff;
-}
-.heroLive i{
-    width: 9px; height: 9px;
-    border-radius: 50%;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 18px;
+    border: 2px solid #000;
+    border-radius: 12px;
     background: #fff;
-    box-shadow: 0 0 0 4px rgba(255,255,255,.25);
-    animation: heroPulse 2s ease-in-out infinite;
 }
-@keyframes heroPulse{ 0%,100%{opacity:1} 50%{opacity:.45} }
+.topbarBrand{
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: .5px;
+    color: #000;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.topbarAuth{
+    border: 2px solid #000;
+    border-radius: 9px;
+    background: #fff;
+    color: #000;
+    font: 800 14.5px/1.2 sans-serif;
+    padding: 11px 18px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.topbarAuth:hover{ background: #000; color: #fff; }
 @media (max-width:640px){
-    .hero{ margin: 14px 10px 0; padding: 20px 16px 18px; }
-    .heroTitle{ font-size: 23px; }
-    .heroSub{ font-size: 14px; }
+    .topbar{ margin: 12px 6px 0; padding: 0; }
+    .topbarIn{ padding: 9px 12px; gap: 10px; flex-wrap: wrap; }
+    .topbarBrand{ font-size: 17px; min-width: 0; }
+    .topbarAuth{ font-size: 12.5px; padding: 9px 12px; margin-left: auto; }
+    .card .cardLabel{ font-size: 12.5px; padding: 4px 10px; bottom: 8px; }
 }
 
 /* ---------- все разделы сайта на одном экране ---------- */
@@ -262,31 +244,36 @@ body{
 .tutBtns button.go{background:#000;color:#fff}
 .tutBtns button.go:hover{background:#fff;color:#000}
 
-/* Support strip (photo idea IMG_3195): two “Support us!” buttons and a “Join us!”
-   Discord button. Black plaque, white buttons with black border, straight corners. */
-.supportStrip{ max-width:1000px; margin:26px auto 0; padding:0 10px; }
-.spBox{ border:3px solid #000; background:#000; color:#fff; box-shadow:8px 8px 0 0 #000;
-  padding:20px 22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
-.spTitle{ font-size:19px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
-.spSub{ font-size:13px; color:#d9d9d9; }
-.spBtns{ display:flex; gap:10px; flex-wrap:wrap; margin-left:auto; }
-.spBtn{ display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border:2px solid #fff;
-  background:#fff; color:#000; text-decoration:none; font-size:13.5px; font-weight:800;
-  letter-spacing:.8px; text-transform:uppercase; transition:background .12s ease,color .12s ease; }
-.spBtn:hover{ background:#000; color:#fff; }
-.spBtn.join{ background:#000; color:#fff; }
-.spBtn.join:hover{ background:#fff; color:#000; }
-@media (max-width:640px){ .spBtns{ margin-left:0; } }
+/* Support area (photo idea IMG_3195): «Support Us!» and «Join us!» —
+   little bros stand ON the buttons, a small speech tag hangs above each.
+   White rounded buttons with black border, colored brand icons. */
+.spArea{ max-width: 1000px; margin: 34px auto 0; padding: 0 10px;
+  display: flex; justify-content: center; align-items: flex-end; gap: 56px; flex-wrap: wrap; }
+.spCluster{ display: flex; flex-direction: column; align-items: center; }
+.spTag{ margin-bottom: 6px; padding: 5px 12px; border: 2px solid #000; border-radius: 8px;
+  background: #fff; color: #000; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.spBro{ display: block; margin-bottom: -4px; }
+.spRow{ display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.spBtn{ display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px;
+  border: 2px solid #000; border-radius: 9px; background: #fff; color: #000;
+  text-decoration: none; font-size: 13.5px; font-weight: 800; letter-spacing: .8px;
+  text-transform: uppercase; transition: background .12s ease, color .12s ease; }
+.spBtn:hover{ background: #000; color: #fff; }
+.spBtn svg{ flex: 0 0 auto; }
+@media (max-width:640px){ .spArea{ gap: 28px; margin-top: 26px; } }
 
-/* Bottom menu + footer (photo idea IMG_3195): a row of all sections above
-   the footer, below — support, terms, privacy policy and the copyright line. */
-.homeFootRow{ max-width:1000px; margin:26px auto 0; padding:14px 10px 0;
-  border-top:3px solid #000; text-align:center;
-  font-size:13.5px; font-weight:700; line-height:2; }
-.homeFootRow a{ color:#000; text-decoration:none; border-bottom:2px solid #000; padding-bottom:1px; }
-.homeFootRow a:hover{ background:#000; color:#fff; }
-.homeFootRow i{ font-style:normal; margin:0 6px; color:#595959; }
-.homeFoot{ max-width:1000px; margin:0 auto; padding:10px 10px 30px; text-align:center;
+/* Bottom menu (photo idea IMG_3195): one white rounded bar with every
+   section, on the right — «Logs — updated on …»; below it a tiny gray
+   footer with support, terms, privacy and the copyright line. */
+.homeNav{ max-width:1000px; margin:30px auto 0; padding:0 10px; }
+.homeNavIn{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px;
+  padding:12px 18px; border:2px solid #000; border-radius:12px; background:#fff; }
+.homeNavIn a{ color:#000; text-decoration:none; font-size:13.5px; font-weight:700; }
+.homeNavIn a:hover{ text-decoration:underline; }
+.homeNavLogs{ margin-left:auto; font-size:12px; color:#595959; white-space:nowrap; }
+.homeNavLogs a{ color:#000; font-weight:700; }
+@media (max-width:640px){ .homeNavLogs{ margin-left:0; width:100%; } }
+.homeFoot{ max-width:1000px; margin:0 auto; padding:12px 10px 30px; text-align:center;
   font-size:12.5px; color:#595959; line-height:1.8; }
 .homeFoot a{ color:#000; }
 </style>
@@ -317,55 +304,162 @@ body{
 <body>
         <div class="container">
 
-                <!-- Login / sign up overlay -->
-                <div class="hero">
-                        <span class="heroBadge">AIBROFIST</span>
-                        <h1 class="heroTitle" data-i18n="heroTitle">Punch in. <b>Hide or race.</b> Win together.</h1>
-                        <p class="heroSub" data-i18n="heroSub">Free multiplayer platformer: eight modes, thousands of player-made maps, mini-games, clans and daily rewards.</p>
-                        <div class="heroLive" id="heroLive" style="display:none"><i></i><span id="heroLiveText"></span></div>
+                <!-- Шапка главной (фото IMG_3195): белая полоса — крупное имя
+                     игры слева, «Sign in / Sign up» справа. Кнопка открывает
+                     окно входа; у вошедшего игрока на ней его ник, клик ведёт
+                     в профиль. -->
+                <div class="topbar">
+                  <div class="topbarIn">
+                    <a class="topbarBrand" href="./">AIBROFIST</a>
+                    <button class="topbarAuth" id="topbarAuth" type="button">Sign in / Sign up</button>
+                  </div>
                 </div>
 
-                <!-- Game mode cards: ровная сетка, каждая карточка ведёт на свою страницу режима -->
+                <!-- Game mode cards (photo IMG_3195): white card, thin black frame,
+                     flat hard-edge scene inside, white label pill on the bottom.
+                     Scenes are inline SVG: solid fills only, no gradients —
+                     crisp hand-made look instead of a blurred AI render. -->
                 <div class="cards">
                     <div class="cardContainer">
                             <a href="hide-and-seek" class="card" data-mode="hideAndSeek">
-                                    <img src="mode-hide.png?v=106" alt="Hide and Seek">
+                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                                        <rect width="400" height="300" fill="#e9f4fc"/>
+                                        <rect y="264" width="400" height="36" fill="#c47a30"/>
+                                        <rect x="172" y="112" width="32" height="152" fill="#cf7f2e"/>
+                                        <rect x="96" y="26" width="184" height="110" rx="26" fill="#3fae3f"/>
+                                        <rect x="132" y="48" width="112" height="62" rx="22" fill="#4fbf4f"/>
+                                        <circle cx="214" cy="163" r="13" fill="#000000"/>
+                                        <rect x="203" y="175" width="22" height="89" rx="6" fill="#000000"/>
+                                        <circle cx="296" cy="180" r="14" fill="#000000"/>
+                                        <rect x="282" y="193" width="28" height="71" rx="7" fill="#000000"/>
+                                        <text x="296" y="156" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800" text-anchor="middle" fill="#000000">?</text>
+                                    </svg>
                                     <div class="cardLabel" data-i18n="hideAndSeek">Hide and Seek</div>
                             </a>
                     </div>
                     <div class="cardContainer">
                             <a href="race" class="card" data-mode="race">
-                                    <img src="mode-race.png?v=106" alt="Race">
+                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                                        <rect width="400" height="300" fill="#ddf0fc"/>
+                                        <rect y="256" width="400" height="44" fill="#3fae3f"/>
+                                        <rect y="256" width="400" height="8" fill="#2e8f2e"/>
+                                        <rect x="298" y="118" width="6" height="140" fill="#000000"/>
+                                        <rect x="304" y="120" width="21" height="14" fill="#000000"/>
+                                        <rect x="325" y="120" width="21" height="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                                        <rect x="346" y="120" width="21" height="14" fill="#000000"/>
+                                        <rect x="304" y="134" width="21" height="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                                        <rect x="325" y="134" width="21" height="14" fill="#000000"/>
+                                        <rect x="346" y="134" width="21" height="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                                        <g transform="rotate(14 210 200)">
+                                            <circle cx="210" cy="160" r="15" fill="#000000"/>
+                                            <rect x="196" y="174" width="28" height="62" rx="7" fill="#000000"/>
+                                        </g>
+                                        <rect x="222" y="206" width="34" height="13" rx="6" fill="#000000" transform="rotate(18 222 206)"/>
+                                        <rect x="166" y="216" width="34" height="13" rx="6" fill="#000000" transform="rotate(-24 166 216)"/>
+                                        <path d="M92 178 h36 M80 200 h46 M96 222 h30" stroke="#8ec4e8" stroke-width="7" stroke-linecap="round" fill="none"/>
+                                    </svg>
                                     <div class="cardLabel" data-i18n="race">Race</div>
                             </a>
                     </div>
                     <div class="cardContainer">
                             <a href="murder-mystery" class="card" data-mode="murder">
-                                    <img src="mode-murder.png?v=2" alt="Murder Mystery">
+                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                                        <rect width="400" height="300" fill="#0e1630"/>
+                                        <rect y="248" width="400" height="52" fill="#f472b6"/>
+                                        <rect x="52" y="140" width="24" height="108" fill="#f472b6"/>
+                                        <rect x="324" y="140" width="24" height="108" fill="#f472b6"/>
+                                        <g stroke="#ffffff" stroke-width="3">
+                                            <circle cx="246" cy="176" r="15" fill="#000000"/>
+                                            <rect x="232" y="190" width="28" height="58" rx="7" fill="#000000"/>
+                                        </g>
+                                        <g stroke="#ffffff" stroke-width="3">
+                                            <circle cx="168" cy="182" r="15" fill="#000000"/>
+                                            <rect x="154" y="196" width="28" height="52" rx="7" fill="#000000"/>
+                                        </g>
+                                        <rect x="182" y="200" width="12" height="10" rx="2" fill="#374151"/>
+                                        <path d="M194 200 h44 l-8 10 h-36 z" fill="#d1d5db"/>
+                                    </svg>
                                     <div class="cardLabel" data-i18n="modeMurder">Murder Mystery</div>
                             </a>
                     </div>
                     <div class="cardContainer">
                             <a href="team-battle" class="card" data-mode="team">
-                                    <img src="mode-team.png?v=2" alt="Team Battle">
+                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                                        <rect width="400" height="300" fill="#fecaca"/>
+                                        <rect x="200" width="200" height="300" fill="#bfdbfe"/>
+                                        <rect y="258" width="400" height="42" fill="#000000"/>
+                                        <circle cx="108" cy="130" r="17" fill="#dc2626"/>
+                                        <rect x="91" y="146" width="34" height="112" rx="8" fill="#dc2626"/>
+                                        <circle cx="292" cy="130" r="17" fill="#2563eb"/>
+                                        <rect x="275" y="146" width="34" height="112" rx="8" fill="#2563eb"/>
+                                        <text x="200" y="198" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="900" text-anchor="middle" fill="#000000">VS</text>
+                                    </svg>
                                     <div class="cardLabel" data-i18n="modeTeam">Team Battle</div>
                             </a>
                     </div>
                     <div class="cardContainer">
                             <a href="war" class="card" data-mode="war">
-                                    <img src="mode-war.png?v=2" alt="War">
+                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                                        <rect width="400" height="300" fill="#e7d8b8"/>
+                                        <rect y="258" width="400" height="42" fill="#8a6d3b"/>
+                                        <rect x="42" y="168" width="72" height="92" fill="#b3a284"/>
+                                        <rect x="42" y="168" width="72" height="14" fill="#c4b394"/>
+                                        <rect x="286" y="146" width="66" height="114" fill="#b3a284"/>
+                                        <rect x="286" y="146" width="66" height="14" fill="#c4b394"/>
+                                        <circle cx="142" cy="172" r="15" fill="#000000"/>
+                                        <rect x="128" y="186" width="28" height="72" rx="7" fill="#000000"/>
+                                        <circle cx="258" cy="172" r="15" fill="#000000"/>
+                                        <rect x="244" y="186" width="28" height="72" rx="7" fill="#000000"/>
+                                        <rect x="146" y="152" width="34" height="13" rx="4" fill="#4b5563"/>
+                                        <path d="M180 152 l16 6.5 -16 6.5 z" fill="#f97316"/>
+                                        <rect x="220" y="152" width="34" height="13" rx="4" fill="#4b5563"/>
+                                        <path d="M220 152 l-16 6.5 16 6.5 z" fill="#f97316"/>
+                                        <path d="M200 96 l9 20 22 3 -16 15 5 22 -20 -11 -20 11 5 -22 -16 -15 22 -3 z" fill="#fb923c"/>
+                                    </svg>
                                     <div class="cardLabel" data-i18n="modeWar">War</div>
                             </a>
                     </div>
                     <div class="cardContainer">
                             <a href="party" class="card" data-mode="party">
-                                    <img src="mode-party.png?v=2" alt="Party">
+                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                                        <rect width="400" height="300" fill="#ffffff"/>
+                                        <rect y="258" width="400" height="42" fill="#000000"/>
+                                        <rect x="64" y="58" width="11" height="11" fill="#f97316" transform="rotate(20 69 63)"/>
+                                        <rect x="322" y="66" width="11" height="11" fill="#3b82f6" transform="rotate(-15 327 71)"/>
+                                        <rect x="120" y="104" width="10" height="10" fill="#f472b6" transform="rotate(40 125 109)"/>
+                                        <rect x="272" y="44" width="10" height="10" fill="#facc15" transform="rotate(10 277 49)"/>
+                                        <rect x="196" y="38" width="10" height="10" fill="#22c55e" transform="rotate(30 201 43)"/>
+                                        <circle cx="92" cy="150" r="6" fill="#3b82f6"/>
+                                        <circle cx="312" cy="136" r="6" fill="#f97316"/>
+                                        <circle cx="246" cy="116" r="6" fill="#f472b6"/>
+                                        <circle cx="160" cy="70" r="6" fill="#facc15"/>
+                                        <g transform="rotate(-9 150 216)">
+                                            <circle cx="150" cy="168" r="15" fill="#f97316"/>
+                                            <rect x="136" y="182" width="28" height="76" rx="7" fill="#f97316"/>
+                                        </g>
+                                        <circle cx="200" cy="160" r="15" fill="#f472b6"/>
+                                        <rect x="186" y="174" width="28" height="84" rx="7" fill="#f472b6"/>
+                                        <g transform="rotate(9 250 216)">
+                                            <circle cx="250" cy="168" r="15" fill="#3b82f6"/>
+                                            <rect x="236" y="182" width="28" height="76" rx="7" fill="#3b82f6"/>
+                                        </g>
+                                    </svg>
                                     <div class="cardLabel" data-i18n="modeParty">Party</div>
                             </a>
                     </div>
                     <div class="cardContainer">
                             <a href="adventure" class="card" data-mode="adventure">
-                                    <img src="mode-adventure.png?v=2" alt="Adventure">
+                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                                        <rect width="400" height="300" fill="#ffffff"/>
+                                        <rect y="258" width="400" height="42" fill="#000000"/>
+                                        <circle cx="152" cy="110" r="17" fill="#000000"/>
+                                        <rect x="135" y="126" width="34" height="132" rx="8" fill="#000000"/>
+                                        <circle cx="248" cy="110" r="17" fill="#000000"/>
+                                        <rect x="231" y="126" width="34" height="132" rx="8" fill="#000000"/>
+                                        <rect x="169" y="150" width="31" height="16" rx="6" fill="#000000"/>
+                                        <rect x="200" y="150" width="31" height="16" rx="6" fill="#000000"/>
+                                        <path d="M200 142 v-14 M188 148 l-9 -12 M212 148 l9 -12" stroke="#000000" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                    </svg>
                                     <div class="cardLabel" data-i18n="modeAdventure">Adventure</div>
                             </a>
                     </div>
@@ -503,32 +597,56 @@ body{
                   </div>
                 </div>
 
-                <!-- Support strip (photo idea IMG_3195): Boosty/Patreon — "Support us!",
-                     Discord — "Join us!". Пока у владельца нет прямых ссылок на платформы,
-                     обе кнопки поддержки ведут на нашу страницу Supporters (карточка ULTRA BRO);
-                     прямую ссылку достаточно один раз подставить в href. -->
-                <div class="supportStrip">
-                  <div class="spBox">
-                    <span class="spTitle" data-i18n="spSupportUs">Support us!</span>
-                    <span class="spSub" data-i18n="spSupportSub">ULTRA BRO keeps the project running.</span>
-                    <span class="spBtns">
-                      <a class="spBtn" href="supporters" data-i18n="spBoosty">Boosty</a>
-                      <a class="spBtn" href="supporters" data-i18n="spPatreon">Patreon</a>
-                      <a class="spBtn join" href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener" data-i18n="spJoinUs">Join us on Discord</a>
+                <!-- Support area (photo idea IMG_3195): bros stand right ON the
+                     buttons, a speech tag hangs above each. Boosty + Patreon —
+                     "Support Us!" (orange bro), Discord — "Join Us!" (blue bro).
+                     Пока нет прямых ссылок на платформы, обе кнопки поддержки
+                     ведут на страницу Supporters (карточка ULTRA BRO). -->
+                <div class="spArea">
+                  <div class="spCluster">
+                    <span class="spTag" data-i18n="spSupportUs">Support Us!</span>
+                    <svg class="spBro" width="34" height="46" viewBox="0 0 34 46" aria-hidden="true" focusable="false">
+                      <circle cx="17" cy="11" r="9" fill="#f97316"/>
+                      <rect x="7" y="19" width="20" height="27" rx="6" fill="#f97316"/>
+                    </svg>
+                    <span class="spRow">
+                      <a class="spBtn" href="supporters">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="#f97316" aria-hidden="true"><path d="M12.3 2c1 4.2-4.6 6.2-4.6 11.2a6.3 6.3 0 0 0 12.6 0c0-3.2-2.1-5.2-3.2-7.4-1 2.1-2 2.7-2 5.3a2.6 2.6 0 0 1-5.2 0c0-4.4 3.3-6.3 2.4-9.1z"/></svg>
+                        <span data-i18n="spBoosty">Boosty</span>
+                      </a>
+                      <a class="spBtn" href="supporters">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="14.5" cy="9.5" r="6.5" fill="#f97316"/><rect x="3.5" y="3" width="3.6" height="18" fill="#f97316"/></svg>
+                        <span data-i18n="spPatreon">Patreon</span>
+                      </a>
+                    </span>
+                  </div>
+                  <div class="spCluster">
+                    <span class="spTag" data-i18n="spJoinTag">Join Us!</span>
+                    <svg class="spBro" width="34" height="46" viewBox="0 0 34 46" aria-hidden="true" focusable="false">
+                      <circle cx="17" cy="11" r="9" fill="#3b82f6"/>
+                      <rect x="7" y="19" width="20" height="27" rx="6" fill="#3b82f6"/>
+                    </svg>
+                    <span class="spRow">
+                      <a class="spBtn" href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="#5865F2" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                        <span data-i18n="spDiscord">Discord</span>
+                      </a>
                     </span>
                   </div>
                 </div>
 
-                <div class="homeFootRow">
-                  <a href="editor" data-i18n="mapEditor">Map editor</a><i>·</i>
-                  <a href="avatar" data-i18n="skinEditor">Skin editor</a><i>·</i>
-                  <a href="mapsBrowser" data-i18n="mapsBrowser">Maps browser</a><i>·</i>
-                  <a href="skinsBrowser" data-i18n="skinsBrowser">Skins browser</a><i>·</i>
-                  <a href="supporters" data-i18n="supporters">Supporters</a><i>·</i>
-                  <a href="avatar" data-i18n="shop">Shop</a><i>·</i>
-                  <a href="avatar" data-i18n="avatar">Avatar</a><i>·</i>
-                  <a href="./#tutorial" data-i18n="navTutorial">Tutorial</a><i>·</i>
-                  <a href="logs" data-i18n="logs">Logs</a>
+                <div class="homeNav">
+                  <div class="homeNavIn">
+                    <a href="editor" data-i18n="mapEditor">Map editor</a>
+                    <a href="avatar" data-i18n="skinEditor">Skin editor</a>
+                    <a href="mapsBrowser" data-i18n="mapsBrowser">Maps browser</a>
+                    <a href="skinsBrowser" data-i18n="skinsBrowser">Skins browser</a>
+                    <a href="supporters" data-i18n="supporters">Supporters</a>
+                    <a href="avatar" data-i18n="shop">Shop</a>
+                    <a href="avatar" data-i18n="avatar">Avatar</a>
+                    <a href="./#tutorial" data-i18n="navTutorial">Tutorial</a>
+                    <span class="homeNavLogs"><a href="logs" data-i18n="logs">Logs</a> — updated on Dec 11, 2026</span>
+                  </div>
                 </div>
                 <div class="homeFoot">
                   <a href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">Support (Discord)</a> ·
@@ -538,19 +656,12 @@ body{
                 </div>
 
                 <script>
-                /* живой счётчик онлайна в приветственном блоке: тот же
-                   /api/online, что и у Discord-бота, — цифры совпадают.
-                   Заодно бейджи «N играют» прямо на карточках режимов
-                   (идея #1107) — видно, где сейчас людно. */
+                /* живой счётчик онлайна: бейджи «N играют» прямо на карточках
+                   режимов (идея #1107) — видно, где сейчас людно. */
                 (function () {
-                  var box = document.getElementById('heroLive');
-                  if (!box) return;
                   function T(k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; }
                   fetch('/api/online', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
                     if (!d || !d.total) return;
-                    var el = document.getElementById('heroLiveText');
-                    if (el) el.textContent = d.total + ' ' + T('heroOnline', 'players in the game right now');
-                    box.style.display = '';
                     var modes = d.modes || {};
                     ['hideAndSeek', 'race'].forEach(function (m) {
                       var rooms = modes[m] || {}, n = 0;
@@ -564,6 +675,28 @@ body{
                       card.appendChild(b);
                     });
                   }).catch(function () {});
+                })();
+                </script>
+
+                <script>
+                /* Кнопка «Sign in / Sign up» в шапке (фото IMG_3195): гостю открывает
+                   окно входа, вошедшему показывает ник и ведёт в профиль. */
+                (function () {
+                  var btn = document.getElementById('topbarAuth');
+                  if (!btn) return;
+                  function paint(me) {
+                    if (me && !me.guest && me.name) btn.textContent = me.name;
+                  }
+                  btn.addEventListener('click', function () {
+                    if (window.BF_ME && !BF_ME.guest) {
+                      location.href = 'users?name=' + encodeURIComponent(BF_ME.name);
+                      return;
+                    }
+                    if (window.bfOpenAuth) window.bfOpenAuth();
+                    else if (window.BFAuth && BFAuth.open) BFAuth.open();
+                  });
+                  window.addEventListener('bf-shell-ready', function (e) { paint(e.detail); });
+                  if (window.BF_ME) paint(window.BF_ME);
                 })();
                 </script>
 
