@@ -80,11 +80,21 @@ const CATALOG = [
   { id: 'hat_fishbowl',  slot: 'hat', price: 100 },
   { id: 'hat_skeleton',  slot: 'hat', price: 100 },
   { id: 'wings_moth', slot: 'back', price: 160 },
-  { id: 'wings_eagle', slot: 'back', price: 180 }
+  { id: 'wings_eagle', slot: 'back', price: 180 },
+  /* Одежда-ткань (фото IMG_3150: экран CLOTH — превью персонажа и карточки
+     тканей 2×2; фото IMG_3151: красное тело вместо чёрного = «OSA ADDED
+     CLOTHES!»). Ткань красит тело фигурки, голова остаётся чёрной.
+     Синяя с жёлтой звездой и надписью — как на превью с фото. */
+  { id: 'cloth_lavender', slot: 'cloth', price: 40 },
+  { id: 'cloth_teal',     slot: 'cloth', price: 40 },
+  { id: 'cloth_red',      slot: 'cloth', price: 40 },
+  { id: 'cloth_berry',    slot: 'cloth', price: 50 },
+  { id: 'cloth_fur',      slot: 'cloth', price: 80 },
+  { id: 'cloth_star',     slot: 'cloth', price: 100 }
 ];
 const BY_ID = {};
 CATALOG.forEach(c => { BY_ID[c.id] = c; });
-const SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear'];
+const SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear', 'cloth'];
 const MERGE_PRICE = 200;   // слияние двух своих вещей одной категории — платное, чтобы не заспамили
 
 /* Слияние (идея #775 «Ability to merge skins»): две купленные вещи ОДНОГО

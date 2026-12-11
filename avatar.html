@@ -92,6 +92,29 @@ html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
 /* категории магазина (идея «Skin categories»): чипы «всё / куплено / по карману» */
 .avFilter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .avFilter .bfChip{padding:7px 14px;font-size:13px}
+/* ---------- CLOTH (фото IMG_3150: экран одежды — крупный чёрный заголовок
+   CLOTH, слева персонаж в ткани, справа сетка тканей 2×2; у каждой карточки
+   жёлтая круглая «i» и количество) ---------- */
+.avClothTitle{font-weight:900;font-size:30px;letter-spacing:1px;line-height:1;margin-bottom:4px}
+.avClothSub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.avClothLayout{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.avClothPreview{flex:none;width:150px}
+.avClothPreview canvas{width:100%;height:auto;aspect-ratio:150/190;display:block;border:2px solid var(--line);background:#000000}
+html[data-bf-mode="dark"] .avClothPreview canvas{border-color:#fff}
+.avClothPrevLbl{font-weight:900;font-size:22px;margin-top:8px;line-height:1}
+.avClothGrid{flex:1 1 260px;min-width:240px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.avClothItem{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;
+  padding:10px;border:2px solid var(--line);min-height:112px}
+.avClothItem.on{border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
+.avClothSwatch{height:44px;border:1px solid rgba(0,0,0,.35)}
+.avClothLbl{font-size:12.5px;font-weight:700;color:var(--ink,#111)}
+.avClothItem .bfBtn{width:100%;padding:6px 8px;font-size:12.5px}
+/* жёлтая круглая «i» — как на фото карточки тканей */
+.avClothInfo{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;
+  border:1.5px solid #000;background:#facc15;color:#000;font-weight:900;font-size:13px;
+  line-height:1;cursor:pointer;padding:0}
+.avClothCount{position:absolute;top:12px;right:36px;font-size:12px;font-weight:800;color:var(--muted,#595959)}
+.avClothHint{font-size:13px;color:var(--muted);margin-top:10px}
 </style>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -124,6 +147,19 @@ html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
       <button class="bfBtn go" id="avNickOpenBtn" data-i18n="changeNickBtn">Change</button>
     </div>
 
+    <div class="avCard" id="avClothCard" style="display:none">
+      <div class="avClothTitle">CLOTH</div>
+      <div class="avClothSub" data-i18n="clothSub">Fabric that dyes your body — everyone in the game sees it.</div>
+      <div class="avClothLayout">
+        <div class="avClothPreview">
+          <canvas id="avClothCv" width="150" height="190" aria-label="Cloth preview"></canvas>
+          <div class="avClothPrevLbl">CLOTH</div>
+        </div>
+        <div id="avClothGrid" class="avClothGrid"></div>
+      </div>
+      <div class="avClothHint" id="avClothHint" style="display:none"></div>
+      <div class="avErr" id="avClothErr"></div>
+    </div>
     <div class="avCard">
       <div class="avCardTitle" data-i18n="chatColorTitle">Chat color</div>
       <div id="avChatColorBox"></div>
@@ -255,6 +291,34 @@ html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
       cosmQuery = searchEl.value;
       renderCosm(lastShop);
     });
+    /* CLOTH (фото IMG_3150): клики по сетке тканей — купить/надеть/снять,
+       «i» показывает подсказку. Обработчик один, на контейнере: сетка
+       перерисовывается целиком, а делегирование переживает перерисовку. */
+    var clothGrid = document.getElementById('avClothGrid');
+    if (clothGrid) clothGrid.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var err = document.getElementById('avClothErr');
+      var hint = document.getElementById('avClothHint');
+      if (b.dataset.clothinfo) {
+        var show = hint.style.display === 'none';
+        hint.style.display = show ? '' : 'none';
+        if (show) hint.textContent = T('clothInfo',
+          'Cloth dyes your body — everyone in the game sees it. Take it off to return to the black silhouette.');
+        return;
+      }
+      err.className = 'avErr'; err.textContent = '';
+      var done = function (r) {
+        if (r && r.status === 'success') {
+          if (r.coins !== undefined && window.BFShell && BFShell.refreshCoins) BFShell.refreshCoins(r.coins);
+          drawCosm();
+        } else {
+          err.className = 'avErr bad';
+          err.textContent = (r && r.message) || T('errorTxt', 'Error');
+        }
+      };
+      if (b.dataset.clothbuy) { err.textContent = '…'; post('/cosm/buy', { id: b.dataset.clothbuy }, done); }
+      else if (b.hasAttribute('data-clotheq')) post('/cosm/equip', { slot: 'cloth', id: b.dataset.clotheq }, done);
+    };
     get('/whoAmI', function (me) {
       if (!me || me.guest) {
         document.getElementById('avGuest').style.display = 'block';
@@ -276,7 +340,10 @@ html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
                  /* слот gear (ранец, гитара, оружие с фото IMG_3160) — без него
                     магазин падал с «Cannot read properties of undefined»: каталог
                     содержит gear-вещи, а заголовка секции для них не было */
-                 gear: ['cosmGear', 'Gear'] };
+                 gear: ['cosmGear', 'Gear'],
+                 /* ткань (фото IMG_3150) живёт в своей карточке CLOTH выше —
+                    здесь заголовок на случай, если она всё же попала в список */
+                 cloth: ['cosmCloth', 'Cloth'] };
   /* Корзина магазина (идея «shopping cart system so its easier to buy skins — add skins
      into cart, with one button buy them all»): отмечай вещи плюсом, сверху появится
      плашка «Купить всё» — одна оплата вместо клика по каждой карточке. Состав корзины
@@ -309,7 +376,7 @@ html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
     var box = document.getElementById('avCosmBox');
     if (!box || !d) return;
     var slots = [];
-    d.items.forEach(function (it) { if (slots.indexOf(it.slot) === -1) slots.push(it.slot); });
+    d.items.forEach(function (it) { if (it.slot !== 'cloth' && slots.indexOf(it.slot) === -1) slots.push(it.slot); });
     // в корзине остаются только вещи, которые всё ещё не куплены
     var cartIds = cartGet().filter(function (id) {
       return d.items.some(function (it) { return it.id === id; }) && d.owned.indexOf(id) === -1;
@@ -451,7 +518,54 @@ html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
       if (!d) return;
       lastShop = d;
       renderCosm(d);
+      renderCloth(d);
     });
+  }
+
+  /* ---------- CLOTH (фото IMG_3150): крупный заголовок, превью персонажа
+     слева и сетка тканей с жёлтой «i» и количеством справа. Клик по карточке
+     — надеть/снять/купить, «i» — подсказка. ---------- */
+  var CLOTH_CSS = { cloth_lavender: '#c4b5fd', cloth_teal: '#2dd4bf', cloth_red: '#dc2626',
+                    cloth_berry: '#6366f1', cloth_fur: '#7c3aed', cloth_star: '#3b82f6' };
+  function renderCloth(d) {
+    var grid = document.getElementById('avClothGrid');
+    var card = document.getElementById('avClothCard');
+    if (!grid || !card || !d) return;
+    var items = d.items.filter(function (it) { return it.slot === 'cloth'; });
+    if (!items.length) { card.style.display = 'none'; return; }
+    card.style.display = '';
+    var eq = d.equipped.cloth || '';
+    var infoTxt = T('clothInfo', 'Cloth dyes your body — everyone in the game sees it. Take it off to return to the black silhouette.');
+    grid.innerHTML = items.map(function (it) {
+      var own = d.owned.indexOf(it.id) !== -1, on = eq === it.id;
+      var label = T('cosm_' + it.id, (window.BFCosm && BFCosm.NAMES[it.id]) || it.id);
+      var sw = CLOTH_CSS[it.id] || '#000000';
+      var btn = on
+        ? '<button class="bfBtn" data-clotheq="">' + T('cosmOff', 'Take off') + '</button>'
+        : own
+        ? '<button class="bfBtn go" data-clotheq="' + it.id + '">' + T('cosmOn', 'Wear') + '</button>'
+        : '<button class="bfBtn go" data-clothbuy="' + it.id + '">' + T('cosmBuy', 'Buy') + ' · ' + (it.price || 'FREE') + '</button>';
+      return '<div class="avClothItem' + (on ? ' on' : '') + '">'
+        + '<div class="avClothSwatch" style="background:' + sw + '"></div>'
+        + '<span class="avClothCount">' + (own ? '1' : '0') + '</span>'
+        + '<button class="avClothInfo" data-clothinfo="1" title="' + infoTxt.replace(/"/g, '&quot;') + '" aria-label="Info">i</button>'
+        + '<div class="avClothLbl">' + label + '</div>'
+        + btn + '</div>';
+    }).join('');
+    drawClothPreview(eq);
+  }
+  function drawClothPreview(clothId) {
+    var cv = document.getElementById('avClothCv');
+    if (!cv) return;
+    if (clothId && window.BFCosm) { BFCosm.preview(cv, clothId); return; }
+    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    var w = Math.max(14, Math.round(W * 0.18)), h = Math.max(48, Math.round(H * 0.76));
+    ctx.save(); ctx.translate(W / 2 - w / 2, H - h - 6);
+    ctx.fillStyle = '#000000';
+    ctx.beginPath(); ctx.arc(w / 2, w / 2, w / 2, 0, 6.2832); ctx.fill();
+    ctx.fillRect(0, w + 2, w, h - w - 2);
+    ctx.restore();
   }
 
   /* Окно смены ника — тот же попап (затемнение + карточка по центру),

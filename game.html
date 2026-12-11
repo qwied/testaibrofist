@@ -1345,6 +1345,45 @@ var PAINT = {
     }
     ctx.lineCap = "butt";
   },
+  ladder: function(o){
+    /* Лестница (фото IMG_3152/IMG_3153: «нужно построить лестницу, чтобы взять
+       ключ от двери!»): два деревянных косоура и перекладины через равные
+       промежутки. Не твёрдая — сквозь неё можно проходить, залезают кнопками
+       вверх/вниз (см. ladderOf в step()). */
+    var w = o.w, n = Math.max(2, Math.round(o.h / 24));
+    ctx.fillStyle = "#c2701d";
+    ctx.fillRect(1, 0, 6, o.h);
+    ctx.fillRect(w - 7, 0, 6, o.h);
+    for(var i = 1; i <= n; i++){
+      var y = o.h * i / (n + 1);
+      ctx.fillStyle = i % 2 ? "#d98324" : "#b96a19";
+      ctx.fillRect(1, y - 3, w - 2, 6);
+    }
+  },
+  harvest: function(o){
+    /* Грядка с тыквами (фото IMG_3154: «[f] harvest»): тёмная пашня с бороздами
+       и три оранжевые тыквы. Собирается по F рядом с ней (см. tryHarvest),
+       через HARVEST_REGROW тыквы вырастают снова — на их месте ямки. */
+    var w = o.w, h = o.h, s = Math.min(w, h);
+    ctx.fillStyle = "#7a4a21"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#653d1a";
+    for(var r = 0; r < 3; r++) ctx.fillRect(0, h * 0.24 + r * h * 0.26, w, Math.max(2, h * 0.07));
+    ctx.strokeStyle = "#5d3312"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, w - 2, h - 2);
+    if(!o._taken){
+      for(var p = 0; p < 3; p++){
+        var px = w * 0.22 + p * w * 0.28, py = h * 0.52 + (p % 2) * h * 0.2, pr = s * 0.17;
+        ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc(px, py, pr, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.ellipse(px, py, pr * 0.45, pr, 0, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = "#4d7c0f"; ctx.fillRect(px - 1.5, py - pr - 3, 3, 4);
+      }
+    } else {
+      ctx.fillStyle = "#3f2a12";   // собрано: тёмные ямки на месте тыкв
+      for(var q = 0; q < 3; q++){
+        var qx = w * 0.22 + q * w * 0.28, qy = h * 0.52 + (q % 2) * h * 0.2;
+        ctx.beginPath(); ctx.arc(qx, qy, s * 0.12, 0, 6.2832); ctx.fill();
+      }
+    }
+  },
   trigger: function(o){
     if(playing) return;                         // в игре зона не видна
     ctx.fillStyle = "rgba(236,72,153,.10)"; ctx.fillRect(0,0,o.w,o.h);
@@ -1840,6 +1879,13 @@ var TOOLS = [
   /* Верёвочный мост (идея «физические канаты»): держит только сверху, как платформа
      «сквозь снизу», и провисает под стоящим игроком (см. bridgeSag и секции в step()). */
   {t:"bridge",     n:"Мост",        k:"toolBridge",     m:ALL},
+  /* Лестница (фото IMG_3152/IMG_3153: «нужно построить лестницу, чтобы взять
+     ключ от двери!»): не твёрдая, сквозь неё можно проходить; залезают
+     кнопками вверх/вниз (см. ladderOf в step()). */
+  {t:"ladder",     n:"Лестница",     k:"toolLadder",     m:ALL},
+  /* Грядка с тыквами (фото IMG_3154: «[f] harvest»): рядом появляется
+     подсказка, по F тыквы собраны, через полминуты вырастают снова. */
+  {t:"harvest",    n:"Грядка",       k:"toolHarvest",    m:ALL},
   /* Вертолёт спасения (идея «infection: добежать до вертолёта»): в зомби-раунде прячущийся,
      добежавший до него, спасён — его уже не поймать. Только прятки. */
   {t:"heli",       n:"Вертолёт",    k:"toolHeli",       m:"hideAndSeek"},
@@ -1907,7 +1953,7 @@ var COLORS = {
   note:"",                                         // нота рисуется собой (фиолетовая)
   grass:"", bush:"", rock:"", fern:"", vine:"", thorn:"",    // природа рисуется собой
   hill:"", ring:"", arc:"",
-  crusher:"", bridge:""                     // пресс и мост рисуются собой
+  crusher:"", bridge:"", ladder:"", harvest:""          // пресс, мост, лестница и грядка рисуются собой
 };
 /* Базовая фигура — клетка 20x20: из неё удобно складывать всё остальное.
    Игрок 30x100 (круг-голова радиуса 15 над телом 30x65, см. FIG_GAP
@@ -1930,7 +1976,9 @@ var SIZES = {
   grass:[90,26], bush:[70,54], rock:[80,52], fern:[56,40], vine:[60,90], thorn:[90,34],
   hill:[120,60], ring:[120,80], arc:[140,70],
   crusher:[64,64],                  // пресс — тяжёлая глыба, размер один у всех
-  bridge:[160,26]                   // верёвочный мост: длина растягивается, глубина провиса — от высоты
+  bridge:[160,26],                  // верёвочный мост: длина растягивается, глубина провиса — от высоты
+  ladder:[40,140],                  // лестница: растягивается по высоте блока
+  harvest:[120,46]                  // грядка: широкая и низкая, как пашня на фото
 };
 var SOLID  = ["rect","circle","triangle"];
 /* Раньше яд, шипы и ротатор убивали просто потому, что так называются.
@@ -2327,6 +2375,7 @@ var JUMP_H = 155, MAX_VX = 6.2, FRIC = 0, AIR = 0,
 var TELEPORT_COOLDOWN_MS = 500;
 // Practice: ручной режим полёта — вертикальная скорость вместо гравитации/прыжка
 var FLY_SPEED = 3.6 * TEMPO;
+var LADDER_SPEED = 3 * TEMPO;   // подъём/спуск по лестнице, px за кадр
 function G(){ return gravityScale * 0.062 * TEMPO * TEMPO; }   // 9 → 0.558·TEMPO² px/кадр²
 function jumpV(){ return -Math.sqrt(2 * Math.max(0.02, G()) * JUMP_H); }  // constant hop height
 /* Heavier gravity shortens airtime, so speed scales with it — otherwise a map
@@ -2374,6 +2423,51 @@ function waterOf(x, y, w, h){
     if(!best || wo.y < best.y) best = wo;   // поверхность — самая верхняя вода
   }
   return best;
+}
+/* Лестница (фото IMG_3152/IMG_3153): не твёрдая, залезать можно с любой
+   стороны — ищем самую верхнюю, в которую попал игрок. */
+function ladderOf(x, y, w, h){
+  var ln = nearby(x - 20, y - 20, w + 40, h + 40), best = null;
+  for(var li = 0; li < ln.length; li++){
+    var lo = ln[li];
+    if(lo.type !== "ladder") continue;
+    if(!overlaps(lo, x, y, w, h)) continue;
+    if(!best || lo.y < best.y) best = lo;
+  }
+  return best;
+}
+/* Грядка (фото IMG_3154): подсказка «[f] harvest» появляется у ближайшей,
+   в которую можно дотянуться; собранная отрастает через HARVEST_REGROW мс. */
+var HARVEST_REGROW = 30000, HARVEST_REACH = 86, harvestTip = null;
+function harvestNear(){
+  var hn = nearby(pl.x - HARVEST_REACH, pl.y - HARVEST_REACH, pl.w + HARVEST_REACH * 2, pl.h + HARVEST_REACH * 2);
+  var best = null, bd = 1e9;
+  for(var hi = 0; hi < hn.length; hi++){
+    var ho = hn[hi];
+    if(ho.type !== "harvest") continue;
+    var dx = (ho.x + ho.w / 2) - (pl.x + pl.w / 2), dy = (ho.y + ho.h / 2) - (pl.y + pl.h / 2);
+    var d = dx * dx + dy * dy;
+    if(d < bd){ bd = d; best = ho; }
+  }
+  return best;
+}
+function tryHarvest(){
+  var ho = harvestTip;
+  if(!ho || ho._taken || pl.dead) return;
+  ho._taken = true; ho._takenAt = Date.now();
+  burst(ho.x + ho.w / 2, ho.y + ho.h * 0.5, 10, "#f97316", 2, 26);
+  if(window.BFSound) { try { BFSound.coin(); } catch(e){} }
+  /* +1 монета за сбор (работает и на сервере, и в локальной копии — см.
+     /coin/harvest в server.js и offline.js). Молча, без плашек: сбор тыквы
+     — мелкая радость, а не событие. */
+  try {
+    fetch('/coin/harvest', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: '' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.status === 'success' && window.BFShell && d.coins !== undefined) BFShell.refreshCoins(d.coins);
+      }).catch(function () {});
+  } catch (e) {}
 }
 /* Бусты из магазина жетонов (скорость, прыжок — см. game.js): множитель задаёт игра снаружи,
    без него — 1, как раньше. */
@@ -2455,6 +2549,7 @@ function restartRun(){
     o._reached = false; o._got = false;
     if(o.type === "crusher"){ o._cst = "idle"; o._cof = 0; o._ct = 0; o._cvy = 0; }
     if(o.type === "bridge") o._sag = 0;
+    if(o.type === "harvest"){ o._taken = false; o._takenAt = 0; }   // тыквы на месте снова
     if(o.chase && o._hx !== undefined){ o.x = o._hx; o.y = o._hy; o._dx = 0; o._dy = 0; }
     if(o._fill0 !== undefined){ o.fill = o._fill0; delete o._fill0; } o._ms = 1;
     o._act = !!o.startsOpen; o._latch = false; o._off = false; o._gone = false; o._cr = 0; o._offAt = 0; o._in = false; o._done = false;
@@ -3608,17 +3703,32 @@ function step(){
       if(window.BFSound) BFSound.jump();
     }
     if(keys.u && pl.selfJump && hold < 2) pl.djReady = false;
+    /* Лестница (фото IMG_3152/IMG_3153): в воздухе рядом с лестницей кнопки
+       вверх/вниз ползут по ней, гравитация на этот тик отключается. На земле
+       «вверх» — обычный прыжок: подпрыгнул, попал в зону лестницы — полез наверх.
+       Кнопка «вверх» на лестнице не прыгает (jumpLock): с вершины не «отпрыгиваешь»,
+       пока не отпустишь кнопку. */
+    var laddHit = (!pl.dead && !frz && !pl.crouch && !pl.zip && !pl.climb && !pl.grab)
+                  ? ladderOf(pl.x, pl.y, pl.w, pl.h) : null;
+    var ladderClimb = !!laddHit && !pl.ground && (keys.u || keys.dn);
+    if(ladderClimb){
+      pl.vy = GF * (keys.u ? -LADDER_SPEED : LADDER_SPEED);
+      pl.vx *= 0.82;   // по перекладинам ползём медленней, чем бежим
+      pl.selfJump = false; buf = 0; coy = 0; hold = 0;
+      if(keys.u) pl.jumpLock = true;
+    }
     /* Реактивный ранец: «вверх» в воздухе — тяга против гравитации, пока
        есть топливо. От земли сначала сработает обычный прыжок (код выше),
        а продолжение подъёма уже берёт на себя ранец. Направление тяги —
        против текущей гравитации (GF), так что и при перевёрнутой
-       гравитации ранец тянет «к потолку мира», где бы он ни был. */
+       гравитации ранец тянет «к потолку мира», где бы он ни был.
+       На лестнице ранец молчит: кнопка «вверх» занята перекладинами. */
     var myGear = jetPackOf(BRIDGE && BRIDGE.myCosm);
     jetOn = !!myGear && playing;
     jetGold = myGear === 'jetpack_gold';
     if(jetFuel > JET_MAX()) jetFuel = JET_MAX();
     jetThrusting = false;
-    if(jetOn && !pl.dead && !frz && keys.u && !pl.ground && jetFuel > 0 && pl.climb == null && !pl.grab){
+    if(jetOn && !pl.dead && !frz && keys.u && !pl.ground && jetFuel > 0 && pl.climb == null && !pl.grab && !ladderClimb){
       pl.vy -= GF * 0.46 * TEMPO;
       var jetCap = 3.9 * TEMPO;
       if(pl.vy * GF < -jetCap) pl.vy = GF * -jetCap;   // потолок скорости тяги
@@ -3630,9 +3740,9 @@ function step(){
       }
     }
     if(jetOn && pl.ground && jetFuel < JET_MAX()) jetFuel += 2.6 * TEMPO;   // на земле бак наполняется
-    pl.vy += G() * zoneG * (pl.vy * GF >= 0 ? FALL_MULT : 1) * (inWater ? 0.3 : 1);
-    // зажатое «вниз» в воздухе — падаем быстрее
-    if(keys.dn && pl.vy * GF > 0) pl.vy += GF * G() * 0.9;
+    if(!ladderClimb) pl.vy += G() * zoneG * (pl.vy * GF >= 0 ? FALL_MULT : 1) * (inWater ? 0.3 : 1);
+    // зажатое «вниз» в воздухе — падаем быстрее (на лестнице «вниз» — спуск)
+    if(keys.dn && pl.vy * GF > 0 && !ladderClimb) pl.vy += GF * G() * 0.9;
     // трение о стену — только в воздухе
     if(pl.wall !== 0 && pl.vy > WALL_SLIDE) pl.vy -= (pl.vy - WALL_SLIDE) * 0.55;
     var fallCap = maxFall() * (keys.dn ? 1.35 : 1) * (Math.abs(zoneG) < 1 ? Math.max(0.25, Math.abs(zoneG)) : 1);
@@ -4113,6 +4223,12 @@ function step(){
     if(o.type === "button" && !o._act){ o._act = true; drive(o); if(window.BFSound) BFSound.toggle(); }
     if(o.type === "lever" && !o._latch){ o._act = !o._act; o._latch = true; drive(o); if(window.BFSound) BFSound.toggle(); }
   });
+  /* Грядка (фото IMG_3154): собранные тыквы отрастают через HARVEST_REGROW,
+   у ближайшей грядки в дотягиваемости — подсказка «[f] harvest» (см. render). */
+  objects.forEach(function(ho){
+    if(ho.type === "harvest" && ho._taken && timeMs - (ho._takenAt || 0) > HARVEST_REGROW) ho._taken = false;
+  });
+  harvestTip = (!pl.dead && playing && !done) ? harvestNear() : null;
   laserFeeds();
   spyTick();
   // не внутри опасности прямо сейчас — можно смело вернуть сюда при смерти
@@ -5062,6 +5178,21 @@ function paintFrame(){
     var jn = Date.now();
     if(pl._cjAt && jn - pl._cjAt < 700) drawJumpTag(TR_TAG('cjTag', 'G1 Corner jump'), "#4f46e5", (jn - pl._cjAt) / 700);
     else if(pl._ejAt && jn - pl._ejAt < 700) drawJumpTag(TR_TAG('ejTag', 'E1 Edge jump'), "#0d9488", (jn - pl._ejAt) / 700);
+    /* Подсказка «[f] harvest» (фото IMG_3154): чёрный жирный текст над ближайшей
+       грядкой, как на фото — собирай тыквы кнопкой F. */
+    if(harvestTip){
+      var ht = TR_TAG('harvestTag', '[f] harvest');
+      ctx.save();
+      ctx.font = "800 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 4; ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(255,255,255,.92)";
+      var hx = harvestTip.x + harvestTip.w / 2, hy = harvestTip.y - 12;
+      ctx.strokeText(ht, hx, hy);
+      ctx.fillStyle = "#000000";
+      ctx.fillText(ht, hx, hy);
+      ctx.restore();
+    }
   }
   /* Близнец (twin:1): рисуем ПОСЛЕ игрока — полупрозрачный силуэт в фиолетовом,
      чтобы отличать от своего; рядом с ником-подсказкой он не нужен, это мини-игра. */
@@ -5679,6 +5810,8 @@ document.addEventListener("keydown", function(e){
     if(e.code === "ArrowDown" || e.code === "KeyS"){ keys.dn = true; if(e.code === "ArrowDown") e.preventDefault(); }
     if(e.code === "ShiftLeft" || e.code === "ShiftRight") keys.sh = true;
     if(e.code === "KeyE" && !e.repeat && raceHook) throwHook();
+    // F — собрать тыквы на ближайшей грядке (фото IMG_3154: «[f] harvest»)
+    if(e.code === "KeyF" && !e.repeat && playing) tryHarvest();
     // свои клавиши из «Настроек» — вдобавок к стрелкам и WASD
     var pk = prefKey(e.code);
     if(pk && !(typingInChat() && !movementKey(e.code))){ keys[pk] = true; if(pk === "u") buf = BUFFER; e.preventDefault(); }

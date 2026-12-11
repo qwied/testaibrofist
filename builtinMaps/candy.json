@@ -1,0 +1,174 @@
+{
+ "mode": "race",
+ "gravity": 1,
+ "objects": [
+  {
+   "id": 1,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": -40,
+   "y": 40,
+   "w": 2480,
+   "h": 40,
+   "fill": "#000000"
+  },
+  {
+   "id": 2,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": -40,
+   "y": 40,
+   "w": 40,
+   "h": 1000,
+   "fill": "#000000"
+  },
+  {
+   "id": 3,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 2400,
+   "y": 40,
+   "w": 40,
+   "h": 1000,
+   "fill": "#000000"
+  },
+  {
+   "id": 4,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": -40,
+   "y": 980,
+   "w": 2480,
+   "h": 60,
+   "fill": "#000000"
+  },
+  {
+   "id": 5,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": -40,
+   "y": 900,
+   "w": 2480,
+   "h": 80,
+   "fill": "#ea580c"
+  },
+  {
+   "id": 6,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": -40,
+   "y": 860,
+   "w": 2480,
+   "h": 40,
+   "fill": "#f97316"
+  },
+  {
+   "id": 7,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 420,
+   "y": 760,
+   "w": 240,
+   "h": 30,
+   "fill": "#ea580c"
+  },
+  {
+   "id": 8,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 820,
+   "y": 640,
+   "w": 240,
+   "h": 30,
+   "fill": "#f97316"
+  },
+  {
+   "id": 9,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 1240,
+   "y": 540,
+   "w": 260,
+   "h": 30,
+   "fill": "#ea580c"
+  },
+  {
+   "id": 10,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 1660,
+   "y": 640,
+   "w": 240,
+   "h": 30,
+   "fill": "#f97316"
+  },
+  {
+   "id": 11,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 2040,
+   "y": 760,
+   "w": 240,
+   "h": 30,
+   "fill": "#ea580c"
+  },
+  {
+   "id": 12,
+   "rot": 0,
+   "deadly": false,
+   "type": "text",
+   "x": 1000,
+   "y": 120,
+   "w": 460,
+   "h": 70,
+   "fill": "#000000",
+   "text": "CANDY"
+  },
+  {
+   "id": 13,
+   "rot": 0,
+   "deadly": false,
+   "type": "text",
+   "x": 60,
+   "y": 930,
+   "w": 420,
+   "h": 34,
+   "fill": "#ffffff",
+   "text": "Map Candy!"
+  },
+  {
+   "id": 14,
+   "rot": 0,
+   "deadly": false,
+   "type": "spawn",
+   "x": 120,
+   "y": 800,
+   "w": 30,
+   "h": 100,
+   "fill": "#000000"
+  },
+  {
+   "id": 15,
+   "rot": 0,
+   "deadly": false,
+   "type": "finishline",
+   "x": 2280,
+   "y": 800,
+   "w": 52,
+   "h": 126,
+   "fill": "#ffffff"
+  }
+ ],
+ "bg": "#f472b6"
+}

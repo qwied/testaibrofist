@@ -39,6 +39,15 @@ body{
 
 .cardContainer{ min-width: 0; }
 
+/* Ряд «More modes»: ровно пять карточек в одну линию — раньше пятая
+   («Party») оставалась одна во втором ряду, и сетка выглядела криво.
+   Пять в ряд — как карточки самого AIBROFIST: каждая своего цвета,
+   все одной ширины, ни одной сироты. На телефоне остаётся две колонки. */
+.cardsModes{ grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 640px){
+    .cardsModes{ grid-template-columns: repeat(2, 1fr); }
+}
+
 .card{
     text-decoration: none;
     display: block;
@@ -494,7 +503,7 @@ body{
                 <div style="max-width:1000px;margin:26px auto 0;padding:0 10px">
                   <h2 class="secTitle" data-i18n="moreModes">More modes</h2>
                 </div>
-                <div class="cards" style="margin-top:10px">
+                <div class="cards cardsModes" style="margin-top:10px">
                     <div class="cardContainer">
                             <a href="race" class="card" data-mode="race">
                                     <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">

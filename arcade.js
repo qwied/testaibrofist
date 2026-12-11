@@ -1155,7 +1155,9 @@
   ================================================================ */
   var sandbox = {
     GROUND: 416,
-    TOOLS: ['sign', 'bench', 'tree', 'roadsign', 'erase'],
+    /* Копалка (фото IMG_3156: ночной двор, один копает ямку — «Go away,
+       I'm digging!»): инструменты dig/night. Ямки сохраняются во дворе. */
+    TOOLS: ['sign', 'bench', 'tree', 'roadsign', 'dig', 'night', 'erase'],
     SIGN_TEXTS: ['WELCOME', 'AIBROFIST', 'RACE THIS WAY', 'NICE MAP', 'HI!'],
     DEFAULTS: [
       { type: 'sign', x: 360, text: 'WELCOME' },
@@ -1167,6 +1169,7 @@
     init: function () {
       var t = this;
       t.tool = 0;
+      t.night = false; t.holes = []; t.dugAt = 0;
       t.p = { x: 320, y: t.GROUND, vx: 0, vy: 0, face: 1, walk: 0, pjump: false };
       t.bots = [];
       var bx = [120, 260, 480, 640];
@@ -1177,6 +1180,8 @@
       var saved = null;
       try { saved = JSON.parse(localStorage.getItem('bfArcadeSandbox') || 'null'); } catch (e) {}
       t.objs = (saved && Array.isArray(saved.objs) && saved.objs.length) ? saved.objs.slice(0, 12) : t.DEFAULTS.slice();
+      if (saved && Array.isArray(saved.holes)) t.holes = saved.holes.slice(0, 8);
+      t.night = !!(saved && saved.night);
       current.hud = T('arcadeSandboxTool', 'Tool') + ': ' + T('arcadeSandbox_' + t.TOOLS[t.tool], t.TOOLS[t.tool]);
       say(T('arcadeSandboxTip', 'Space: change tool. Click: place. Click a sign to repaint it.'));
     },
@@ -1190,6 +1195,25 @@
     },
     point: function (x, y) {
       var t = this;
+      if (t.TOOLS[t.tool] === 'night') {
+        /* Ночь (фото IMG_3156): переключение дня и ночи во дворе */
+        t.night = !t.night; t.save();
+        say(t.night ? T('arcadeSandboxNightOn', 'Night falls over the yard.') : T('arcadeSandboxNightOff', 'Morning again.'));
+        return;
+      }
+      if (t.TOOLS[t.tool] === 'dig') {
+        if (y <= t.GROUND && Math.abs(x - (t.p ? t.p.x : x)) > 90) {
+          say(T('arcadeSandboxDigNear', 'Dig right next to your character.'));
+          return;
+        }
+        var hx = Math.max(30, Math.min(690, Math.round(x / 10) * 10));
+        for (var d = 0; d < t.holes.length; d++) if (Math.abs(t.holes[d].x - hx) < 30) return;   // тут уже копали
+        if (t.holes.length >= 8) { say(T('arcadeSandboxDigFull', 'Too many holes — the yard will cave in.')); return; }
+        t.holes.push({ x: hx, w: 46, d: 1 });
+        t.dugAt = Date.now();
+        t.save();
+        return;
+      }
       if (y > t.GROUND) return;
       // клик по существующей табличке: следующий текст (в любом инструменте)
       for (var i = 0; i < t.objs.length; i++) {
@@ -1213,7 +1237,7 @@
       t.save();
     },
     save: function () {
-      try { localStorage.setItem('bfArcadeSandbox', JSON.stringify({ objs: this.objs })); } catch (e) {}
+      try { localStorage.setItem('bfArcadeSandbox', JSON.stringify({ objs: this.objs, holes: this.holes || [], night: !!this.night })); } catch (e) {}
     },
     step: function (c, dt, isBot) {
       var t = this, G = 1400, JUMP = 430;
@@ -1265,9 +1289,31 @@
     },
     draw: function (ctx) {
       var t = this;
+      /* Ночь (фото IMG_3156): тёмно-синее небо со звёздами вместо светлого */
+      if (t.night) {
+        ctx.fillStyle = '#1e2a52'; ctx.fillRect(0, 0, 720, t.GROUND);
+        ctx.fillStyle = '#e2e8f0';
+        for (var s = 0; s < 26; s++) {
+          var sx = (s * 173) % 700 + 10, sy = (s * 97) % (t.GROUND - 120) + 20;
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+        ctx.beginPath(); ctx.arc(640, 70, 22, 0, 6.2832); ctx.fillStyle = '#f1f5f9'; ctx.fill();
+        ctx.beginPath(); ctx.arc(632, 64, 18, 0, 6.2832); ctx.fillStyle = '#1e2a52'; ctx.fill();
+      }
       /* земля: тёмная полоса с белой кромкой — строго, как весь сайт */
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, t.GROUND, 720, 480 - t.GROUND);
+      ctx.fillStyle = t.night ? '#12233c' : '#1e293b'; ctx.fillRect(0, t.GROUND, 720, 480 - t.GROUND);
       ctx.fillStyle = '#f5f5f5'; ctx.fillRect(0, t.GROUND, 720, 2);
+      /* ямки (фото IMG_3156: «Go away, I'm digging!»): тёмные ниши в грунте
+         с земляными краями — копаются инструментом dig рядом с персонажем */
+      var holes = (t.holes || []).slice().sort(function (a, b) { return a.x - b.x; });
+      for (var h = 0; h < holes.length; h++) {
+        var ho = holes[h], hw = ho.w || 46, hh = 16 + (ho.d || 1) * 8;
+        ctx.fillStyle = '#0b1220'; ctx.fillRect(ho.x - hw / 2, t.GROUND + 2, hw, hh);
+        ctx.fillStyle = '#3f2a12';
+        ctx.fillRect(ho.x - hw / 2, t.GROUND + 2, 4, hh);
+        ctx.fillRect(ho.x + hw / 2 - 4, t.GROUND + 2, 4, hh);
+        ctx.fillRect(ho.x - hw / 2, t.GROUND + hh, hw, 3);
+      }
       /* дорога справа (как на фото): серая полоса с разметкой */
       ctx.save();
       ctx.translate(660, t.GROUND); ctx.rotate(-0.5);
@@ -1319,9 +1365,37 @@
       var p = t.p || { x: 320, y: t.GROUND, face: 1, walk: 0 };
       var eyeP = t.stick(ctx, p.x, p.y, p.face, p.walk, '#f5f5f5');
       t.label(ctx, p.x, eyeP, T('arcadeSandboxYou', 'You'), '#f5f5f5');
+      /* Реплика копающего (фото IMG_3156): после копки в ночи персонаж отвечает
+         прохожему — «Go away, I'm digging!», а тот — «it's already night». */
+      if (t.night && t.dugAt && Date.now() - t.dugAt < 4200) {
+        var nb = null, nd = 1e9;
+        for (var q = 0; q < t.bots.length; q++) {
+          var dxb = t.bots[q].x - p.x, ddb = dxb * dxb;
+          if (ddb < nd) { nd = ddb; nb = t.bots[q]; }
+        }
+        t.bubble(ctx, p.x, p.y - 52, T('arcadeSandboxDigging', "Go away, I'm digging!"), '#f5f5f5');
+        if (nb) t.bubble(ctx, nb.x, nb.y - 52, T('arcadeSandboxNightIt', "it's already night"), '#cbd5e1');
+      }
       // подсказка выбранного инструмента под полем HUD
       ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillStyle = '#94a3b8';
       ctx.fillText(T('arcadeSandboxSpace', 'Space = next tool'), 14, 470);
+    },
+    /* Речевой пузырь с хвостиком, как в комиксах на фото */
+    bubble: function (ctx, x, y, txt, col) {
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      var w = ctx.measureText(txt).width + 16;
+      ctx.fillStyle = 'rgba(255,255,255,.94)';
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.rect(x - w / 2, y - 26, w, 22);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - 4, y - 4); ctx.lineTo(x, y + 4); ctx.lineTo(x + 4, y - 4);
+      ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, x, y - 15);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     }
   };
   GAME_IMPL.sandbox = sandbox;   // как у гаунтлета: регистрация после объявления

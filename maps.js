@@ -293,10 +293,23 @@ const BUILTIN = [
   { file: 'broarena.json', mapName: 'Bro Arena', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: ['murder', 'team', 'party'] },
   // «Towerfall» (идея из сообщений: коллаб-карта пряток по мотивах карты Towerfall из Minecraft Murder Mystery, в 2d):
   // пять башен с мостами и ящиками-укрытиями, в центре — бассейн с водой (в ней можно плыть, см. воду в step())
-  { file: 'towerfall.json', mapName: 'Towerfall', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
+  // ver 2 — подпись карты теперь «aibrofist towerfall» (бренд, фото-период)
+  { file: 'towerfall.json', mapName: 'Towerfall', author: 'qwied', mapType: 'hideAndSeek', ver: 2, play: true },
   // «Park» (фото IMG_3211): социальная карта-парк — фонтан, скамейки, деревья
   // и дорога с разметкой. Место, где игроки встречаются и гуляют между раундами.
   { file: 'park.json', mapName: 'Park', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
+  // «Farm House» (фото IMG_3155/IMG_3154): дом с крышей, лестница наверх и две
+  // грядки с тыквами — собирай по F. Пруд с правого края (в нём можно плавать).
+  { file: 'farmhouse.json', mapName: 'Farm House', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
+  // «Candy Land» (фото IMG_3158): розовое небо, чёрные полосы сверху и снизу,
+  // слоёные оранжевые платформы — короткая гонка-конфета.
+  { file: 'candy.json', mapName: 'Candy Land', author: 'qwied', mapType: 'race', ver: 1, play: true },
+  // «Maze» (фото IMG_3157): зелёный лабиринт с ямой-ловушкой; из ямы ведёт
+  // лестница — спор с фото «нужно построить лестницу» уже решён.
+  { file: 'maze.json', mapName: 'Maze', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
+  // «Sea» (фото IMG_3159): бирюзовое небо, море по пояс экрана, две деревянные
+  // лодки и причал с лестницей. В воде плавают, с лодки прыгают на соседнюю.
+  { file: 'sea.json', mapName: 'Sea', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
   // Training (страница /training с фото): 12 прогрессивных карт гонки — C → C+ → B → B+, по три в уровне
   { file: 'training-c1.json', mapName: 'Training (C)', author: 'qwied', mapType: 'race', ver: 1, play: true },
   { file: 'training-c2.json', mapName: 'Training (C) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },

@@ -386,6 +386,25 @@ function register(app, acc) {
     return u;
   };
 
+  /* ---------- Грядка: +1 монета за сбор тыкв (фото IMG_3154) ----------
+     Клиент честно говорит «собрал», но не решает, сколько дать: ровно +1,
+     не чаще раза в 3 секунды на игрока (грядка отрастает 30 секунд, но
+     их на карте может быть много). Мелкая награда — как монетный дождь,
+     только по нажатию F рядом с грядкой. */
+  const harvestAt = {};      // имя -> время последнего сбора
+  app.post('/coin/harvest', (req, res) => {
+    const u = currentUser(req);
+    if (!u) return res.json({ status: 'error', message: 'Account required' });
+    const k = key(u.name), now = Date.now();
+    if (now - (harvestAt[k] || 0) < 3000)
+      return res.json({ status: 'error', message: 'Too fast' });
+    harvestAt[k] = now;
+    u.coins = (u.coins || 0) + 1;
+    if (typeof acc.save === 'function') acc.save();
+    if (typeof acc.logCoins === 'function') acc.logCoins(u.name, 1);
+    res.json({ status: 'success', coins: u.coins });
+  });
+
   // ---------- новости ----------
   app.get('/getLogs', (req, res) => {
     const u = currentUser(req);

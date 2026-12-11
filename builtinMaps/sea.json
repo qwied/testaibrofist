@@ -1,0 +1,229 @@
+{
+ "mode": "hideAndSeek",
+ "gravity": 1,
+ "objects": [
+  {
+   "id": 1,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": -40,
+   "y": 40,
+   "w": 2480,
+   "h": 40,
+   "fill": "#1e293b"
+  },
+  {
+   "id": 2,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": -40,
+   "y": 40,
+   "w": 40,
+   "h": 1000,
+   "fill": "#1e293b"
+  },
+  {
+   "id": 3,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 2400,
+   "y": 40,
+   "w": 40,
+   "h": 1000,
+   "fill": "#1e293b"
+  },
+  {
+   "id": 4,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": -40,
+   "y": 980,
+   "w": 2480,
+   "h": 60,
+   "fill": "#1e293b"
+  },
+  {
+   "id": 5,
+   "rot": 0,
+   "deadly": false,
+   "type": "water",
+   "x": 0,
+   "y": 600,
+   "w": 2400,
+   "h": 380,
+   "fill": "rgba(20,184,166,.55)"
+  },
+  {
+   "id": 6,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": -40,
+   "y": 940,
+   "w": 2480,
+   "h": 60,
+   "fill": "#0f766e"
+  },
+  {
+   "id": 7,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 480,
+   "y": 560,
+   "w": 340,
+   "h": 40,
+   "fill": "#92400e"
+  },
+  {
+   "id": 8,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 480,
+   "y": 560,
+   "w": 340,
+   "h": 10,
+   "fill": "#a16207"
+  },
+  {
+   "id": 9,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 1420,
+   "y": 560,
+   "w": 340,
+   "h": 40,
+   "fill": "#92400e"
+  },
+  {
+   "id": 10,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 1420,
+   "y": 560,
+   "w": 340,
+   "h": 10,
+   "fill": "#a16207"
+  },
+  {
+   "id": 11,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 2060,
+   "y": 520,
+   "w": 340,
+   "h": 26,
+   "fill": "#a16207"
+  },
+  {
+   "id": 12,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 2110,
+   "y": 546,
+   "w": 20,
+   "h": 100,
+   "fill": "#78350f"
+  },
+  {
+   "id": 13,
+   "rot": 0,
+   "deadly": false,
+   "type": "rect",
+   "x": 2330,
+   "y": 546,
+   "w": 20,
+   "h": 100,
+   "fill": "#78350f"
+  },
+  {
+   "id": 14,
+   "rot": 0,
+   "deadly": false,
+   "type": "ladder",
+   "x": 2070,
+   "y": 540,
+   "w": 40,
+   "h": 220,
+   "fill": ""
+  },
+  {
+   "id": 15,
+   "rot": 0,
+   "deadly": false,
+   "type": "text",
+   "x": 980,
+   "y": 120,
+   "w": 440,
+   "h": 70,
+   "fill": "#111827",
+   "text": "SEA"
+  },
+  {
+   "id": 16,
+   "rot": 0,
+   "deadly": false,
+   "type": "text",
+   "x": 60,
+   "y": 930,
+   "w": 460,
+   "h": 34,
+   "fill": "#f0fdfa",
+   "text": "Oooh, killed!"
+  },
+  {
+   "id": 17,
+   "rot": 0,
+   "deadly": false,
+   "type": "spawn",
+   "x": 600,
+   "y": 460,
+   "w": 30,
+   "h": 100,
+   "fill": "#000000"
+  },
+  {
+   "id": 18,
+   "rot": 0,
+   "deadly": false,
+   "type": "spawn",
+   "x": 1540,
+   "y": 460,
+   "w": 30,
+   "h": 100,
+   "fill": "#000000"
+  },
+  {
+   "id": 19,
+   "rot": 0,
+   "deadly": false,
+   "type": "spawn",
+   "x": 2150,
+   "y": 420,
+   "w": 30,
+   "h": 100,
+   "fill": "#000000"
+  },
+  {
+   "id": 20,
+   "rot": 0,
+   "deadly": false,
+   "type": "spawn",
+   "x": 1000,
+   "y": 460,
+   "w": 30,
+   "h": 100,
+   "fill": "#000000"
+  }
+ ],
+ "bg": "#a5f3fc"
+}

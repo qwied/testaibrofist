@@ -27,7 +27,10 @@
     hat_owl: 'Owl skull', hat_sunglasses: 'Sunglasses',
     hat_winter_red: 'Red winter set', hat_winter_green: 'Green winter set', hat_winter_blue: 'Blue winter set',
     hat_fishbowl: 'Fishbowl', hat_skeleton: 'Skeleton',
-    wings_moth: 'Moth wings', wings_eagle: 'Eagle wings'
+    wings_moth: 'Moth wings', wings_eagle: 'Eagle wings',
+    /* одежда-ткань (фото IMG_3150: экран CLOTH) */
+    cloth_lavender: 'Lavender cloth', cloth_teal: 'Teal cloth', cloth_red: 'Red cloth',
+    cloth_berry: 'Berry cloth', cloth_fur: 'Purple fur coat', cloth_star: 'AIBROFIST tee'
   };
   function hat(ctx, id, w, h, face) {
     var r = w / 2, cx = w / 2, top = 0;
@@ -573,6 +576,55 @@
     ctx.strokeRect(-3, w + 2, w + 6, h - w + 1);
     ctx.restore();
   }
+  /* Пятиконечная звезда (для ткани cloth_star — фото IMG_3150: синее тело
+     с жёлтой звездой). Центр cx/cy, радиус r. */
+  function star(ctx, cx, cy, r) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rr = (i % 2) ? r * 0.45 : r;
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      if (i) ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+      else ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  /* Ткань-одежда (фото IMG_3150: экран CLOTH; фото IMG_3151: красное тело
+     вместо чёрного = «OSA ADDED CLOTHES!»). Красит тело фигурки — прямоугольник
+     под головой (в движке figure(): голова — круг d = w, тело от w + h*FIG_GAP).
+     Голова остаётся чёрной, как на фото-шутке «HOW DID YOU WEAR YOUR CLOTHES». */
+  function cloth(ctx, id, w, h) {
+    var top = w + h * 0.049, bh = h - top;
+    if (bh <= 0) return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, top, w, bh); ctx.clip();
+    var fill = id === 'cloth_lavender' ? '#c4b5fd'
+             : id === 'cloth_teal'     ? '#2dd4bf'
+             : id === 'cloth_red'      ? '#dc2626'
+             : id === 'cloth_berry'    ? '#6366f1'
+             : id === 'cloth_fur'      ? '#7c3aed'
+             : id === 'cloth_star'     ? '#3b82f6' : null;
+    if (!fill) { ctx.restore(); return; }
+    ctx.fillStyle = fill; ctx.fillRect(0, top, w, bh);
+    if (id === 'cloth_fur') {
+      /* фиолетовая ткань с зелёным ворсом по низу (фото: карточка с «травкой») */
+      ctx.fillStyle = '#4ade80';
+      for (var fx = 0; fx < w + 3; fx += 4) {
+        var fh = 3 + ((fx * 7) % 5);
+        ctx.fillRect(fx, h - fh, 2.2, fh);
+      }
+      ctx.fillRect(0, h - 2, w, 2);
+    } else if (id === 'cloth_star') {
+      /* жёлтая звезда и две строки текста — как на превью с фото IMG_3150 */
+      ctx.fillStyle = '#facc15';
+      star(ctx, w / 2, top + bh * 0.40, Math.min(w, bh) * 0.27);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '800 ' + Math.max(3, Math.round(h * 0.052)) + 'px Arial, Helvetica, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('AIBROFIST', w / 2, top + bh * 0.70);
+      ctx.fillText('COOL GAME', w / 2, top + bh * 0.87);
+    }
+    ctx.restore();
+  }
   // слои на фигурке: 'back' — до неё (плащ, крылья, свечение), 'front' — после (шляпа)
   function drawFig(ctx, c, w, h, face, layer, t) {
     if (!c) return;
@@ -587,7 +639,11 @@
       if (c.glow) ids(c.glow).forEach(function (id) { glow(ctx, w, h, t); });
       if (c.gear) ids(c.gear).forEach(function (id) { gear(ctx, id, w, h, face, t); });
       if (c.back) ids(c.back).forEach(function (id) { back(ctx, id, w, h, face, t); });
-    } else if (c.hat) ids(c.hat).forEach(function (id) { hat(ctx, id, w, h, face); });
+    } else {
+      /* ткань — на тело, под шляпу (фото IMG_3150/IMG_3151) */
+      if (c.cloth) ids(c.cloth).forEach(function (id) { cloth(ctx, id, w, h); });
+      if (c.hat) ids(c.hat).forEach(function (id) { hat(ctx, id, w, h, face); });
+    }
   }
   // след: список точек мира (последние позиции ног игрока), старые — бледнее
   function drawTrail(ctx, id, pts, t) {

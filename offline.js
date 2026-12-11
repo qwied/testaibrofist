@@ -154,9 +154,13 @@
     { id: 'hat_winter_red', slot: 'hat', price: 55 }, { id: 'hat_winter_green', slot: 'hat', price: 55 },
     { id: 'hat_winter_blue', slot: 'hat', price: 55 }, { id: 'hat_fishbowl', slot: 'hat', price: 100 },
     { id: 'hat_skeleton', slot: 'hat', price: 100 }, { id: 'wings_moth', slot: 'back', price: 160 },
-    { id: 'wings_eagle', slot: 'back', price: 180 }
+    { id: 'wings_eagle', slot: 'back', price: 180 },
+    /* одежда-ткань (фото IMG_3150/IMG_3151) — зеркало cosmShop.js */
+    { id: 'cloth_lavender', slot: 'cloth', price: 40 }, { id: 'cloth_teal', slot: 'cloth', price: 40 },
+    { id: 'cloth_red', slot: 'cloth', price: 40 }, { id: 'cloth_berry', slot: 'cloth', price: 50 },
+    { id: 'cloth_fur', slot: 'cloth', price: 80 }, { id: 'cloth_star', slot: 'cloth', price: 100 }
   ];
-  var COSM_SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear'];
+  var COSM_SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear', 'cloth'];
   function cosmOwned(u) { if (!Array.isArray(u.cosmOwned)) u.cosmOwned = []; return u.cosmOwned; }
   function cosmEquipped(u) { u.cosmEquipped = u.cosmEquipped || {}; return u.cosmEquipped; }
 
@@ -595,6 +599,15 @@
       if (!coinShow.reward) return Promise.resolve(response({ status: 'error', message: 'No coins are being given out right now' }));
       user.coins = Number(user.coins || 0) + 1; saveUser(user);
       return Promise.resolve(response({ status: 'success', coins: user.coins, left: 999 }));
+    }
+    /* Грядка (фото IMG_3154): +1 монета за сбор тыкв, не чаще раза в 3 секунды —
+       зеркало /coin/harvest в extras.js. */
+    if (path === '/coin/harvest') {
+      var hAt = user.harvestAt || 0;
+      if (Date.now() - hAt < 3000) return Promise.resolve(response({ status: 'error', message: 'Too fast' }));
+      user.harvestAt = Date.now();
+      user.coins = Number(user.coins || 0) + 1; saveUser(user);
+      return Promise.resolve(response({ status: 'success', coins: user.coins }));
     }
     if (path === '/update/set') {
       var seconds = Math.max(0, Math.min(10800, Number(data.seconds || 0)));

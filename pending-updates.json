@@ -480,6 +480,26 @@
     {
       "title": "Hall of Fame on the leaderboard",
       "text": "The leaderboard page now shows the Hall of Fame columns with local top authors, racers, hunters and levels instead of an empty block."
+    },
+    {
+      "title": "CLOTH - wear fabric on your body",
+      "text": "The Avatar page has a big CLOTH card like the old screenshots: your character preview on the left and fabric cards on the right - lavender, teal, red, berry, purple fur and the blue AIBROFIST tee with a yellow star. Each card has a yellow info button and a count. Wearing cloth dyes your body in the game - everyone sees it; take it off to return to the black silhouette."
+    },
+    {
+      "title": "Ladder and pumpkin patch in the editor",
+      "text": "Two new objects: the wooden Ladder - jump into it and hold up or down to climb, gravity waits while you climb; and the pumpkin patch - walk near it and the black bold [f] harvest hint appears, press F to collect the pumpkins for a coin, they regrow in half a minute. Both work in every mode and in offline play."
+    },
+    {
+      "title": "Four maps from the classic shots",
+      "text": "Farm House - the brown house with the roof and chimney, a ladder to the roof edge, two pumpkin patches and a pond. Candy Land - bright pink sky, black bars and layered orange platforms. Maze - green corridors with a pit, and the ladder out of the pit is already built. Sea - cyan sky, teal water to swim in, two brown boats and a dock with a ladder."
+    },
+    {
+      "title": "Night digging in the Sandbox",
+      "text": "The free-build yard has a Shovel and a Night tool. Dig holes in the ground and switch the yard to night - stars, moon and the classic argument: the passer-by says it's already night, and you answer Go away, I'm digging! Holes and the night are saved with your yard."
+    },
+    {
+      "title": "Modes row aligned",
+      "text": "The More modes row now keeps all five cards - Race, Murder Mystery, Team Battle, War and Party - in one even line instead of leaving Party alone on a second row."
     }
   ]
 }

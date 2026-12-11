@@ -185,8 +185,10 @@
                'supporters',
                'arcadeServer', 'achievements', 'reports', 'seasonEvent'];
   var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'brotower', 'crystaldefense', 'broarena', 'towerfall', 'park',
+    'farmhouse', 'candy', 'maze', 'sea',
     'training-c1', 'training-c2', 'training-c3', 'training-cp1', 'training-cp2', 'training-cp3',
-    'training-b1', 'training-b2', 'training-b3', 'training-bp1', 'training-bp2', 'training-bp3'];
+    'training-b1', 'training-b2', 'training-b3', 'training-bp1', 'training-bp2', 'training-bp3',
+    'training-t1', 'training-t2', 'training-t3'];
   var src = {}, cache = {};
   function env() {
     var sb = sandbox();
