@@ -12,331 +12,68 @@ body{
     background: #fff;
 }
 
-/*container*/
-.container{
-    max-width: 1024px;
-    margin: 0px auto;
-}
-
-/* ---- режимы: карточки как на фото-референсе IMG_3195 ----
-   Белая карточка с тонкой чёрной рамкой и мягким скруглением.
-   Внутри — плоская цветная иллюстрация: жёсткие края, сплошные
-   заливки, ни одного градиента (никакого «нейронного» размытия).
-   Внизу — белая плашка с названием режима, как на фотографии. */
+/* ---------- главная как на оригинале: белая страница и карточки режимов,
+   больше на ней ничего нет ---------- */
 .cards{
     width: 100%;
-    max-width: 1000px;
-    margin: 22px auto 0;
-    padding: 0 10px;
+    max-width: 1060px;
+    margin: 26px auto 0;
+    padding: 0 16px;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px 44px;
+}
+@media (max-width: 900px){
+    .cards{ gap: 28px 20px; }
 }
 @media (max-width: 640px){
-    .cards{ grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 6px; }
+    .cards{ grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 0 10px; margin-top: 16px; }
 }
 
-.cardContainer{ min-width: 0; }
-
-/* Ряд «More modes»: ровно пять карточек в одну линию — раньше пятая
-   («Party») оставалась одна во втором ряду, и сетка выглядела криво.
-   Пять в ряд — как карточки самого AIBROFIST: каждая своего цвета,
-   все одной ширины, ни одной сироты. На телефоне остаётся две колонки. */
-.cardsModes{ grid-template-columns: repeat(5, 1fr); }
-@media (max-width: 640px){
-    .cardsModes{ grid-template-columns: repeat(2, 1fr); }
-}
-
+/* карточка как на оригинале: белый фон, тонкая светлая рамка, рисунок
+   во всю ширину и белая плашка с названием внизу */
 .card{
     text-decoration: none;
     display: block;
     position: relative;
-    border: 2px solid #000;
-    border-radius: 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 3px;
     color: #000;
     background: #fff;
     overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
     transition: transform .12s ease, box-shadow .12s ease;
 }
 .card:hover{
     color: #000;
-    transform: translateY(-3px);
-    box-shadow: 0 6px 0 0 #000;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,.14);
 }
-.card:active{ transform: translateY(0); box-shadow: 0 2px 0 0 #000; }
+.card:active{ transform: translateY(0); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 
 .card svg{ display: block; width: 100%; height: auto; }
 
-/* подпись режима — белая плашка с чёрной рамкой поверх низа сцены (как на фото) */
+/* подпись режима — белая полоса внизу карточки с тонкой чертой сверху */
 .card .cardLabel{
-    position: absolute;
-    left: 50%;
-    bottom: 10px;
-    transform: translateX(-50%);
-    max-width: calc(100% - 16px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding: 6px 16px;
-    border: 2px solid #000;
-    border-radius: 9px;
-    background: #fff;
-    color: #000;
-    font-size: 14.5px;
-    font-weight: 800;
-    letter-spacing: .3px;
-    text-align: center;
-}
-
-/* живой счётчик игроков прямо на карточке режима: белый чип с рамкой */
-.cardOnline{
-    position: absolute;
-    top: 8px; right: 8px;
-    padding: 4px 9px;
-    border-radius: 8px;
-    border: 2px solid #000;
-    background: #fff;
-    color: #000;
-    font-size: 12px;
-    font-weight: 800;
-}
-
-/* ---------- главное меню (фото IMG_3165): ржаво-коричневая панель ----------
-   Логотип-стикер слева (белые буквы с чёрным контуром), справа — стикер
-   «Leave» с иконкой «i» (гостю — «Sign in / Sign up»). Ниже три большие
-   белые карточки с рисунком как на фото, под ними две таблетки
-   «JOIN ON DISCORD» и «Support on patreon». Цвет фона #8a3d1b взят
-   прямо с фотографии. */
-.menuHero{
-    max-width: 1000px;
-    margin: 18px auto 0;
-    padding: 16px 18px 20px;
-    border: 2px solid #000;
-    border-radius: 14px;
-    background: #8a3d1b;
-}
-.menuTop{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 18px;
-}
-/* белый стикер с «рваными» краями — как наклейка на фотографии */
-.sticker{
-    display: inline-block;
-    background: #fff;
-    padding: 8px 16px;
-    border-radius: 4px 14px 6px 16px / 12px 5px 14px 6px;
-    box-shadow: 1px 2px 0 rgba(0,0,0,.28);
-    text-decoration: none;
-}
-.brandSticker b{
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: .5px;
-    color: #fff;
-    -webkit-text-stroke: 1.6px #000;
-    text-shadow: 1.5px 1.5px 0 #000;
-    white-space: nowrap;
-}
-.authWrap{ display: flex; align-items: center; gap: 10px; min-width: 0; }
-.nickSticker{
-    border: 0; background: #fff; cursor: pointer;
-    padding: 9px 14px;
-    border-radius: 3px 12px 5px 14px / 10px 4px 12px 5px;
-    font: 800 14.5px/1.2 sans-serif; color: #111;
-    max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    box-shadow: 1px 2px 0 rgba(0,0,0,.28);
-}
-.nickSticker:hover{ color: #9c2f12; }
-.leaveSticker{
-    display: flex; align-items: center; gap: 9px;
-    border: 0; background: #fff; cursor: pointer;
-    padding: 8px 14px;
-    border-radius: 14px 4px 14px 6px / 6px 12px 4px 14px;
-    box-shadow: 1px 2px 0 rgba(0,0,0,.28);
-}
-.leaveSticker b{
-    font-size: 21px;
-    font-weight: 900;
-    letter-spacing: .4px;
-    color: #9c2f12;
-    white-space: nowrap;
-}
-.leaveSticker:hover b{ color: #6d2008; }
-.leaveSticker svg{ display: block; }
-/* три большие карточки режимов: белые, с «рисованно» неровными краями */
-.featCards{
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
-    max-width: 780px;
-    margin: 0 auto;
-}
-.featCard{
-    position: relative;
     display: block;
-    background: #fff;
-    border: 2px solid #141414;
-    overflow: hidden;
-    text-decoration: none;
-    color: #000;
-    transition: transform .12s ease, box-shadow .12s ease;
-}
-.featCard:nth-child(1){ border-radius: 3px 10px 4px 12px / 10px 4px 12px 5px; }
-.featCard:nth-child(2){ border-radius: 10px 4px 12px 4px / 4px 12px 5px 11px; }
-.featCard:nth-child(3){ border-radius: 4px 12px 5px 10px / 12px 5px 10px 4px; }
-.featCard:hover{
-    color: #000;
-    transform: translateY(-3px);
-    box-shadow: 0 6px 0 rgba(0,0,0,.35);
-}
-.featCard:active{ transform: translateY(0); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
-.featCard svg{ display: block; width: 100%; height: auto; }
-.featLbl{
-    display: block;
-    padding: 8px 6px 9px;
-    border-top: 2px solid #141414;
-    font-size: 13.5px;
-    font-weight: 800;
+    padding: 9px 6px 10px;
+    border-top: 1px solid #e5e5e5;
+    font-size: 15px;
+    font-weight: 700;
     letter-spacing: .2px;
     text-align: center;
     background: #fff;
     color: #000;
-}
-/* две белые таблетки под карточками (Discord / Patreon) */
-.menuPills{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
-    margin-top: 22px;
-    flex-wrap: wrap;
-}
-.menuPill{
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    background: #fff;
-    border: 1px solid rgba(0,0,0,.25);
-    border-radius: 9px;
-    padding: 8px 13px;
-    text-decoration: none;
-    color: #000;
-    box-shadow: 1px 2px 0 rgba(0,0,0,.28);
-    font-weight: 800;
-    font-size: 12.5px;
-    letter-spacing: .3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
-.menuPill:hover{ transform: translateY(-2px); }
-.menuPill svg{ flex: 0 0 auto; }
-@media (max-width:640px){
-    .menuHero{ margin: 10px 6px 0; padding: 12px 10px 16px; }
-    .menuTop{ margin-bottom: 12px; }
-    .brandSticker b{ font-size: 16px; -webkit-text-stroke-width: 1.2px; }
-    .sticker{ padding: 6px 10px; }
-    .nickSticker{ font-size: 12px; padding: 7px 10px; max-width: 130px; }
-    .leaveSticker{ padding: 6px 10px; gap: 6px; }
-    .leaveSticker b{ font-size: 14px; }
-    .leaveSticker svg{ width: 16px; height: 16px; }
-    .featCards{ gap: 10px; }
-    .featLbl{ font-size: 10.5px; padding: 6px 3px 7px; }
-    .menuPills{ gap: 8px; margin-top: 16px; }
-    .menuPill{ font-size: 10.5px; padding: 7px 10px; }
-    .card .cardLabel{ font-size: 12.5px; padding: 4px 10px; bottom: 8px; }
+@media (max-width: 640px){
+    .card .cardLabel{ font-size: 12.5px; padding: 7px 4px 8px; }
 }
 
-/* ---------- все разделы сайта на одном экране ---------- */
-.sections{ max-width: 1000px; margin: 26px auto 0; padding: 0 10px 26px; }
-.secTitle{
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: #000;
-    border-bottom: 3px solid #000;
-    display: inline-block;
-    padding-bottom: 4px;
-    margin: 0 0 12px 2px;
-}
-.secGrid{
-    display: grid;
-    grid-template-columns: repeat(auto-fill,minmax(168px,1fr));
-    gap: 10px;
-}
-.secTile{
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 12px 11px;
-    border-radius: 0;
-    background: #fff;
-    border: 2px solid #000;
-    box-shadow: none;
-    text-decoration: none;
-    color: #000;
-    font-weight: 700;
-    font-size: 12.5px;
-    transition: background .12s ease, color .12s ease, transform .12s ease;
-}
-.secTile:hover{ background: #000; color: #fff; transform: none; }
-.secTile svg{ flex: 0 0 auto; }
-.secTile .si{ display: flex; align-items: center; justify-content: center; width: 32px; height: 32px;
-    border-radius: 0; background: #fff; border: 2px solid #000; color: #000; }
-.secTile:hover .si{ background: #000; border-color: #fff; color: #fff; }
-.secTile span{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width:640px){
-    .sections{ padding: 0 10px 20px; }
-    .secGrid{ grid-template-columns: repeat(2,1fr); }
-    .secTile{ font-size: 12.5px; padding: 10px 9px; }
-}
-
-/* кнопка меню больше не отдельный элемент — вся навигация в сайдбаре */
-
-/* ---- популярные карты недели и игроки недели ---- */
-.weekTop{max-width:1000px;margin:22px auto 0;padding:0 10px}
-.weekTopT{font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;
-  border-bottom:3px solid #000;display:inline-block;padding-bottom:4px}
-.weekTopL{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.weekTopI{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:0;border:2px solid #000;
-  background:#fff;color:#000;text-decoration:none;box-shadow:4px 4px 0 0 #000;
-  transition:transform .12s ease,box-shadow .12s ease}
-.weekTopI:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 0 #000}
-.weekTopI b{font-size:20px;color:#000;width:22px;text-align:center}
-.weekTopI span{display:flex;flex-direction:column;font-weight:700;font-size:14px;min-width:0}
-.weekTopI i{font-style:normal;font-weight:500;font-size:12px;color:#595959}
-/* Лидеры недели: топ-10 игроков по монетам за 7 дней. */
-.weekPlayers{margin-top:22px}
-.weekPlayersR{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:0}
-.weekPlayersI{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:0;
-  border:2px solid #000;background:#fff;color:#000;text-decoration:none;
-  box-shadow:4px 4px 0 0 #000;transition:transform .12s ease,box-shadow .12s ease}
-.weekPlayersI:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 0 #000}
-.weekPlayersI b{font-size:17px;color:#000;min-width:20px;text-align:center}
-.weekPlayersI span{display:flex;flex-direction:column;font-weight:700;font-size:13.5px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.weekPlayersI i{font-style:normal;font-weight:600;font-size:11.5px;color:#595959}
-.weekPlayersI.meP{background:#000;color:#fff;box-shadow:4px 4px 0 0 #000}
-.weekPlayersI.meP i{color:#d9d9d9}
-.weekPlayersI.meP b{color:#fff}
-/* Баннер сезонного события: чёрная плашка, белый текст. */
-.eventBar{max-width:1000px;margin:22px auto 0;padding:0 10px}
-.eventBarI{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:0;border:3px solid #000;
-  background:#000;color:#fff;text-decoration:none;box-shadow:6px 6px 0 0 #000;
-  transition:transform .12s ease,box-shadow .12s ease}
-.eventBarI:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 0 #000}
-.eventBarI .evEgg{width:34px;height:44px;flex:0 0 auto;border-radius:50% 50% 50% 50% / 62% 62% 42% 42%;
-  background:#fff;position:relative;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
-.eventBarI .evEgg:before{content:'';position:absolute;left:8px;top:16px;width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.4);box-shadow:12px 6px 0 -1px rgba(0,0,0,.4)}
-.eventBarI .evTxt{display:flex;flex-direction:column;min-width:0}
-.eventBarI .evTxt b{font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
-.eventBarI .evTxt i{font-style:normal;font-size:13px;color:#d9d9d9}
-.eventBarI .evGo{margin-left:auto;font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;
-  background:#fff;color:#000;padding:9px 16px;border-radius:0;white-space:nowrap}
-/* Обучение новичков: оверлей из 4 шагов, строгая карточка. */
+/* Обучение новичков: оверлей из 4 шагов, появляется один раз. */
 #tutBox{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
   background:rgba(0,0,0,.55);padding:18px}
 #tutBox.open{display:flex}
@@ -355,36 +92,8 @@ body{
 .tutBtns button.go{background:#000;color:#fff}
 .tutBtns button.go:hover{background:#fff;color:#000}
 
-/* Support area (photo idea IMG_3195): «Support Us!» and «Join us!» —
-   little bros stand ON the buttons, a small speech tag hangs above each.
-   White rounded buttons with black border, colored brand icons. */
-.spArea{ max-width: 1000px; margin: 34px auto 0; padding: 0 10px;
-  display: flex; justify-content: center; align-items: flex-end; gap: 56px; flex-wrap: wrap; }
-.spCluster{ display: flex; flex-direction: column; align-items: center; }
-.spTag{ margin-bottom: 6px; padding: 5px 12px; border: 2px solid #000; border-radius: 8px;
-  background: #fff; color: #000; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
-.spBro{ display: block; margin-bottom: -4px; }
-.spRow{ display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.spBtn{ display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px;
-  border: 2px solid #000; border-radius: 9px; background: #fff; color: #000;
-  text-decoration: none; font-size: 13.5px; font-weight: 800; letter-spacing: .8px;
-  text-transform: uppercase; transition: background .12s ease, color .12s ease; }
-.spBtn:hover{ background: #000; color: #fff; }
-.spBtn svg{ flex: 0 0 auto; }
-@media (max-width:640px){ .spArea{ gap: 28px; margin-top: 26px; } }
-
-/* Bottom menu (photo idea IMG_3195): one white rounded bar with every
-   section, on the right — «Logs — updated on …»; below it a tiny gray
-   footer with support, terms, privacy and the copyright line. */
-.homeNav{ max-width:1000px; margin:30px auto 0; padding:0 10px; }
-.homeNavIn{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px;
-  padding:12px 18px; border:2px solid #000; border-radius:12px; background:#fff; }
-.homeNavIn a{ color:#000; text-decoration:none; font-size:13.5px; font-weight:700; }
-.homeNavIn a:hover{ text-decoration:underline; }
-.homeNavLogs{ margin-left:auto; font-size:12px; color:#595959; white-space:nowrap; }
-.homeNavLogs a{ color:#000; font-weight:700; }
-@media (max-width:640px){ .homeNavLogs{ margin-left:0; width:100%; } }
-.homeFoot{ max-width:1000px; margin:0 auto; padding:12px 10px 30px; text-align:center;
+/* Минимальный серый футер как на оригинале: документы и копирайт. */
+.homeFoot{ max-width:1060px; margin:0 auto; padding:40px 10px 30px; text-align:center;
   font-size:12.5px; color:#595959; line-height:1.8; }
 .homeFoot a{ color:#000; }
 </style>
@@ -393,7 +102,7 @@ body{
 <script src="device.js?v=241"></script>
         <script src="sound.js?v=240"></script>
         <link rel="stylesheet" type="text/css" href="mobile.css?v=243">
-        <link rel="stylesheet" href="ui.css?v=248">
+        <link rel="stylesheet" href="ui.css?v=249">
         <script src="theme.js?v=245"></script>
         <script src="menuMusic.js?v=1" defer></script>
         <link rel="icon" href="favicon.ico" sizes="any">
@@ -415,272 +124,195 @@ body{
 <body>
         <div class="container">
 
-                <!-- Главное меню (фото IMG_3165): ржаво-коричневая панель — стикер-логотип
-                     слева, справа «Leave» с иконкой «i» (гостю — «Sign in / Sign up»);
-                     три большие карточки Two Player Adventure / Hide and Seek / Sandbox
-                     с рисунком как на фото; под ними «JOIN ON DISCORD» и «Support on patreon». -->
-                <div class="menuHero">
-                  <div class="menuTop">
-                    <a class="sticker brandSticker" href="./"><b>AIBROFIST</b></a>
-                    <div class="authWrap">
-                      <button class="nickSticker" id="topbarAuth" type="button">Sign in / Sign up</button>
-                      <button class="leaveSticker" id="topbarLeave" type="button" style="display:none">
-                        <b data-i18n="leave">Leave</b>
-                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#000000" stroke-width="2"/><rect x="11" y="7" width="2" height="2.4" rx="1" fill="#000000"/><rect x="11" y="10.8" width="2" height="6.2" rx="1" fill="#000000"/></svg>
-                      </button>
+                <!-- Главная как на оригинале: только карточки режимов на белом листе.
+                     Первая тройка — как на классическом скриншоте (Two Player Adventure,
+                     Hide and Seek, Sandbox), следом Race и остальные режимы. -->
+                <div class="cards">
+                    <div class="cardContainer">
+                        <a href="adventure" class="card" data-mode="adventure">
+                          <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect y="250" width="400" height="50" fill="#000000"/>
+                            <circle cx="118" cy="104" r="27" fill="#000000"/>
+                            <rect x="92" y="132" width="52" height="120" rx="10" fill="#000000"/>
+                            <circle cx="282" cy="104" r="27" fill="#000000"/>
+                            <rect x="256" y="132" width="52" height="120" rx="10" fill="#000000"/>
+                            <circle cx="190" cy="168" r="9" fill="#000000"/>
+                            <circle cx="210" cy="178" r="7" fill="#000000"/>
+                          </svg>
+                          <span class="cardLabel" data-i18n="modeAdventure">Two Player Adventure</span>
+                        </a>
                     </div>
-                  </div>
-                  <div class="featCards">
-                    <a href="adventure" class="featCard" data-mode="adventure">
-                      <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                        <rect width="400" height="300" fill="#ffffff"/>
-                        <rect y="250" width="400" height="50" fill="#000000"/>
-                        <circle cx="118" cy="104" r="27" fill="#000000"/>
-                        <rect x="92" y="132" width="52" height="120" rx="10" fill="#000000"/>
-                        <circle cx="282" cy="104" r="27" fill="#000000"/>
-                        <rect x="256" y="132" width="52" height="120" rx="10" fill="#000000"/>
-                        <circle cx="200" cy="172" r="10" fill="#000000"/>
-                      </svg>
-                      <span class="featLbl" data-i18n="modeAdventure">Two Player Adventure</span>
-                    </a>
-                    <a href="hide-and-seek" class="featCard" data-mode="hideAndSeek">
-                      <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                        <rect width="400" height="300" fill="#ffffff"/>
-                        <rect y="264" width="400" height="36" fill="#c47a30"/>
-                        <circle cx="198" cy="150" r="13" fill="#000000"/>
-                        <rect x="187" y="162" width="22" height="88" rx="6" fill="#000000"/>
-                        <rect x="172" y="112" width="32" height="152" fill="#cf7f2e"/>
-                        <rect x="96" y="26" width="184" height="110" rx="26" fill="#3fae3f"/>
-                        <rect x="132" y="48" width="112" height="62" rx="22" fill="#4fbf4f"/>
-                        <circle cx="296" cy="180" r="14" fill="#000000"/>
-                        <rect x="282" y="193" width="28" height="71" rx="7" fill="#000000"/>
-                        <text x="296" y="156" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800" text-anchor="middle" fill="#000000">?</text>
-                      </svg>
-                      <span class="featLbl" data-i18n="hideAndSeek">Hide and Seek</span>
-                    </a>
-                    <a href="arcade?play=sandbox" class="featCard" data-mode="sandbox">
-                      <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                        <rect width="400" height="300" fill="#dff2fb"/>
-                        <rect y="272" width="400" height="28" fill="#3fae3f"/>
-                        <rect x="196" y="84" width="18" height="46" fill="#4a2f16"/>
-                        <circle cx="206" cy="72" r="9" fill="#9ca3af"/>
-                        <circle cx="220" cy="55" r="11" fill="#a8b0b8"/>
-                        <circle cx="238" cy="38" r="13" fill="#b6bec6"/>
-                        <rect x="50" y="112" width="206" height="18" fill="#4a2f16"/>
-                        <rect x="58" y="128" width="190" height="144" fill="#5b3a1e"/>
-                        <rect x="80" y="152" width="34" height="34" fill="#4a90d9"/>
-                        <path d="M97 152 v34 M80 169 h34" stroke="#dff2fb" stroke-width="3"/>
-                        <rect x="128" y="206" width="34" height="34" fill="#4a90d9"/>
-                        <path d="M145 206 v34 M128 223 h34" stroke="#dff2fb" stroke-width="3"/>
-                        <rect x="188" y="206" width="30" height="66" fill="#3a2410"/>
-                        <rect x="322" y="204" width="16" height="68" fill="#8a5a2b"/>
-                        <circle cx="330" cy="178" r="34" fill="#3fae3f"/>
-                        <circle cx="262" cy="238" r="8" fill="#000000"/>
-                        <rect x="256" y="246" width="12" height="26" fill="#000000"/>
-                        <circle cx="283" cy="243" r="7" fill="#000000"/>
-                        <rect x="278" y="250" width="10" height="22" fill="#000000"/>
-                        <circle cx="302" cy="247" r="6" fill="#000000"/>
-                        <rect x="298" y="253" width="8" height="19" fill="#000000"/>
-                      </svg>
-                      <span class="featLbl" data-i18n="modeSandbox">Sandbox</span>
-                    </a>
-                  </div>
-                  <div class="menuPills">
-                    <a class="menuPill" href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">
-                      <svg viewBox="0 0 24 24" width="17" height="17" fill="#5865F2" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-                      <span>JOIN ON DISCORD</span>
-                      <svg class="pillBro" viewBox="0 0 24 40" width="12" height="20" aria-hidden="true"><circle cx="12" cy="8" r="7" fill="#000000"/><rect x="8.6" y="17" width="6.8" height="23" fill="#000000"/></svg>
-                    </a>
-                    <a class="menuPill" href="supporters">
-                      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5" fill="#f96854"/><rect x="17.5" y="3" width="4" height="18" rx="1" fill="#f96854"/></svg>
-                      <span data-i18n="spPatreon">Support on patreon</span>
-                      <svg class="pillBro" viewBox="0 0 24 40" width="12" height="20" aria-hidden="true"><circle cx="12" cy="8" r="7" fill="#000000"/><rect x="8.6" y="17" width="6.8" height="23" fill="#000000"/></svg>
-                    </a>
-                  </div>
+                    <div class="cardContainer">
+                        <a href="hide-and-seek" class="card" data-mode="hideAndSeek">
+                          <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect y="264" width="400" height="36" fill="#c47a30"/>
+                            <circle cx="198" cy="150" r="13" fill="#000000"/>
+                            <rect x="187" y="162" width="22" height="88" rx="6" fill="#000000"/>
+                            <rect x="172" y="112" width="32" height="152" fill="#cf7f2e"/>
+                            <rect x="96" y="26" width="184" height="110" rx="26" fill="#3fae3f"/>
+                            <rect x="132" y="48" width="112" height="62" rx="22" fill="#4fbf4f"/>
+                            <circle cx="296" cy="180" r="14" fill="#000000"/>
+                            <rect x="282" y="193" width="28" height="71" rx="7" fill="#000000"/>
+                            <text x="296" y="156" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800" text-anchor="middle" fill="#000000">?</text>
+                          </svg>
+                          <span class="cardLabel" data-i18n="hideAndSeek">Hide and Seek</span>
+                        </a>
+                    </div>
+                    <div class="cardContainer">
+                        <a href="arcade?play=sandbox" class="card" data-mode="sandbox">
+                          <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                            <rect width="400" height="300" fill="#dff2fb"/>
+                            <rect y="272" width="400" height="28" fill="#3fae3f"/>
+                            <rect x="196" y="84" width="18" height="46" fill="#4a2f16"/>
+                            <circle cx="206" cy="72" r="9" fill="#9ca3af"/>
+                            <circle cx="220" cy="55" r="11" fill="#a8b0b8"/>
+                            <circle cx="238" cy="38" r="13" fill="#b6bec6"/>
+                            <rect x="50" y="112" width="206" height="18" fill="#4a2f16"/>
+                            <rect x="58" y="128" width="190" height="144" fill="#5b3a1e"/>
+                            <rect x="80" y="152" width="34" height="34" fill="#4a90d9"/>
+                            <path d="M97 152 v34 M80 169 h34" stroke="#dff2fb" stroke-width="3"/>
+                            <rect x="128" y="206" width="34" height="34" fill="#4a90d9"/>
+                            <path d="M145 206 v34 M128 223 h34" stroke="#dff2fb" stroke-width="3"/>
+                            <rect x="188" y="206" width="30" height="66" fill="#3a2410"/>
+                            <rect x="322" y="204" width="16" height="68" fill="#8a5a2b"/>
+                            <circle cx="330" cy="178" r="34" fill="#3fae3f"/>
+                            <circle cx="262" cy="238" r="8" fill="#000000"/>
+                            <rect x="256" y="246" width="12" height="26" fill="#000000"/>
+                            <circle cx="283" cy="243" r="7" fill="#000000"/>
+                            <rect x="278" y="250" width="10" height="22" fill="#000000"/>
+                            <circle cx="302" cy="247" r="6" fill="#000000"/>
+                            <rect x="298" y="253" width="8" height="19" fill="#000000"/>
+                          </svg>
+                          <span class="cardLabel" data-i18n="modeSandbox">Sandbox</span>
+                        </a>
+                    </div>
+                    <div class="cardContainer">
+                        <a href="race" class="card" data-mode="race">
+                          <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                            <rect width="400" height="300" fill="#ddf0fc"/>
+                            <circle cx="88" cy="52" r="16" fill="#ffffff"/>
+                            <circle cx="106" cy="50" r="12" fill="#ffffff"/>
+                            <circle cx="250" cy="42" r="14" fill="#ffffff"/>
+                            <circle cx="266" cy="44" r="10" fill="#ffffff"/>
+                            <path d="M0 260 Q120 200 220 214 T400 236 L400 300 L0 300 Z" fill="#3fae3f"/>
+                            <path d="M0 272 Q130 214 240 228 T400 250 L400 300 L0 300 Z" fill="#c47a30"/>
+                            <rect x="298" y="92" width="6" height="140" fill="#000000"/>
+                            <rect x="304" y="94" width="21" height="14" fill="#000000"/>
+                            <rect x="325" y="94" width="21" height="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                            <rect x="346" y="94" width="21" height="14" fill="#000000"/>
+                            <rect x="304" y="108" width="21" height="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                            <rect x="325" y="108" width="21" height="14" fill="#000000"/>
+                            <rect x="346" y="108" width="21" height="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                            <g transform="rotate(-6 150 190)">
+                                <circle cx="150" cy="137" r="15" fill="#000000"/>
+                                <rect x="136" y="151" width="28" height="60" rx="8" fill="#000000"/>
+                                <rect x="145" y="205" width="11" height="26" rx="5" fill="#000000" transform="rotate(30 150.5 211)"/>
+                                <rect x="145" y="205" width="11" height="26" rx="5" fill="#000000" transform="rotate(-24 150.5 211)"/>
+                            </g>
+                            <g transform="rotate(6 232 180)">
+                                <circle cx="232" cy="124" r="14" fill="#000000"/>
+                                <rect x="219" y="137" width="26" height="54" rx="7" fill="#000000"/>
+                                <rect x="227" y="185" width="10" height="25" rx="5" fill="#000000" transform="rotate(28 232 191)"/>
+                                <rect x="227" y="185" width="10" height="25" rx="5" fill="#000000" transform="rotate(-26 232 191)"/>
+                            </g>
+                            <path d="M96 176 h36 M84 198 h46" stroke="#8ec4e8" stroke-width="7" stroke-linecap="round" fill="none"/>
+                          </svg>
+                          <span class="cardLabel" data-i18n="race">Race</span>
+                        </a>
+                    </div>
+                    <div class="cardContainer">
+                        <a href="murder-mystery" class="card" data-mode="murder">
+                          <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                            <rect width="400" height="300" fill="#0e1630"/>
+                            <rect y="248" width="400" height="52" fill="#f472b6"/>
+                            <rect x="52" y="140" width="24" height="108" fill="#f472b6"/>
+                            <rect x="324" y="140" width="24" height="108" fill="#f472b6"/>
+                            <g stroke="#ffffff" stroke-width="3">
+                                <circle cx="246" cy="176" r="15" fill="#000000"/>
+                                <rect x="232" y="190" width="28" height="58" rx="7" fill="#000000"/>
+                            </g>
+                            <g stroke="#ffffff" stroke-width="3">
+                                <circle cx="168" cy="182" r="15" fill="#000000"/>
+                                <rect x="154" y="196" width="28" height="52" rx="7" fill="#000000"/>
+                            </g>
+                            <rect x="182" y="200" width="12" height="10" rx="2" fill="#374151"/>
+                            <path d="M194 200 h44 l-8 10 h-36 z" fill="#d1d5db"/>
+                          </svg>
+                          <span class="cardLabel" data-i18n="modeMurder">Murder Mystery</span>
+                        </a>
+                    </div>
+                    <div class="cardContainer">
+                        <a href="team-battle" class="card" data-mode="team">
+                          <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                            <rect width="400" height="300" fill="#fecaca"/>
+                            <rect x="200" width="200" height="300" fill="#bfdbfe"/>
+                            <rect y="258" width="400" height="42" fill="#000000"/>
+                            <circle cx="108" cy="130" r="17" fill="#dc2626"/>
+                            <rect x="91" y="146" width="34" height="112" rx="8" fill="#dc2626"/>
+                            <circle cx="292" cy="130" r="17" fill="#2563eb"/>
+                            <rect x="275" y="146" width="34" height="112" rx="8" fill="#2563eb"/>
+                            <text x="200" y="198" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="900" text-anchor="middle" fill="#000000">VS</text>
+                          </svg>
+                          <span class="cardLabel" data-i18n="modeTeam">Team Battle</span>
+                        </a>
+                    </div>
+                    <div class="cardContainer">
+                        <a href="war" class="card" data-mode="war">
+                          <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                            <rect width="400" height="300" fill="#e7d8b8"/>
+                            <rect y="258" width="400" height="42" fill="#8a6d3b"/>
+                            <rect x="42" y="168" width="72" height="92" fill="#b3a284"/>
+                            <rect x="42" y="168" width="72" height="14" fill="#c4b394"/>
+                            <rect x="286" y="146" width="66" height="114" fill="#b3a284"/>
+                            <rect x="286" y="146" width="66" height="14" fill="#c4b394"/>
+                            <circle cx="142" cy="172" r="15" fill="#000000"/>
+                            <rect x="128" y="186" width="28" height="72" rx="7" fill="#000000"/>
+                            <circle cx="258" cy="172" r="15" fill="#000000"/>
+                            <rect x="244" y="186" width="28" height="72" rx="7" fill="#000000"/>
+                            <rect x="146" y="152" width="34" height="13" rx="4" fill="#4b5563"/>
+                            <path d="M180 152 l16 6.5 -16 6.5 z" fill="#f97316"/>
+                            <rect x="220" y="152" width="34" height="13" rx="4" fill="#4b5563"/>
+                            <path d="M220 152 l-16 6.5 16 6.5 z" fill="#f97316"/>
+                            <path d="M200 96 l9 20 22 3 -16 15 5 22 -20 -11 -20 11 5 -22 -16 -15 22 -3 z" fill="#fb923c"/>
+                          </svg>
+                          <span class="cardLabel" data-i18n="modeWar">War</span>
+                        </a>
+                    </div>
+                    <div class="cardContainer">
+                        <a href="party" class="card" data-mode="party">
+                          <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
+                            <rect width="400" height="300" fill="#ffffff"/>
+                            <rect y="258" width="400" height="42" fill="#000000"/>
+                            <rect x="64" y="58" width="11" height="11" fill="#f97316" transform="rotate(20 69 63)"/>
+                            <rect x="322" y="66" width="11" height="11" fill="#3b82f6" transform="rotate(-15 327 71)"/>
+                            <rect x="120" y="104" width="10" height="10" fill="#f472b6" transform="rotate(40 125 109)"/>
+                            <rect x="272" y="44" width="10" height="10" fill="#facc15" transform="rotate(10 277 49)"/>
+                            <rect x="196" y="38" width="10" height="10" fill="#22c55e" transform="rotate(30 201 43)"/>
+                            <circle cx="92" cy="150" r="6" fill="#3b82f6"/>
+                            <circle cx="312" cy="136" r="6" fill="#f97316"/>
+                            <circle cx="246" cy="116" r="6" fill="#f472b6"/>
+                            <circle cx="160" cy="70" r="6" fill="#facc15"/>
+                            <g transform="rotate(-9 150 216)">
+                                <circle cx="150" cy="168" r="15" fill="#f97316"/>
+                                <rect x="136" y="182" width="28" height="76" rx="7" fill="#f97316"/>
+                            </g>
+                            <circle cx="200" cy="160" r="15" fill="#f472b6"/>
+                            <rect x="186" y="174" width="28" height="84" rx="7" fill="#f472b6"/>
+                            <g transform="rotate(9 250 216)">
+                                <circle cx="250" cy="168" r="15" fill="#3b82f6"/>
+                                <rect x="236" y="182" width="28" height="76" rx="7" fill="#3b82f6"/>
+                            </g>
+                          </svg>
+                          <span class="cardLabel" data-i18n="modeParty">Party</span>
+                        </a>
+                    </div>
                 </div>
 
-                <!-- Остальные режимы — второй ряд, в том же белом стиле карточек -->
-                <div style="max-width:1000px;margin:26px auto 0;padding:0 10px">
-                  <h2 class="secTitle" data-i18n="moreModes">More modes</h2>
-                </div>
-                <div class="cards cardsModes" style="margin-top:10px">
-                    <div class="cardContainer">
-                            <a href="race" class="card" data-mode="race">
-                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                                        <rect width="400" height="300" fill="#ddf0fc"/>
-                                        <rect y="256" width="400" height="44" fill="#3fae3f"/>
-                                        <rect y="256" width="400" height="8" fill="#2e8f2e"/>
-                                        <rect x="298" y="118" width="6" height="140" fill="#000000"/>
-                                        <rect x="304" y="120" width="21" height="14" fill="#000000"/>
-                                        <rect x="325" y="120" width="21" height="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
-                                        <rect x="346" y="120" width="21" height="14" fill="#000000"/>
-                                        <rect x="304" y="134" width="21" height="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
-                                        <rect x="325" y="134" width="21" height="14" fill="#000000"/>
-                                        <rect x="346" y="134" width="21" height="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
-                                        <g transform="rotate(14 210 200)">
-                                            <circle cx="210" cy="160" r="15" fill="#000000"/>
-                                            <rect x="196" y="174" width="28" height="62" rx="7" fill="#000000"/>
-                                        </g>
-                                        <rect x="222" y="206" width="34" height="13" rx="6" fill="#000000" transform="rotate(18 222 206)"/>
-                                        <rect x="166" y="216" width="34" height="13" rx="6" fill="#000000" transform="rotate(-24 166 216)"/>
-                                        <path d="M92 178 h36 M80 200 h46 M96 222 h30" stroke="#8ec4e8" stroke-width="7" stroke-linecap="round" fill="none"/>
-                                    </svg>
-                                    <div class="cardLabel" data-i18n="race">Race</div>
-                            </a>
-                    </div>
-                    <div class="cardContainer">
-                            <a href="murder-mystery" class="card" data-mode="murder">
-                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                                        <rect width="400" height="300" fill="#0e1630"/>
-                                        <rect y="248" width="400" height="52" fill="#f472b6"/>
-                                        <rect x="52" y="140" width="24" height="108" fill="#f472b6"/>
-                                        <rect x="324" y="140" width="24" height="108" fill="#f472b6"/>
-                                        <g stroke="#ffffff" stroke-width="3">
-                                            <circle cx="246" cy="176" r="15" fill="#000000"/>
-                                            <rect x="232" y="190" width="28" height="58" rx="7" fill="#000000"/>
-                                        </g>
-                                        <g stroke="#ffffff" stroke-width="3">
-                                            <circle cx="168" cy="182" r="15" fill="#000000"/>
-                                            <rect x="154" y="196" width="28" height="52" rx="7" fill="#000000"/>
-                                        </g>
-                                        <rect x="182" y="200" width="12" height="10" rx="2" fill="#374151"/>
-                                        <path d="M194 200 h44 l-8 10 h-36 z" fill="#d1d5db"/>
-                                    </svg>
-                                    <div class="cardLabel" data-i18n="modeMurder">Murder Mystery</div>
-                            </a>
-                    </div>
-                    <div class="cardContainer">
-                            <a href="team-battle" class="card" data-mode="team">
-                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                                        <rect width="400" height="300" fill="#fecaca"/>
-                                        <rect x="200" width="200" height="300" fill="#bfdbfe"/>
-                                        <rect y="258" width="400" height="42" fill="#000000"/>
-                                        <circle cx="108" cy="130" r="17" fill="#dc2626"/>
-                                        <rect x="91" y="146" width="34" height="112" rx="8" fill="#dc2626"/>
-                                        <circle cx="292" cy="130" r="17" fill="#2563eb"/>
-                                        <rect x="275" y="146" width="34" height="112" rx="8" fill="#2563eb"/>
-                                        <text x="200" y="198" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="900" text-anchor="middle" fill="#000000">VS</text>
-                                    </svg>
-                                    <div class="cardLabel" data-i18n="modeTeam">Team Battle</div>
-                            </a>
-                    </div>
-                    <div class="cardContainer">
-                            <a href="war" class="card" data-mode="war">
-                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                                        <rect width="400" height="300" fill="#e7d8b8"/>
-                                        <rect y="258" width="400" height="42" fill="#8a6d3b"/>
-                                        <rect x="42" y="168" width="72" height="92" fill="#b3a284"/>
-                                        <rect x="42" y="168" width="72" height="14" fill="#c4b394"/>
-                                        <rect x="286" y="146" width="66" height="114" fill="#b3a284"/>
-                                        <rect x="286" y="146" width="66" height="14" fill="#c4b394"/>
-                                        <circle cx="142" cy="172" r="15" fill="#000000"/>
-                                        <rect x="128" y="186" width="28" height="72" rx="7" fill="#000000"/>
-                                        <circle cx="258" cy="172" r="15" fill="#000000"/>
-                                        <rect x="244" y="186" width="28" height="72" rx="7" fill="#000000"/>
-                                        <rect x="146" y="152" width="34" height="13" rx="4" fill="#4b5563"/>
-                                        <path d="M180 152 l16 6.5 -16 6.5 z" fill="#f97316"/>
-                                        <rect x="220" y="152" width="34" height="13" rx="4" fill="#4b5563"/>
-                                        <path d="M220 152 l-16 6.5 16 6.5 z" fill="#f97316"/>
-                                        <path d="M200 96 l9 20 22 3 -16 15 5 22 -20 -11 -20 11 5 -22 -16 -15 22 -3 z" fill="#fb923c"/>
-                                    </svg>
-                                    <div class="cardLabel" data-i18n="modeWar">War</div>
-                            </a>
-                    </div>
-                    <div class="cardContainer">
-                            <a href="party" class="card" data-mode="party">
-                                    <svg viewBox="0 0 400 300" role="img" aria-hidden="true" focusable="false">
-                                        <rect width="400" height="300" fill="#ffffff"/>
-                                        <rect y="258" width="400" height="42" fill="#000000"/>
-                                        <rect x="64" y="58" width="11" height="11" fill="#f97316" transform="rotate(20 69 63)"/>
-                                        <rect x="322" y="66" width="11" height="11" fill="#3b82f6" transform="rotate(-15 327 71)"/>
-                                        <rect x="120" y="104" width="10" height="10" fill="#f472b6" transform="rotate(40 125 109)"/>
-                                        <rect x="272" y="44" width="10" height="10" fill="#facc15" transform="rotate(10 277 49)"/>
-                                        <rect x="196" y="38" width="10" height="10" fill="#22c55e" transform="rotate(30 201 43)"/>
-                                        <circle cx="92" cy="150" r="6" fill="#3b82f6"/>
-                                        <circle cx="312" cy="136" r="6" fill="#f97316"/>
-                                        <circle cx="246" cy="116" r="6" fill="#f472b6"/>
-                                        <circle cx="160" cy="70" r="6" fill="#facc15"/>
-                                        <g transform="rotate(-9 150 216)">
-                                            <circle cx="150" cy="168" r="15" fill="#f97316"/>
-                                            <rect x="136" y="182" width="28" height="76" rx="7" fill="#f97316"/>
-                                        </g>
-                                        <circle cx="200" cy="160" r="15" fill="#f472b6"/>
-                                        <rect x="186" y="174" width="28" height="84" rx="7" fill="#f472b6"/>
-                                        <g transform="rotate(9 250 216)">
-                                            <circle cx="250" cy="168" r="15" fill="#3b82f6"/>
-                                            <rect x="236" y="182" width="28" height="76" rx="7" fill="#3b82f6"/>
-                                        </g>
-                                    </svg>
-                                    <div class="cardLabel" data-i18n="modeParty">Party</div>
-                            </a>
-                    </div>
-                </div>
-                <!-- популярные карты недели (идея «топ-3 карты недели на главной»): по числу игр за 7 дней -->
-                <div class="weekTop" id="weekTop" style="display:none"></div>
-                <script>
-                (function () {
-                  var T = function (k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; };
-                  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-                  fetch('/getMapsForList?page=1&sortBy=hot', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
-                    var list = (d && d.maps || []).filter(function (m) { return m.plays > 0; }).slice(0, 3);
-                    var box = document.getElementById('weekTop');
-                    if (!list.length || !box) return;
-                    box.innerHTML = '<div class="weekTopT">' + esc(T('weekTop', 'Популярные на этой неделе')) + '</div><div class="weekTopL">'
-                      + list.map(function (m, i) {
-                          return '<a class="weekTopI" href="game?mode=' + encodeURIComponent(m.mapType === 'race' ? 'race' : 'hideAndSeek') + '&view=' + encodeURIComponent(m.mapName) + '&author=' + encodeURIComponent(m.author) + '">'
-                            + '<b>' + (i + 1) + '</b><span>' + esc(m.mapName) + '<i>' + esc(m.author) + ' · <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M6 4l14 8-14 8z"/></svg> ' + m.plays + '</i></span></a>';
-                        }).join('') + '</div>';
-                    box.style.display = '';
-                  }).catch(function () {});
-                })();
-                </script>
-                <!-- сезонное событие (идея «easter eggs on events»): зимние яйца
-                     и другие праздники — баннер ведёт в игру, счётчик найденных -->
-                <div class="eventBar" id="eventBar" style="display:none"></div>
-                <script>
-                (function () {
-                  var T = function (k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; };
-                  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-                  fetch('/event/info', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
-                    var ev = d && d.event;
-                    var box = document.getElementById('eventBar');
-                    if (!ev || !box) return;
-                    var days = Math.max(1, Math.ceil((d.msLeft || 0) / 86400000));
-                    var found = d.signed ? T('eventFound', 'You found {n} of {l} eggs today — {c} coins each')
-                        .replace('{n}', d.found || 0).replace('{l}', d.limit).replace('{c}', d.coinsPerEgg)
-                      : T('eventGuest', 'Find the hidden eggs on maps — {c} coins each')
-                        .replace('{c}', d.coinsPerEgg);
-                    box.innerHTML = '<a class="eventBarI" href="/game" style="background:#000000">'
-                      + '<span class="evEgg"></span><span class="evTxt"><b>' + esc(ev.name) + ' — ' + esc(T('eventEggHunt', 'Egg Hunt')) + '</b>'
-                      + '<i>' + esc(found) + ' · ' + esc(T('eventDays', '{n} days left').replace('{n}', days)) + '</i></span>'
-                      + '<span class="evGo">' + esc(T('eventJoin', 'Join the hunt')) + '</span></a>';
-                    box.style.display = '';
-                  }).catch(function () {});
-                })();
-                </script>
-                <!-- лидеры недели на главной (идея «weekly leaderboard displayed
-                     on the home page (photo reference)»): топ-10 по монетам за 7 дней -->
-                <div class="weekTop weekPlayers" id="weekPlayers" style="display:none"></div>
-                <script>
-                (function () {
-                  var T = function (k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; };
-                  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-                  fetch('/getLeaderboard?metric=coins&period=week&page=1', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
-                    var top = ((d && d.top) || []).filter(function (u) { return u.amount > 0; }).slice(0, 10);
-                    var box = document.getElementById('weekPlayers');
-                    if (!top.length || !box) return;
-                    var me = d.me && d.me.name;
-                    box.innerHTML = '<div class="weekTopT">' + esc(T('weekPlayers', 'Players of the week')) + '</div><div class="weekPlayersR">'
-                      + top.map(function (u, i) {
-                          return '<a class="weekPlayersI' + (me && u.name === me ? ' meP' : '') + '" href="users?name=' + encodeURIComponent(u.name) + '">'
-                            + '<b>' + (i + 1) + '</b><span>' + esc(u.name) + '<i>+' + u.amount + ' ' + esc(T('weekCoinsShort', 'coins / 7 days')) + '</i></span></a>';
-                        }).join('') + '</div>';
-                    box.style.display = '';
-                  }).catch(function () {});
-                })();
-                </script>
                 <!-- обучение новичков (идея «Add training for beginners»): 4 шага
-                     про управление, режимы, редактор и ежедневные награды -->
+                     про управление, режимы, редактор и ежедневные награды.
+                     Показывается один раз, поверх чистой главной ничего не занимает. -->
                 <div id="tutBox">
                   <div class="tutCard">
                     <h3 data-i18n="tutTitle">Welcome to AIBROFIST</h3>
@@ -723,148 +355,12 @@ body{
                   if (location.hash === '#tutorial') setTimeout(function () { step = 0; show(); box.classList.add('open'); }, 400);
                 })();
                 </script>
-                <!-- все разделы сайта на одном экране (идея #304 «поиск/видимость
-                     разделов в меню»): двенадцать плиток с иконками, ведущих на
-                     каждую страницу сайта — больше ничего не спрятано -->
-                <div class="sections" id="homeSections">
-                  <div class="secTitle" data-i18n="exploreAll">Everything on the site</div>
-                  <div class="secGrid">
-                        <a class="secTile" href="training"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2.5 3.5L16 11H5"/></svg></span><span data-i18n="training">Training</span></a>
-                        <a class="secTile" href="arcade"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h4M8 7v4"/><circle cx="15.5" cy="8.5" r=".9"/><circle cx="17.5" cy="10.5" r=".9"/><path d="M17 5H7a5 5 0 0 0-5 5.5C2 13.5 4 15 6 15c1.5 0 2.5-1 3-2h6c.5 1 1.5 2 3 2 2 0 4-1.5 4-4.5A5 5 0 0 0 17 5Z"/></svg></span><span data-i18n="arcade">Arcade</span></a>
-                        <a class="secTile" href="daily"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v11H4Z"/><path d="M12 10v11M4 10l2-3h12l2 3M12 7c-2 0-4-1-4-3 2 0 4 1 4 3Zm0 0c2 0 4-1 4-3-2 0-4 1-4 3Z"/></svg></span><span data-i18n="daily">Daily Reward</span></a>
-                        <a class="secTile" href="quests"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span data-i18n="quests">Quests</span></a>
-                        <a class="secTile" href="story"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2Z"/><path d="M4 17a2 2 0 0 1 2-2h13"/></svg></span><span data-i18n="story">Story Mode</span></a>
-                        <a class="secTile" href="clans"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><span data-i18n="clans">Clans</span></a>
-                        <a class="secTile" href="leaderboard"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></span><span data-i18n="leaderboard">Leaderboard</span></a>
-                        <a class="secTile" href="servers"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span><span data-i18n="servers">Servers</span></a>
-                        <a class="secTile" href="editor"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l4-1 12-12-3-3L4 17Z"/><path d="M14 6l3 3M3 21h8"/></svg></span><span data-i18n="mapEditor">Map Editor</span></a>
-                        <a class="secTile" href="mapsBrowser"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 6-4 2 2-6Z"/></svg></span><span data-i18n="mapsBrowser">Maps Browser</span></a>
-                        <a class="secTile" href="messages"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M9 12h.01M13 12h.01"/></svg></span><span data-i18n="messages">Messages</span></a>
-                        <a class="secTile" href="avatar"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span><span data-i18n="avatar">Avatar</span></a>
-                        <a class="secTile" href="avatar"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3 5.8.4-4.4 3.8 1.4 5.6L12 15.2 6.9 18l1.4-5.6L4 8.7l5.8-.4z"/></svg></span><span data-i18n="skinEditor">Skin Editor</span></a>
-                        <a class="secTile" href="skinsBrowser"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="8"/><rect x="13" y="4" width="8" height="8"/><rect x="3" y="14" width="8" height="6"/><rect x="13" y="14" width="8" height="6"/></svg></span><span data-i18n="skinsBrowser">Skins Browser</span></a>
-                        <a class="secTile" href="supporters"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.3-9A5.4 5.4 0 0 1 12 6.3 5.4 5.4 0 0 1 21.3 12c-1.8 4.4-9.3 9-9.3 9z"/></svg></span><span data-i18n="supporters">Supporters</span></a>
-                        <a class="secTile" href="logs"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span data-i18n="logs">Logs</span></a>
-                  </div>
-                </div>
 
-                <!-- Support area (photo idea IMG_3195): bros stand right ON the
-                     buttons, a speech tag hangs above each. Boosty + Patreon —
-                     "Support Us!" (orange bro), Discord — "Join Us!" (blue bro).
-                     Пока нет прямых ссылок на платформы, обе кнопки поддержки
-                     ведут на страницу Supporters (карточка ULTRA BRO). -->
-                <div class="spArea">
-                  <div class="spCluster">
-                    <span class="spTag" data-i18n="spSupportUs">Support Us!</span>
-                    <svg class="spBro" width="34" height="46" viewBox="0 0 34 46" aria-hidden="true" focusable="false">
-                      <circle cx="17" cy="11" r="9" fill="#f97316"/>
-                      <rect x="7" y="19" width="20" height="27" rx="6" fill="#f97316"/>
-                    </svg>
-                    <span class="spRow">
-                      <a class="spBtn" href="supporters">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="#f97316" aria-hidden="true"><path d="M12.3 2c1 4.2-4.6 6.2-4.6 11.2a6.3 6.3 0 0 0 12.6 0c0-3.2-2.1-5.2-3.2-7.4-1 2.1-2 2.7-2 5.3a2.6 2.6 0 0 1-5.2 0c0-4.4 3.3-6.3 2.4-9.1z"/></svg>
-                        <span data-i18n="spBoosty">Boosty</span>
-                      </a>
-                      <a class="spBtn" href="supporters">
-                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="14.5" cy="9.5" r="6.5" fill="#f97316"/><rect x="3.5" y="3" width="3.6" height="18" fill="#f97316"/></svg>
-                        <span data-i18n="spPatreon">Patreon</span>
-                      </a>
-                    </span>
-                  </div>
-                  <div class="spCluster">
-                    <span class="spTag" data-i18n="spJoinTag">Join Us!</span>
-                    <svg class="spBro" width="34" height="46" viewBox="0 0 34 46" aria-hidden="true" focusable="false">
-                      <circle cx="17" cy="11" r="9" fill="#3b82f6"/>
-                      <rect x="7" y="19" width="20" height="27" rx="6" fill="#3b82f6"/>
-                    </svg>
-                    <span class="spRow">
-                      <a class="spBtn" href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">
-                        <svg viewBox="0 0 24 24" width="17" height="17" fill="#5865F2" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-                        <span data-i18n="spDiscord">Discord</span>
-                      </a>
-                    </span>
-                  </div>
-                </div>
-
-                <div class="homeNav">
-                  <div class="homeNavIn">
-                    <a href="editor" data-i18n="mapEditor">Map editor</a>
-                    <a href="avatar" data-i18n="skinEditor">Skin editor</a>
-                    <a href="mapsBrowser" data-i18n="mapsBrowser">Maps browser</a>
-                    <a href="skinsBrowser" data-i18n="skinsBrowser">Skins browser</a>
-                    <a href="supporters" data-i18n="supporters">Supporters</a>
-                    <a href="team" data-i18n="teamTitle">Team</a>
-                    <a href="avatar" data-i18n="shop">Shop</a>
-                    <a href="avatar" data-i18n="avatar">Avatar</a>
-                    <a href="./#tutorial" data-i18n="navTutorial">Tutorial</a>
-                    <span class="homeNavLogs"><a href="logs" data-i18n="logs">Logs</a> — updated on Dec 11, 2026</span>
-                  </div>
-                </div>
                 <div class="homeFoot">
-                  <a href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">Support (Discord)</a> ·
                   <a href="terms" data-i18n="terms">Terms &amp; Conditions</a> ·
                   <a href="privacy" data-i18n="privacy">Privacy policy</a><br>
                   Copyright © 2026, aibrofist.online
                 </div>
-
-                <script>
-                /* живой счётчик онлайна: бейджи «N играют» прямо на карточках
-                   режимов (идея #1107) — видно, где сейчас людно. */
-                (function () {
-                  function T(k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; }
-                  fetch('/api/online', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
-                    if (!d || !d.total) return;
-                    var modes = d.modes || {};
-                    ['hideAndSeek', 'race'].forEach(function (m) {
-                      var rooms = modes[m] || {}, n = 0;
-                      Object.keys(rooms).forEach(function (r) { n += rooms[r].length; });
-                      if (!n) return;
-                      var card = document.querySelector('[data-mode="' + m + '"]');
-                      if (!card) return;
-                      var b = document.createElement('span');
-                      b.className = 'cardOnline';
-                      b.innerHTML = n + '<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true" style="margin-left:4px"><path d="M6 4l14 8-14 8z"/></svg>';
-                      card.appendChild(b);
-                    });
-                  }).catch(function () {});
-                })();
-                </script>
-
-                <script>
-                /* Главное меню (фото IMG_3165): гостю — «Sign in / Sign up», вошедшему —
-                   ник и красный стикер «Leave» с иконкой «i»: клик выходит из аккаунта
-                   (POST /logOut, как в shell.js). Ник ведёт в профиль. */
-                (function () {
-                  var btn = document.getElementById('topbarAuth');
-                  var leave = document.getElementById('topbarLeave');
-                  if (!btn || !leave) return;
-                  function paint(me) {
-                    var authed = me && !me.guest && me.name;
-                    if (authed) {
-                      btn.textContent = me.name;
-                      leave.style.display = '';
-                    } else {
-                      btn.textContent = 'Sign in / Sign up';
-                      leave.style.display = 'none';
-                    }
-                  }
-                  btn.addEventListener('click', function () {
-                    if (window.BF_ME && !BF_ME.guest) {
-                      location.href = 'users?name=' + encodeURIComponent(BF_ME.name);
-                      return;
-                    }
-                    if (window.bfOpenAuth) window.bfOpenAuth();
-                    else if (window.BFAuth && BFAuth.open) BFAuth.open();
-                  });
-                  leave.addEventListener('click', function () {
-                    fetch('/logOut', { method: 'POST', credentials: 'same-origin' })
-                      .then(function () { location.reload(); })
-                      .catch(function () { location.reload(); });
-                  });
-                  window.addEventListener('bf-shell-ready', function (e) { paint(e.detail); });
-                  if (window.BF_ME) paint(window.BF_ME);
-                })();
-                </script>
 
         </div>
 
@@ -877,7 +373,7 @@ body{
         <script src="coin.js?v=240"></script>
         <script src="skinRender.js?v=240"></script>
         <script src="skinAvatar.js?v=240" defer></script>
-        <script src="shell.js?v=250"></script>
+        <script src="shell.js?v=251"></script>
         <script src="profanity.js?v=240"></script>
         <script src="lobbyChat.js?v=242" defer></script>
 <script src="abuseShow.js?v=240" defer></script>

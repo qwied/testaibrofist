@@ -516,6 +516,10 @@
     {
       "title": "Smaller fixes",
       "text": "- The leaderboard and logs pages no longer request a stylesheet that does not exist."
+    },
+    {
+      "title": "Classic top bar and clean home page",
+      "text": "The site header is now a slim top bar like the classic game: logo on the left, Editor, Browser, Avatar and Shop as plain text links, coins, your avatar and a Menu button on the right. The old side panel is gone. The home page is a clean white sheet with just the mode cards - Two Player Adventure, Hide and Seek, Sandbox, Race and the rest. All other sections moved into the Menu dropdown, and the new orange i button holds news, support and legal links."
     }
   ]
 }

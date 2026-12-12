@@ -3,7 +3,8 @@
    рамки 2px, прямые углы, жёсткая тень-смещение у ключевых поверхностей,
    никакой размытости и серых полутонов в каркасе. Картинки режимов —
    цветные (исключение из монохрома, как обложки у brofist.io).
-   Одинаковая шапка и сетка на телефоне и на компьютере. */
+   Шапка — верхняя полоса, как на оригинале: логотип, текстовые пункты,
+   «Menu» с выпадающей панелью разделов и оранжевая «i». */
 
 :root{
   --ink:#000000; --muted:#595959; --line:#000000; --hair:#d9d9d9; --soft:#f2f2f2;
@@ -17,9 +18,7 @@
      (карточки режимов, обложки) жёсткую тень рисует их собственный CSS
      через 6px 6px 0 #000 — ровный чёрный сдвиг без размытия. */
   --shadow-sm:none; --shadow-md:none; --shadow-lg:none;
-  --hdr:56px; --sbw:248px;
-  /* на телефоне сайдбар не прячется, а сужается — см. медиа-запрос ниже */
-  --sbw-m:118px;
+  --hdr:56px;
   /* поверхность карточки/панели: в тёмной теме её переопределяет theme.js.
      Страницам стоит писать var(--panel), а не #fff, — тогда карточка сама
      станет тёмной в тёмной теме и не окажется белым пятном. */
@@ -29,14 +28,14 @@
      сейчас тема — цвет меняет сама переменная. */
   --hover: rgba(0,0,0,.07);
 
-  /* ---- боковая панель и плавающая обвязка ----
-     Белая панель с чёрной рамкой 2px справа, чёрные плашки активных
+  /* ---- шапка и выпадающие панели ----
+     Белая полоса с чёрной рамкой 2px снизу, чёрные плашки активных
      пунктов. Токены остались прежними по именам — тёмная тема ниже
      меняет их же. */
   --sb-bg:#ffffff; --sb-bg2:#f2f2f2; --sb-ink:#000000; --sb-muted:#595959;
   --sb-line:#000000; --sb-hover:#f0f0f0;
   --sb-brand:#000000;   /* логотип: чёрный на белой панели */
-  --sb-on2:#000000;     /* текст на --sb-bg2 (карточка награды, кнопка Messages) */
+  --sb-on2:#000000;     /* текст на --sb-bg2 */
 }
 /* тёмная тема: тот же строгий монохром наоборот — почти чёрный фон,
    светлые буквы, чёткие тёмные границы */
@@ -49,22 +48,64 @@ html[data-bf-mode="dark"]{
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   color:var(--ink);background:#ffffff;-webkit-text-size-adjust:100%}
 
-/* ---------- боковая панель (сайдбар) ---------- */
-/* На десктопе — неподвижная колонка слева во всю высоту; страница
-   сдвигается вправо на её ширину (см. body.bfHasSidebar ниже). На
-   мобильном превращается в узкую колонку (см. медиа-запрос). */
-.bfHead{position:fixed;top:0;left:0;bottom:0;z-index:70;width:var(--sbw);
-  background:var(--sb-bg);color:var(--sb-ink);border-right:2px solid var(--sb-line);
-  display:flex !important;flex-direction:column;gap:1px;
-  padding:12px 10px;box-sizing:border-box;overflow-y:auto}
+/* ---------- шапка: верхняя полоса как на оригинале ---------- */
+/* Фиксированная полоса во всю ширину: слева логотип, правее текстовые
+   пункты Editor / Browser / Avatar / Shop, в правом углу монеты, аватар,
+   «Menu» и оранжевая «i». Страница целиком лежит под ней. */
+.bfHead{position:fixed;top:0;left:0;right:0;z-index:70;
+  height:calc(var(--hdr) + env(safe-area-inset-top,0px));
+  padding:env(safe-area-inset-top,0px) 16px 0 16px;
+  background:var(--sb-bg);color:var(--sb-ink);border-bottom:2px solid var(--sb-line);
+  display:flex !important;align-items:center;gap:6px;box-sizing:border-box;overflow:visible}
 .bfHead > *{float:none !important}
+/* вся страница целиком лежит под фиксированной шапкой */
+body.bfHasSidebar{padding-top:calc(var(--hdr) + env(safe-area-inset-top,0px));
+  padding-right:env(safe-area-inset-right,0px)}
 .bfBrand{display:flex !important;align-items:center;gap:8px;text-decoration:none;
-  color:var(--sb-ink);flex:0 0 auto;white-space:nowrap;padding:4px 6px 10px}
-.bfBrand b{font-size:19px;letter-spacing:2px;color:var(--sb-brand);font-weight:800;text-transform:uppercase}
+  color:var(--sb-ink);flex:0 0 auto;white-space:nowrap;padding:0 6px 0 0}
+.bfBrand b{font-size:19px;letter-spacing:1.6px;color:var(--sb-brand);font-weight:800;text-transform:uppercase}
 .bfBrandMark{width:26px;height:26px;flex:0 0 auto;display:block}
-.bfNav{display:flex !important;flex-direction:column !important;gap:1px;flex:0 0 auto}
+
+/* текстовые пункты в самой шапке — простой текст, как на оригинале */
+.bfNav{display:flex !important;flex-direction:row !important;align-items:center;gap:2px;
+  margin-left:14px;flex:1 1 auto;min-width:0;overflow:hidden}
+.bfTopItem{display:flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;
+  padding:9px 14px;color:var(--sb-ink);text-decoration:none;font-family:inherit;
+  font-size:15px;font-weight:600;white-space:nowrap;transition:background .12s ease,color .12s ease}
+.bfTopItem:hover{background:var(--sb-hover);color:var(--ink)}
+.bfTopItem.on{font-weight:800;box-shadow:inset 0 -3px 0 var(--sb-ink)}
+
+.bfRight{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;min-width:0}
+#bfMenuBtn{font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.4px;
+  color:var(--sb-ink);background:none;border:0;cursor:pointer;padding:9px 14px;white-space:nowrap;
+  transition:background .12s ease,color .12s ease}
+#bfMenuBtn:hover{background:var(--sb-hover)}
+/* оранжевая круглая «i» — единственный цветной элемент шапки, как на
+   оригинале: новости, поддержка, документы */
+.bfInfoBtn{width:32px;height:32px;flex:0 0 auto;border-radius:50%;border:0;background:#f97316;color:#fff;
+  font-family:ui-sans-serif,system-ui,sans-serif;font-size:17px;font-weight:800;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0 0 2px}
+.bfInfoBtn:hover{filter:brightness(.9)}
+
+/* монеты — тихий чип у профиля */
+.bfCoin{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--gold);
+  font-size:14.5px;white-space:nowrap;padding:0 4px}
+.bfCoinIcon{width:16px;height:16px}
+/* Монета в интерфейсе — та же цветная картинка, что и предмет в игре:
+   это игровой предмет, а не украшение меню, поэтому серой её не делаем. */
+.bfCoinIcon{filter:none}
+
+/* строка профиля в шапке: круглый аватар + ник */
+.bfProfileRow{display:flex;align-items:center;gap:9px;cursor:pointer;padding:5px 8px;border-radius:0;
+  background:none;border:0;color:var(--sb-ink);font-family:inherit;max-width:220px}
+.bfProfileRow:hover{background:var(--sb-hover)}
+.bfProfileRow .bfAvatar{border:1px solid var(--sb-line);background:var(--sb-bg2)}
+.bfProfileName{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;min-width:0}
+
+/* ---------- пункты выпадающего Menu (значок + подпись + счётчик) ---------- */
 .bfNavItem{display:flex !important;align-items:center;gap:11px;background:none;border:none;
-  font:inherit;color:var(--sb-ink);padding:8px 10px;border-radius:0;cursor:pointer;
+  font-family:inherit;color:var(--sb-ink);padding:10px 14px;border-radius:0;cursor:pointer;
   text-decoration:none;white-space:nowrap;font-size:14px;font-weight:600;
   transition:background .12s ease,color .12s ease}
 .bfNavItem.bfHidden{display:none !important}
@@ -74,6 +115,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,san
 .bfSocial svg{opacity:1}
 .bfNavItem:hover{background:var(--sb-hover);color:var(--ink)}
 .bfNavItem.on{background:#000;color:#fff}
+.bfNavItem.on svg{opacity:1}
 /* Чёрный квадрат с числом у пункта меню: непрочитанные сообщения и новые
    карты друзей (см. shell.js). Он всегда есть в разметке и включается
    классом, поэтому появление счётчика не двигает сам пункт. В тёмной
@@ -83,81 +125,9 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,san
 .bfNavDot.on{display:block}
 html[data-bf-mode="dark"] .bfNavDot{background:#e7eaf0;color:#000000}
 .bfNavItem.on .bfNavDot{background:#fff;color:#000}
-.bfNavItem.on svg{opacity:1}
-.bfDailyCard{display:flex;align-items:center;gap:10px;margin:12px 2px;padding:10px 11px;
-  border-radius:0;border:1px solid var(--sb-line);background:var(--sb-bg);text-decoration:none;color:var(--sb-ink)}
-.bfDailyCard:hover{background:var(--sb-hover)}
-.bfDailyText{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
-.bfDailyText b{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--sb-on2)}
-.bfDailyText small{font-size:11.5px;color:var(--sb-muted);white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis}
-.bfChev{flex:0 0 auto;opacity:.55;display:flex}
-.bfSocial{display:flex;flex-direction:column;gap:1px;margin-top:7px;
-  padding-top:7px;border-top:1px solid var(--sb-line)}
-/* Переключатель языка: два одинаковых чипа EN/RU с надписями. Активный —
-   чёрная плашка с белой надписью. */
-.bfLangRow{display:flex;gap:6px;margin-top:7px;padding:7px 10px 0}
-.bfFlag{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;
-  padding:6px 8px;border-radius:0;
-  border:2px solid var(--sb-line);background:transparent;color:var(--sb-ink);cursor:pointer;
-  font:800 11px/1 ui-sans-serif,sans-serif;letter-spacing:1px}
-.bfFlag:hover{background:var(--sb-hover);color:var(--ink)}
-.bfFlag.on{background:#000;border-color:#000;color:#fff}
-html[data-bf-mode="dark"] .bfFlag.on{background:#e7eaf0;border-color:#e7eaf0;color:#000000}
-.bfBottom{margin-top:auto;padding-top:9px;border-top:1px solid var(--sb-line);
-  display:flex;flex-direction:column;gap:2px}
-.bfCoin{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--gold);
-  font-size:14.5px;white-space:nowrap;padding:7px 10px}
-.bfCoin svg:last-child{margin-left:auto}
-.bfCoin .bfCoinIcon{width:16px;height:16px}
-/* Монета в интерфейсе — та же цветная картинка, что и предмет в игре:
-   это игровой предмет, а не украшение меню, поэтому серой её не делаем. */
-.bfCoinIcon{filter:none}
-/* .bfAvatar сам по себе — общесайтовый «маленький круглый аватар»
-   (mobile.css задаёт ему фиксированный размер и форму круга), тут только
-   раскладка всей строки профиля вокруг него */
-.bfProfileRow{display:flex;align-items:center;gap:9px;cursor:pointer;padding:7px 10px;
-  border-radius:0;color:var(--sb-ink)}
-.bfProfileRow:hover{background:var(--sb-hover)}
-.bfProfileRow .bfAvatar{border:1px solid var(--sb-line);background:var(--sb-bg2)}
-.bfProfileName{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;flex:1 1 auto;min-width:0}
-
-/* Кнопка сворачивания сайдбара — только на компьютере (см. медиа-запрос
-   ниже). Стрелка — тот же ICONS.chevron, что и у строки профиля, просто
-   повёрнута: «‹» раскрытая панель (жми — свернёт), «›» свёрнутая. */
-.bfSideToggle{position:fixed;top:18px;z-index:71;width:26px;height:26px;border-radius:0;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
-  border:2px solid var(--sb-line);background:var(--panel);color:var(--sb-ink);
-  box-shadow:none;transition:left .2s ease}
-.bfSideToggle:hover{background:#000;color:#fff}
-.bfSideToggle svg{width:13px;height:13px;transition:transform .2s ease;transform:rotate(180deg)}
-body.bfSidebarCollapsed .bfSideToggle svg{transform:none}
-.bfHead{transition:transform .2s ease}
-body.bfHasSidebar{transition:padding-left .2s ease}
-@media (min-width:861px){
-  .bfSideToggle{left:calc(var(--sbw) - 13px)}
-  body.bfSidebarCollapsed .bfHead{transform:translateX(-100%)}
-  body.bfSidebarCollapsed.bfHasSidebar{padding-left:0}
-  body.bfSidebarCollapsed .bfSideToggle{left:10px}
-}
-
-/* Плавающей кнопки «Messages» больше нет (раздел переехал в меню, см.
-   shell.js). Стиль оставлен на время: у кого в браузере ещё лежит старый
-   shell.js, тот получит новую разметку и старый скрипт вперемешку. */
-.bfMsgFab{position:fixed;right:16px;bottom:16px;z-index:55;display:flex;align-items:center;
-  gap:8px;padding:12px 18px;border-radius:0;background:#000;color:#fff;
-  border:2px solid #000;text-decoration:none;font-size:14.5px;font-weight:700;
-  box-shadow:4px 4px 0 rgba(0,0,0,.25)}
-.bfMsgFab:hover{background:#fff;color:#000}
-
-/* сдвигаем содержимое страниц под неподвижный сайдбар (на мобильном
-   ширина другая — её переопределяет медиа-запрос ниже) */
-body.bfHasSidebar{padding-left:var(--sbw)}
 
 /* ---------- каркас страницы ---------- */
-.bfWrap{max-width:1080px;margin:0 auto;padding:16px 14px 90px 34px}
-@media (min-width:861px){ body.bfSidebarCollapsed .bfWrap{padding-left:14px} }
+.bfWrap{max-width:1080px;margin:0 auto;padding:16px 14px 90px}
 .bfTitle{font-size:24px;font-weight:800;margin:4px 0 2px;letter-spacing:.6px;text-transform:uppercase}
 .bfSub{color:var(--muted);font-size:14px;margin-bottom:14px}
 
@@ -238,7 +208,7 @@ body.bfHasSidebar{padding-left:var(--sbw)}
 .bfPager button:hover:not([disabled]){background:#000;border-color:#000;color:#fff}
 .bfPager button[disabled]{border-color:#bfbfbf;color:#b0b0b0;cursor:default}
 
-/* ---------- телефон ---------- */
+/* ---------- телефон: базовая сетка ---------- */
 @media (max-width:640px){
   .bfWrap{padding:12px 10px 90px}
   .bfTitle{font-size:19px}
@@ -249,12 +219,15 @@ body.bfHasSidebar{padding-left:var(--sbw)}
   .bfGrid{grid-template-columns:repeat(2,1fr)}
 }
 
-/* ---------- всплывающее меню профиля ----------
-   .bfDrop используется только для попапа профиля (Мой профиль/
-   Настройки/Выйти), открывается кликом по строке с ником внизу сайдбара. */
-.bfDrop{position:fixed;left:12px;bottom:78px;min-width:210px;background:var(--panel);
+/* ---------- выпадающие панели (Menu / «i» / профиль) ----------
+   Все три открываются из шапки и подвешены под ней у правого края.
+   Внутри — те же строгие белые карточки с чёрной рамкой. */
+.bfDrop{position:fixed;
+  top:calc(var(--hdr) + env(safe-area-inset-top,0px) + 8px);right:12px;
+  min-width:230px;background:var(--panel);
   border:2px solid #000;border-radius:0;box-shadow:6px 6px 0 0 #000;
-  padding:5px 0;z-index:95;display:none;max-height:calc(100vh - 100px);overflow-y:auto}
+  padding:5px 0;z-index:95;display:none;
+  max-height:calc(100vh - var(--hdr) - env(safe-area-inset-top,0px) - 24px);overflow-y:auto}
 .bfDrop.open{display:block}
 .bfDropItem{display:block;padding:12px 18px;color:var(--ink);text-decoration:none;
   cursor:pointer;font-size:15px;white-space:nowrap}
@@ -265,114 +238,56 @@ body.bfHasSidebar{padding-left:var(--sbw)}
   text-transform:uppercase;letter-spacing:1px}
 .bfDropOut{color:#dc2626}
 
-/* ---------- сайдбар на мобильном: та же колонка, только узже ----------
-   Панель стоит на месте и видна сразу, как на компьютере, — за счёт
-   уменьшенной ширины, отступов и шрифта, чтобы странице оставалось
-   место. Гамбургера нет вовсе. */
+/* панель Menu: все разделы столбиком, под ними Discord и EN/RU */
+.bfMenuDrop{width:280px}
+.bfMenuNav{display:flex;flex-direction:column}
+.bfMenuDrop .bfNavItem{width:100%}
+.bfMenuDrop .bfSocial{display:flex;flex-direction:column;margin:5px 0 0;
+  padding:7px 0 5px;border-top:1px solid var(--sb-line)}
+/* Переключатель языка: два одинаковых чипа EN/RU с надписями. Активный —
+   чёрная плашка с белой надписью. */
+.bfLangRow{display:flex;gap:6px;margin-top:5px;padding:8px 14px 6px;
+  border-top:1px solid var(--sb-line)}
+.bfFlag{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;
+  padding:7px 8px;border-radius:0;
+  border:2px solid var(--sb-line);background:transparent;color:var(--sb-ink);cursor:pointer;
+  font-family:ui-sans-serif,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px}
+.bfFlag:hover{background:var(--sb-hover);color:var(--ink)}
+.bfFlag.on{background:#000;border-color:#000;color:#fff}
+html[data-bf-mode="dark"] .bfFlag.on{background:#e7eaf0;border-color:#e7eaf0;color:#000000}
+
+/* ---------- телефон: шапка ---------- */
 @media (max-width:860px){
-  .bfSideToggle{display:none}
-  .bfHead{width:var(--sbw-m);padding:10px 5px;gap:1px}
-  body.bfHasSidebar{padding-left:var(--sbw-m)}
-  .bfBrand{padding:2px 4px 10px;gap:5px}
-  /* Ширину панели задаёт не длина пунктов, а логотип: «AIBROFIST» — 81px
-     против 71px у самого длинного слова «Leaderboard». Поэтому на
-     телефоне уменьшаем именно его, иначе панель нельзя сузить, ничего
-     не выбрасывая. */
-  .bfBrand b{font-size:12.5px;letter-spacing:.4px}
-  .bfBrandMark{width:20px;height:20px}
-  /* Подписи переносятся на вторую строку вместо обрезания: «Maps
-     Browser» и «Daily Reward» длиннее любого отдельного слова, и без
-     переноса панель пришлось бы держать под них широкой. Пункт остаётся
-     ростом с палец даже в одну строку. */
-  .bfNavItem{padding:8px 6px;font-size:12.5px;gap:7px;border-radius:0;
-    white-space:normal;line-height:1.25;min-height:36px}
-  .bfSocial{margin-top:7px;padding-top:7px}
-  .bfLangRow{padding:6px 6px 0;gap:4px}
-  .bfFlag{padding:5px 6px;font-size:10px}
-  .bfBottom{padding-top:8px}
-  .bfCoin{padding:6px 6px;font-size:13px;gap:5px}
-  /* Строка профиля — самая тесная в панели: аватар, ник и стрелка в один
-     ряд. Ужимаем аватар и промежуток, иначе даже «Sign in» у гостя не
-     помещается целиком (ник подлиннее по-прежнему обрезается многоточием
-     — так и задумано). */
-  .bfProfileRow{padding:6px 6px;gap:5px}
+  .bfHead{padding-left:10px;padding-right:10px;gap:5px}
+  .bfBrand b{font-size:16px;letter-spacing:.8px}
+  .bfBrandMark{width:22px;height:22px}
+  /* текстовые пункты шапки на телефоне убираем — все разделы и так
+     лежат в «Menu», а полоса остаётся узкой и ровной */
+  .bfNav{display:none !important}
+  .bfProfileRow{max-width:150px;padding:4px 6px;gap:6px}
   .bfProfileName{font-size:12.5px}
-  .bfProfileRow .bfAvatar{width:22px;height:22px}
-  /* меню профиля не должно уезжать под сайдбар */
-  .bfDrop{left:calc(var(--sbw-m) + 8px);right:8px;min-width:0}
-  /* каждый пиксель по краям — это ширина карточек рядом с панелью */
-  .bfWrap{padding-left:9px;padding-right:9px}
+  #bfMenuBtn{padding:9px 10px;font-size:14px}
+  .bfDrop{left:auto;right:8px;min-width:0}
+  .bfMenuDrop{width:min(320px,calc(100vw - 16px))}
 }
-/* Узкая колонка при совсем маленькой ширине съедала бы уже больше
-   половины экрана — там ужимаем ещё раз. */
-@media (max-width:370px){
-  :root{--sbw-m:106px}
-  .bfNavItem{font-size:11px;padding:7px 5px}
-  .bfBrand b{font-size:12px}
-  .bfProfileName{font-size:11.5px}
-  /* Стрелка-шеврон здесь только украшение: строки и так нажимаются
-     целиком, а её 14px — это разница между «Sign in» и «Sign i…». */
-  .bfProfileRow .bfChev,.bfCoin svg:last-child{display:none}
+@media (max-width:480px){
+  .bfProfileName{display:none}
 }
-/* ---------- безопасные зоны: вырез, «чёлка», полоска «домой» ----------
-   Страницы объявляют viewport-fit=cover — браузер больше сам не отодвигает
-   их от выреза, это делаем мы: сайдбар шире на левый вырез и отступает от
-   верхнего и нижнего края, страница — от правого выреза и от верха. Без
-   выреза env() даёт 0, поэтому на компьютере ничего не меняется. */
-.bfHead{width:calc(var(--sbw) + env(safe-area-inset-left,0px));
-  padding-top:calc(12px + env(safe-area-inset-top,0px));
-  padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  padding-left:calc(10px + env(safe-area-inset-left,0px))}
-body.bfHasSidebar{padding-left:calc(var(--sbw) + env(safe-area-inset-left,0px));
-  padding-right:env(safe-area-inset-right,0px);padding-top:env(safe-area-inset-top,0px)}
-@media (max-width:860px){
-  .bfHead{width:calc(var(--sbw-m) + env(safe-area-inset-left,0px));
-    padding:calc(10px + env(safe-area-inset-top,0px)) 5px calc(10px + env(safe-area-inset-bottom,0px))
-            calc(5px + env(safe-area-inset-left,0px))}
-  body.bfHasSidebar{padding-left:calc(var(--sbw-m) + env(safe-area-inset-left,0px))}
-  .bfDrop{left:calc(var(--sbw-m) + 8px + env(safe-area-inset-left,0px))}
-}
-/* палец: пункт меню, логотип-ссылка и строка профиля — не ниже 44px */
+/* палец: пункт шапки и меню, логотип и строка профиля — не ниже 44px */
 @media (pointer:coarse){
-  .bfNavItem,.bfBrand,.bfProfileRow{min-height:44px}
-}
-/* Телефон боком: в 360–430px высоты 12 пунктов по 44px столбиком не
-   влезают — Avatar, Settings и соцсети уходили за нижний край. Здесь
-   панель шире и в две колонки, а Discord — значком рядом с
-   логотипом: всё видно целиком и ничего не надо листать. */
-@media (orientation:landscape) and (max-height:500px){
-  .bfSideToggle{display:none}
-  .bfHead{display:grid !important;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr;
-    grid-template-areas:"brand social" "nav nav" "bottom bottom";align-content:stretch;gap:2px 4px;
-    width:calc(232px + env(safe-area-inset-left,0px));
-    padding:calc(6px + env(safe-area-inset-top,0px)) 6px calc(6px + env(safe-area-inset-bottom,0px))
-            calc(6px + env(safe-area-inset-left,0px))}
-  body.bfHasSidebar,body.bfSidebarCollapsed.bfHasSidebar{padding-left:calc(232px + env(safe-area-inset-left,0px))}
-  body.bfSidebarCollapsed .bfHead{transform:none}
-  .bfBrand{grid-area:brand;padding:0 4px;min-height:44px}
-  .bfBrand b{font-size:13px}
-  .bfNav{grid-area:nav;display:grid !important;grid-template-columns:1fr 1fr;gap:2px 4px}
-  .bfNavItem{min-height:44px;padding:4px 7px;font-size:12.5px;white-space:normal;line-height:1.2;border-radius:0}
-  .bfSocial{grid-area:social;flex-direction:row;margin:0;padding:0;border-top:none;gap:2px}
-  .bfSocial .bfNavItem{width:44px;justify-content:center;padding:0}
-  .bfSocial .bfNavItem span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .bfLangRow{display:none}
-  .bfBottom{grid-area:bottom;align-self:end;margin-top:0;padding-top:4px}
-  .bfProfileRow{min-height:44px;padding:4px 7px}
-  .bfDrop{left:calc(232px + 8px + env(safe-area-inset-left,0px));right:auto;bottom:8px;min-width:200px}
+  .bfTopItem,#bfMenuBtn,.bfProfileRow,.bfNavItem,.bfDropItem{min-height:44px}
 }
 
 /* Кнопки-гамбургера в разметке больше нет (см. shell.js). Правило
    оставлено на случай, если элемент придёт из старого кэша страницы. */
-.bfMenuBtn{display:none !important}
+.bfMenuBtnOld{display:none !important}
+.bfSideToggle{display:none !important}
 
-#bfUpd{position:fixed;left:14px;bottom:14px;z-index:56;padding:7px 11px;
+#bfUpd{position:fixed;right:14px;bottom:14px;z-index:56;padding:7px 11px;
   border-radius:0;background:#000;color:#fff;
   border:2px solid #000;
   font:700 12px system-ui,sans-serif;letter-spacing:.2px;pointer-events:none;
   box-shadow:4px 4px 0 rgba(0,0,0,.25)}
-#bfUpd{left:calc(var(--sbw-m) + 10px)}
-@media (min-width:861px){ #bfUpd{left:calc(var(--sbw) + 14px)} }
 
 /* Уведомление «вышла новая версия сайта» (shell.js): сверху по центру, поверх меню, под выпадающими окнами */
 #bfNewVer{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:10px;
@@ -385,8 +300,8 @@ body.bfHasSidebar{padding-left:calc(var(--sbw) + env(safe-area-inset-left,0px));
 /* ---------- тост «заявка в друзья» (shell.js) ----------
    Фото-идея IMG_3212: белая карточка на тёмном фоне, красное «Now»,
    чёрный текст «... sent you a friend request.». Липнет к левому нижнему
-   углу, над плашкой обновления, клик ведёт в Messages. */
-#frToast{position:fixed;left:14px;bottom:52px;z-index:96;display:flex;align-items:baseline;gap:10px;
+   углу, клик ведёт в Messages. */
+#frToast{position:fixed;left:14px;bottom:14px;z-index:96;display:flex;align-items:baseline;gap:10px;
   max-width:min(92vw,420px);padding:12px 16px;background:#fff;color:#000;border:2px solid #000;
   box-shadow:6px 6px 0 0 #000;font:600 14px/1.45 system-ui,sans-serif;
   opacity:0;transform:translateY(8px);pointer-events:none;
@@ -396,6 +311,3 @@ body.bfHasSidebar{padding-left:calc(var(--sbw) + env(safe-area-inset-left,0px));
   text-transform:uppercase;letter-spacing:.6px;flex:0 0 auto}
 #frToast span{min-width:0}
 #frToast b{font-weight:800}
-@media (max-width:860px){
-  #frToast{left:calc(var(--sbw-m) + 10px);bottom:14px;max-width:calc(100vw - var(--sbw-m) - 24px)}
-}

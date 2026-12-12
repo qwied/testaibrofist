@@ -52,8 +52,8 @@ const srv = http.createServer((req, res) => {
   ok(await lg.evaluate(() => document.querySelector('.bfBrand').getAttribute('href') === './' && document.querySelector('.mdBack').getAttribute('href') === './'),
     'логотип и «на главную» ведут на главную рядом со страницей, а не в корень сайта (на Pages сайт в подпапке)');
   await lg.click('.bfBrand');
-  ok(!!await until(async () => /\/(index\.html)?$/.test(new URL(lg.url()).pathname) && await lg.evaluate(() => document.querySelectorAll('.card[data-mode]').length === 7), 6000),
-    'клик по логотипу открывает главное меню с семью режимами', lg.url());
+  ok(!!await until(async () => /\/(index\.html)?$/.test(new URL(lg.url()).pathname) && await lg.evaluate(() => document.querySelectorAll('.card[data-mode]').length === 8), 6000),
+    'клик по логотипу открывает главное меню с восемью режимами', lg.url());
   await lg.close();
 
   console.log('Страница режима:');

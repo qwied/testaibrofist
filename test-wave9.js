@@ -78,8 +78,8 @@ function client(S) {
     console.log('Главная и игра:');
     const ix = await ctx.newPage(); ix.on('pageerror', e => errs.push('index: ' + e.message.slice(0, 200)));
     await ix.goto(S.base + '/');
-    const wt = await until(() => ix.evaluate(() => { const e = document.getElementById('weekTop'); return e && e.style.display !== 'none' ? e.textContent : null; }), 8000);
-    ok(wt && /Hot Run/.test(wt), 'на главной — популярные карты недели', wt);
+    const cards = await until(() => ix.evaluate(() => document.querySelectorAll('.card[data-mode]').length), 8000);
+    ok(cards === 8, 'на главной — 8 карточек режимов на чистом листе', cards);
     await ix.screenshot({ path: path.join(os.tmpdir(), 'wave9-index.png') });
     const ctx2 = await b.newContext(); await ctx2.addCookies([{ name: f2.cookie().split('=')[0], value: f2.cookie().split('=').slice(1).join('='), url: S.base }]);
     const g1 = await ctx.newPage(); g1.on('pageerror', e => errs.push('g1: ' + e.message.slice(0, 200)));

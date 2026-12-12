@@ -1,13 +1,14 @@
-/* AIBROFIST — единая боковая панель для всех страниц.
+/* AIBROFIST — единая шапка для всех страниц.
    Раньше шапок было две: собственная на моих страницах и вендорная на
    остальных. Они выглядели по-разному, а на части страниц ещё и
    дорисовывались скриптами — оттого меню то появлялось, то исчезало.
-   Теперь панель одна и строится здесь, а вендорная прячется.
+   Теперь шапка одна и строится здесь, а вендорная прячется.
 
-   С этой правки панель — не верхняя строка, а левый сайдбар (по образцу
-   присланного пользователем макета): пункты меню видны сразу, без
-   выпадающего «More». На мобильном сайдбар прячется за гамбургер и
-   выезжает поверх страницы. */
+   Шапка — верхняя полоса, как на оригинальном brofist.io: слева логотип,
+   правее простые текстовые пункты Editor / Browser / Avatar / Shop, в
+   правом углу — монеты, аватар и кнопка «Menu» с выпадающей панелью всех
+   разделов, за ней оранжевая кнопка «i» (новости, поддержка, документы).
+   Больше ничего на глазах нет: первый экран каждой страницы чистый. */
 (function () {
   'use strict';
 
@@ -255,23 +256,96 @@
     brand.href = homeUrl();
     head.appendChild(brand);
 
+    /* ---------- текстовые пункты в самой шапке: Editor / Browser /
+       Avatar / Shop — как на оригинале. Это НЕ .bfNavItem (те живут
+       в выпадающем Menu), чтобы счётчики и скрытие Messages работали
+       только со своим списком. ---------- */
     var nav = el('nav', 'bfNav');
-    NAV.forEach(function (l) { nav.appendChild(navItem(l, here)); });
+    var TOPNAV = [
+      { href: 'editor',      key: 'editor' },
+      { href: 'mapsBrowser', key: 'browser' },
+      { href: 'avatar',      key: 'avatar' },
+      { href: 'avatar',      key: 'shop', noHere: true }
+    ];
+    TOPNAV.forEach(function (l) {
+      var a = el('a', 'bfTopItem');
+      a.href = l.href;
+      if (!l.noHere && l.href.toLowerCase() === here) a.classList.add('on');
+      var label = document.createElement('span');
+      label.setAttribute('data-i18n', l.key);
+      label.textContent = T(l.key, { editor: 'Editor', browser: 'Browser', avatar: 'Avatar', shop: 'Shop' }[l.key]);
+      a.appendChild(label);
+      nav.appendChild(a);
+    });
     head.appendChild(nav);
 
-    /* Карточки Daily Reward в меню больше нет: само колесо и так стоит на
-       главной (dailyReward.js), а напоминание с отсчётом только занимало
-       место посреди списка разделов. Сама награда никуда не делась. */
+    var right = el('div', 'bfRight');
+
+    // монеты — тихий чип у профиля, цифру проставит loadMe()
+    var coinChip = el('span', 'bfCoin');
+    coinChip.id = 'bfHeadCoins';
+    coinChip.style.display = 'none';
+    coinChip.innerHTML = (window.BFCoin ? BFCoin.svg(16) : '') + ' <span>0</span>';
+    right.appendChild(coinChip);
+
+    // строка профиля: аватар + ник («Log in» у гостя), клик — меню профиля
+    var ava = el('button', 'bfProfileRow');
+    ava.id = 'bfHeadAvatar';
+    ava.type = 'button';
+    // .bfAvatar остаётся отдельным вложенным кружком — этот класс уже
+    // означает «маленький круглый аватар» по всему сайту (mobile.css)
+    var avaBox = el('span', 'bfAvatar');
+    var avaImg = document.createElement('img');
+    avaImg.className = 'bfAva';
+    avaImg.alt = '';
+    avaImg.src = defaultFace();
+    avaBox.appendChild(avaImg);
+    ava.appendChild(avaBox);
+    var nameSpan = document.createElement('span');
+    nameSpan.className = 'bfProfileName';
+    nameSpan.id = 'bfProfileName';
+    nameSpan.textContent = T('signin', 'Log in');
+    ava.appendChild(nameSpan);
+    right.appendChild(ava);
+
+    // кнопка «Menu» — открывает панель со всеми разделами сайта
+    var menuBtn = el('button', 'bfMenuBtn');
+    menuBtn.id = 'bfMenuBtn';
+    menuBtn.type = 'button';
+    menuBtn.setAttribute('data-i18n', 'menu');
+    menuBtn.textContent = T('menu', 'Menu');
+    right.appendChild(menuBtn);
+
+    // оранжевая круглая «i» как на оригинале: новости, поддержка, документы
+    var infoBtn = el('button', 'bfInfoBtn');
+    infoBtn.id = 'bfInfoBtn';
+    infoBtn.type = 'button';
+    infoBtn.setAttribute('aria-label', 'Info');
+    infoBtn.textContent = 'i';
+    right.appendChild(infoBtn);
+
+    head.appendChild(right);
+    document.body.insertBefore(head, document.body.firstChild);
+    document.body.classList.add('bfHasSidebar');
+
+    /* ---------- выпадающая панель «Menu»: все разделы, которые раньше
+       висели в сайдбаре. Пункты те же (.bfNavItem, со значками и
+       счётчиками непрочитанного), просто теперь они не занимают экран
+       постоянно, а появляются по клику. ---------- */
+    var menuDrop = el('div', 'bfDrop bfMenuDrop');
+    menuDrop.id = 'bfMenuDrop';
+    var menuNav = el('div', 'bfMenuNav');
+    NAV.forEach(function (l) { menuNav.appendChild(navItem(l, here)); });
+    menuDrop.appendChild(menuNav);
 
     var social = el('div', 'bfSocial');
     SOCIAL.forEach(function (l) {
       social.appendChild(navItem({ href: l.href, txt: l.txt, icon: l.icon, ext: true }, here));
     });
-    head.appendChild(social);
+    menuDrop.appendChild(social);
 
-    /* Переключатель EN/RU в сайдбаре. Цветные флаги больше не нужны:
-       строгий чёрно-белый интерфейс — два одинаковых серых чипа с
-       надписями, активный обведён чёрной рамкой. Сервер не нужен:
+    /* Переключатель EN/RU. Цветные флаги не нужны: два одинаковых чипа
+       с надписями, активный обведён чёрной рамкой. Сервер не нужен:
        выбор живёт в localStorage (см. i18n.js), а в аккаунте он всё
        равно сохранится через /i18n/set, когда сервер есть. */
     var langRow = el('div', 'bfLangRow');
@@ -280,7 +354,7 @@
       + '<span>EN</span></button>'
       + '<button class="bfFlag" data-lang="ru" type="button" title="Русский" aria-label="Русский">'
       + '<span>RU</span></button>';
-    head.appendChild(langRow);
+    menuDrop.appendChild(langRow);
 
     function paintLangFlags() {
       if (!window.I18N) return;
@@ -298,69 +372,27 @@
     window.addEventListener('bf-lang', paintLangFlags);
     paintLangFlags();
 
-    var bottom = el('div', 'bfBottom');
-    bottom.innerHTML =
-      '<div class="bfCoin" id="bfHeadCoins" style="display:none">'
-        + (window.BFCoin ? BFCoin.svg(16) : '') + ' <span>0</span>' + ICONS.chevron
-      + '</div>';
-    var ava = el('div', 'bfProfileRow');
-    ava.id = 'bfHeadAvatar';
-    // .bfAvatar остаётся отдельным вложенным кружком — этот класс уже
-    // означает «маленький круглый аватар» по всему сайту (mobile.css),
-    // а bfProfileRow — только раскладка всей строки (аватар+ник+стрелка)
-    var avaBox = el('div', 'bfAvatar');
-    var avaImg = document.createElement('img');
-    avaImg.className = 'bfAva';
-    avaImg.alt = '';
-    avaImg.src = defaultFace();
-    avaBox.appendChild(avaImg);
-    ava.appendChild(avaBox);
-    var nameSpan = document.createElement('span');
-    nameSpan.className = 'bfProfileName';
-    nameSpan.id = 'bfProfileName';
-    nameSpan.textContent = T('signin', 'Log in');
-    ava.appendChild(nameSpan);
-    ava.insertAdjacentHTML('beforeend', '<span class="bfChev">' + ICONS.chevron + '</span>');
-    bottom.appendChild(ava);
-    head.appendChild(bottom);
+    document.body.appendChild(menuDrop);
 
-    document.body.insertBefore(head, document.body.firstChild);
-    document.body.classList.add('bfHasSidebar');
+    /* ---------- выпадающая панель «i»: куда смотреть, если что-то
+       сломалось или хочется поддержать проект ---------- */
+    var infoDrop = el('div', 'bfDrop bfInfoDrop');
+    infoDrop.id = 'bfInfoDrop';
+    [
+      { href: 'logs',       key: 'logs',       fb: 'News & updates' },
+      { href: 'supporters', key: 'supporters', fb: 'Supporters' },
+      { href: 'terms',      key: 'terms',      fb: 'Terms & Conditions' },
+      { href: 'privacy',    key: 'privacy',    fb: 'Privacy policy' }
+    ].forEach(function (l) {
+      var a = el('a', 'bfDropItem');
+      a.href = l.href;
+      a.setAttribute('data-i18n', l.key);
+      a.textContent = T(l.key, l.fb);
+      infoDrop.appendChild(a);
+    });
+    document.body.appendChild(infoDrop);
 
-    /* Выдвижной панели с гамбургером больше нет. На телефоне сайдбар
-       стоит на месте узкой колонкой и виден сразу — как на компьютере,
-       только уже (см. --sbw-m в ui.css). Прятать его за кнопкой значило
-       прятать от игрока половину игры. */
-
-    /* Кнопка сворачивания — только на компьютере (см. .bfSideToggle в
-       ui.css, там же она скрыта на телефоне). Это не тот гамбургер, что
-       убрали выше: тут панель видна по умолчанию, сворачивает её сам
-       игрок по своей инициативе, и кнопка всегда остаётся на виду —
-       свернуть и развернуть можно в любой момент, а не только найти вход. */
-    var sideToggle = el('button', 'bfSideToggle');
-    sideToggle.id = 'bfSideToggle';
-    sideToggle.type = 'button';
-    sideToggle.setAttribute('aria-label', 'Toggle sidebar');
-    sideToggle.innerHTML = ICONS.chevron;
-    document.body.appendChild(sideToggle);
-
-    var sidebarCollapsed = false;
-    try { sidebarCollapsed = localStorage.getItem('bfSidebarCollapsed') === '1'; } catch (e) {}
-    function applySidebarCollapsed(v) {
-      sidebarCollapsed = v;
-      document.body.classList.toggle('bfSidebarCollapsed', v);
-      try { localStorage.setItem('bfSidebarCollapsed', v ? '1' : '0'); } catch (e) {}
-    }
-    applySidebarCollapsed(sidebarCollapsed);
-    sideToggle.addEventListener('click', function () { applySidebarCollapsed(!sidebarCollapsed); });
-
-    /* Плавающей кнопки «Messages» больше нет: она висела в правом нижнем
-       углу поверх страницы и на телефоне закрывала то, что под ней, —
-       кнопку Story Mode на странице Race, PLAY и оценки в Maps Browser,
-       стрелку листания в таблице лидеров. Раздел переехал в боковое
-       меню, которое теперь и так всегда на экране. */
-
-    // ---------- меню профиля ----------
+    /* ---------- меню профиля ---------- */
     var prof = el('div', 'bfDrop bfProf');
     prof.id = 'bfProf';
     document.body.appendChild(prof);
@@ -371,8 +403,25 @@
       fillProfile(prof);
       prof.classList.toggle('open');
     };
+    menuBtn.onclick = function (e) {
+      e.stopPropagation();
+      var open = menuDrop.classList.contains('open');
+      closeAll(menuDrop);
+      menuDrop.classList.toggle('open', !open);
+    };
+    infoBtn.onclick = function (e) {
+      e.stopPropagation();
+      var open = infoDrop.classList.contains('open');
+      closeAll(infoDrop);
+      infoDrop.classList.toggle('open', !open);
+    };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAll(null);
+    });
 
     document.addEventListener('click', function () { closeAll(null); });
+    menuDrop.addEventListener('click', function (e) { e.stopPropagation(); });
+    infoDrop.addEventListener('click', function (e) { e.stopPropagation(); });
     prof.addEventListener('click', function (e) { e.stopPropagation(); });
 
     return head;
