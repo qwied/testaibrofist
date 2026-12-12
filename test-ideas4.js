@@ -74,9 +74,9 @@ function get(port, p, cb) {
     ok(/accent: '#e7eaf0'/.test(th), 'в тёмной теме акцент — почти белый (монохром)');
     ok(/--blue:#000000/.test(ui), 'ui.css держит тот же акцент до загрузки темы (строгий чёрный)');
     ok(/--grad:#000000/.test(ui), 'в токенах акцент — сплошной цвет без градиента');
-    ok(/ICONS\.trophy/.test(sh) && /ICONS\.gear/.test(sh), 'у пунктов меню есть иконки');
+    ok(!/ICONS\./.test(sh), 'пункты меню — чистый текст без иконок, как в оригинале');
     ok(/key: 'servers'/.test(sh), 'Servers в меню сайта');
-    ok(/bfTopItem/.test(sh) && /bfMenuBtn/.test(sh) && /bfInfoBtn/.test(sh), 'шапка как на оригинале: текстовые пункты, «Menu» и «i»');
+    ok(/bfTopItem/.test(sh) && /bfMenuBtn/.test(sh) && /bfMenuOverlay/.test(sh) && /bfMenuCross/.test(sh), 'шапка как на оригинале: текстовые пункты и «Menu» — модальное окно с крестиком');
     ok(/href: 'arcade'/.test(sh) && /href: 'clans'/.test(sh), 'все разделы — в выпадающем Menu (№304)');
     ok(/cardLabel/.test(idx), 'карточки режимов с подписями');
     ok(/class="card" data-mode="adventure"/.test(idx) && /class="card" data-mode="party"/.test(idx), 'на главной 8 карточек режимов в одном стиле');

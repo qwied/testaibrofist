@@ -1718,7 +1718,7 @@
     partyRule3: "Build Battle: build a model on the theme on a 12 x 12 grid in a minute, then rate everyone else's models from 1 to 5 stars.",
     partyRule4: "Mixed rounds: Hide and Seek, Zombie Apocalypse, Cops and Robbers, Murder Mystery or War on a random map. The best player of a mini-game wins coins.",
     partyRuleStart: "Starts with 2 players. Until then the room waits for players, and you can run around the map.",
-    modeAdventure: "Adventure",
+    modeAdventure: "Two Player Adventure",
     modeQuest: "Bro Tower",
     modeDefense: "Crystal Defense",
     clsWarrior: "Warrior",

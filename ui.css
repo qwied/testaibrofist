@@ -1,10 +1,10 @@
 /* ======= Общая оболочка страниц AIBrofist =======
-   Единый СТРОГИЙ чёрно-белый стиль всего сайта: белый лист, чёрные
-   рамки 2px, прямые углы, жёсткая тень-смещение у ключевых поверхностей,
-   никакой размытости и серых полутонов в каркасе. Картинки режимов —
-   цветные (исключение из монохрома, как обложки у brofist.io).
-   Шапка — верхняя полоса, как на оригинале: логотип, текстовые пункты,
-   «Menu» с выпадающей панелью разделов и оранжевая «i». */
+   Оболочка повторяет оригинальный brofist.io один в один: светло-серая
+   полоса-шапка 50px без рамки, простые чёрные текстовые пункты, круглая
+   аватарка справа и кнопка «Menu», открывающая модальное окно со всеми
+   разделами (тёмный фон, белая карточка, красный крестик, кнопки с
+   голубой рамкой #2196F3). Контент страниц лежит на белом листе; внутри
+   страниц действует строгий чёрно-белый стиль сайта. */
 
 :root{
   --ink:#000000; --muted:#595959; --line:#000000; --hair:#d9d9d9; --soft:#f2f2f2;
@@ -14,11 +14,15 @@
      (рейтинг «+/-», ошибки), а не украшают. */
   --blue:#000000; --blue-deep:#000000; --green:#15803d; --red:#dc2626; --gold:#000000;
   --grad:#000000;
+  /* акцент шапки/меню — как в оригинале brofist.io: голубые рамки кнопок
+     в меню-окне и голубой цвет пунктов при наведении */
+  --bf-accent:#2196F3;
   /* Плоский стиль: мягких теней нет вовсе. Ключевым поверхностям
      (карточки режимов, обложки) жёсткую тень рисует их собственный CSS
      через 6px 6px 0 #000 — ровный чёрный сдвиг без размытия. */
   --shadow-sm:none; --shadow-md:none; --shadow-lg:none;
-  --hdr:56px;
+  /* высота шапки — ровно 50px, как у оригинала */
+  --hdr:50px;
   /* поверхность карточки/панели: в тёмной теме её переопределяет theme.js.
      Страницам стоит писать var(--panel), а не #fff, — тогда карточка сама
      станет тёмной в тёмной теме и не окажется белым пятном. */
@@ -29,63 +33,60 @@
   --hover: rgba(0,0,0,.07);
 
   /* ---- шапка и выпадающие панели ----
-     Белая полоса с чёрной рамкой 2px снизу, чёрные плашки активных
-     пунктов. Токены остались прежними по именам — тёмная тема ниже
-     меняет их же. */
-  --sb-bg:#ffffff; --sb-bg2:#f2f2f2; --sb-ink:#000000; --sb-muted:#595959;
-  --sb-line:#000000; --sb-hover:#f0f0f0;
-  --sb-brand:#000000;   /* логотип: чёрный на белой панели */
+     Светло-серая полоса #f5f5f5 без рамки — один в один с оригиналом.
+     Токены остались прежними по именам — тёмная тема ниже меняет их же. */
+  --sb-bg:#f5f5f5; --sb-bg2:#ececec; --sb-ink:#000000; --sb-muted:#595959;
+  --sb-line:#000000; --sb-hover:rgba(33,150,243,.10);
+  --sb-brand:#000000;   /* логотип: чёрный на серой полосе */
   --sb-on2:#000000;     /* текст на --sb-bg2 */
 }
-/* тёмная тема: тот же строгий монохром наоборот — почти чёрный фон,
-   светлые буквы, чёткие тёмные границы */
+/* тёмная тема: тот же приём наоборот — тёмная полоса, светлые буквы */
 html[data-bf-mode="dark"]{
   --sb-bg:#13161c; --sb-bg2:#1f252f; --sb-ink:#e7eaf0; --sb-muted:#98a1b0;
   --sb-line:#333a46; --sb-hover: rgba(255,255,255,.07);
   --sb-brand:#e7eaf0; --sb-on2:#e7eaf0;
+  --bf-accent:#4da3ff;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+body{margin:0;font-family:sans-serif;
   color:var(--ink);background:#ffffff;-webkit-text-size-adjust:100%}
 
-/* ---------- шапка: верхняя полоса как на оригинале ---------- */
-/* Фиксированная полоса во всю ширину: слева логотип, правее текстовые
-   пункты Editor / Browser / Avatar / Shop, в правом углу монеты, аватар,
-   «Menu» и оранжевая «i». Страница целиком лежит под ней. */
+/* ---------- шапка: светло-серая полоса 50px, как у оригинала ---------- */
+/* Слева кулак-логотип впритык к краю и название, правее простые текстовые
+   пункты Editor / Browser / Avatar / Shop, в правом углу монеты, круглая
+   аватарка и «Menu». Никаких рамок, плашек и кнопок-«иконок». */
 .bfHead{position:fixed;top:0;left:0;right:0;z-index:70;
   height:calc(var(--hdr) + env(safe-area-inset-top,0px));
-  padding:env(safe-area-inset-top,0px) 16px 0 16px;
-  background:var(--sb-bg);color:var(--sb-ink);border-bottom:2px solid var(--sb-line);
-  display:flex !important;align-items:center;gap:6px;box-sizing:border-box;overflow:visible}
+  padding:env(safe-area-inset-top,0px) 10px 0 0;
+  background:var(--sb-bg);color:var(--sb-ink);
+  display:flex !important;align-items:center;gap:2px;box-sizing:border-box;overflow:visible}
 .bfHead > *{float:none !important}
 /* вся страница целиком лежит под фиксированной шапкой */
 body.bfHasSidebar{padding-top:calc(var(--hdr) + env(safe-area-inset-top,0px));
   padding-right:env(safe-area-inset-right,0px)}
-.bfBrand{display:flex !important;align-items:center;gap:8px;text-decoration:none;
-  color:var(--sb-ink);flex:0 0 auto;white-space:nowrap;padding:0 6px 0 0}
-.bfBrand b{font-size:19px;letter-spacing:1.6px;color:var(--sb-brand);font-weight:800;text-transform:uppercase}
-.bfBrandMark{width:26px;height:26px;flex:0 0 auto;display:block}
+/* бренд: кулак 50x50 встык к левому краю (как brand-icon оригинала),
+   следом название жирным чёрным */
+.bfBrand{display:flex !important;align-items:center;flex:0 0 auto;padding:0;margin:0}
+.bfBrandMark{width:calc(var(--hdr) + env(safe-area-inset-top,0px) - env(safe-area-inset-top,0px));
+  height:var(--hdr);flex:0 0 auto;display:block;object-fit:contain}
+.bfBrandName{font-size:26px;font-weight:700;letter-spacing:.5px;color:var(--sb-brand);
+  text-decoration:none;white-space:nowrap;margin-left:10px;padding-right:6px}
 
-/* текстовые пункты в самой шапке — простой текст, как на оригинале */
+/* текстовые пункты в самой шапке — простой чёрный текст, как на оригинале;
+   при наведении цвет становится фирменным голубым оригинала */
 .bfNav{display:flex !important;flex-direction:row !important;align-items:center;gap:2px;
-  margin-left:14px;flex:1 1 auto;min-width:0;overflow:hidden}
+  margin-left:8px;flex:1 1 auto;min-width:0;overflow:hidden}
 .bfTopItem{display:flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;
-  padding:9px 14px;color:var(--sb-ink);text-decoration:none;font-family:inherit;
-  font-size:15px;font-weight:600;white-space:nowrap;transition:background .12s ease,color .12s ease}
-.bfTopItem:hover{background:var(--sb-hover);color:var(--ink)}
-.bfTopItem.on{font-weight:800;box-shadow:inset 0 -3px 0 var(--sb-ink)}
+  padding:14px 16px;color:var(--sb-ink);text-decoration:none;font-family:inherit;
+  font-size:15px;font-weight:400;white-space:nowrap;transition:color .12s ease}
+.bfTopItem:hover{background:none;color:var(--bf-accent)}
+.bfTopItem.on{font-weight:700}
 
-.bfRight{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;min-width:0}
-#bfMenuBtn{font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.4px;
-  color:var(--sb-ink);background:none;border:0;cursor:pointer;padding:9px 14px;white-space:nowrap;
-  transition:background .12s ease,color .12s ease}
-#bfMenuBtn:hover{background:var(--sb-hover)}
-/* оранжевая круглая «i» — единственный цветной элемент шапки, как на
-   оригинале: новости, поддержка, документы */
-.bfInfoBtn{width:32px;height:32px;flex:0 0 auto;border-radius:50%;border:0;background:#f97316;color:#fff;
-  font-family:ui-sans-serif,system-ui,sans-serif;font-size:17px;font-weight:800;line-height:1;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;padding:0 0 2px}
-.bfInfoBtn:hover{filter:brightness(.9)}
+.bfRight{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto;min-width:0}
+#bfMenuBtn{font-family:inherit;font-size:15px;font-weight:400;
+  color:var(--sb-ink);background:none;border:0;cursor:pointer;padding:14px 16px;white-space:nowrap;
+  transition:color .12s ease}
+#bfMenuBtn:hover{background:none;color:var(--bf-accent)}
 
 /* монеты — тихий чип у профиля */
 .bfCoin{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--gold);
@@ -95,27 +96,26 @@ body.bfHasSidebar{padding-top:calc(var(--hdr) + env(safe-area-inset-top,0px));
    это игровой предмет, а не украшение меню, поэтому серой её не делаем. */
 .bfCoinIcon{filter:none}
 
-/* строка профиля в шапке: круглый аватар + ник */
-.bfProfileRow{display:flex;align-items:center;gap:9px;cursor:pointer;padding:5px 8px;border-radius:0;
+/* строка профиля в шапке: круглая аватарка в белом кружке с рамкой,
+   как profile-icon оригинала */
+.bfProfileRow{display:flex;align-items:center;gap:9px;cursor:pointer;padding:2px;
   background:none;border:0;color:var(--sb-ink);font-family:inherit;max-width:220px}
-.bfProfileRow:hover{background:var(--sb-hover)}
-.bfProfileRow .bfAvatar{border:1px solid var(--sb-line);background:var(--sb-bg2)}
-.bfProfileName{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;min-width:0}
+.bfProfileRow:hover{background:none}
+.bfProfileRow .bfAvatar{border:1px solid #c5c5c5;background:#fff}
+.bfProfileName{font-size:14px;font-weight:400;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;min-width:0;padding-right:6px}
 
-/* ---------- пункты выпадающего Menu (значок + подпись + счётчик) ---------- */
-.bfNavItem{display:flex !important;align-items:center;gap:11px;background:none;border:none;
-  font-family:inherit;color:var(--sb-ink);padding:10px 14px;border-radius:0;cursor:pointer;
+/* ---------- пункты меню-окна (подпись + счётчик, без иконок) ----------
+   Внутри модального «Menu» каждая кнопка выглядит ровно как в оригинале:
+   белый фон, тонкая голубая рамка #2196F3, скругление 3px, текст по
+   центру, мягкая тень снизу; при наведении кнопка заливается голубым. */
+.bfNavItem{display:flex !important;align-items:center;justify-content:center;gap:9px;background:#fff;border:none;
+  font-family:inherit;color:var(--ink);padding:10px 14px;border-radius:0;cursor:pointer;
   text-decoration:none;white-space:nowrap;font-size:14px;font-weight:600;
   transition:background .12s ease,color .12s ease}
 .bfNavItem.bfHidden{display:none !important}
-.bfNavItem svg{flex:0 0 auto;opacity:.85}
-/* Discord — единственная внешняя иконка; мельче .8 её мелкие детали
-   (глаза, лапки) смазываются */
-.bfSocial svg{opacity:1}
 .bfNavItem:hover{background:var(--sb-hover);color:var(--ink)}
 .bfNavItem.on{background:#000;color:#fff}
-.bfNavItem.on svg{opacity:1}
 /* Чёрный квадрат с числом у пункта меню: непрочитанные сообщения и новые
    карты друзей (см. shell.js). Он всегда есть в разметке и включается
    классом, поэтому появление счётчика не двигает сам пункт. В тёмной
@@ -219,9 +219,10 @@ html[data-bf-mode="dark"] .bfNavDot{background:#e7eaf0;color:#000000}
   .bfGrid{grid-template-columns:repeat(2,1fr)}
 }
 
-/* ---------- выпадающие панели (Menu / «i» / профиль) ----------
-   Все три открываются из шапки и подвешены под ней у правого края.
-   Внутри — те же строгие белые карточки с чёрной рамкой. */
+/* ---------- панели из шапки ----------
+   Профиль — маленькое меню у правого края. «Menu» — модальное окно
+   ровно как в оригинале: чёрный полупрозрачный фон на весь экран и белая
+   карточка по центру (рамка 3px #c5c5c5, скругление 8px, красный крестик). */
 .bfDrop{position:fixed;
   top:calc(var(--hdr) + env(safe-area-inset-top,0px) + 8px);right:12px;
   min-width:230px;background:var(--panel);
@@ -238,35 +239,67 @@ html[data-bf-mode="dark"] .bfNavDot{background:#e7eaf0;color:#000000}
   text-transform:uppercase;letter-spacing:1px}
 .bfDropOut{color:#dc2626}
 
-/* панель Menu: все разделы столбиком, под ними Discord и EN/RU */
-.bfMenuDrop{width:280px}
-.bfMenuNav{display:flex;flex-direction:column}
-.bfMenuDrop .bfNavItem{width:100%}
-.bfMenuDrop .bfSocial{display:flex;flex-direction:column;margin:5px 0 0;
-  padding:7px 0 5px;border-top:1px solid var(--sb-line)}
+/* затемнение под меню-окном — как overlay оригинала: чёрный, полупрозрачный */
+.bfMenuOverlay{position:fixed;inset:0;background:#000;opacity:.5;z-index:93;display:none}
+.bfMenuOverlay.open{display:block}
+
+/* модальное окно «Menu»: белая карточка по центру экрана, как в оригинале */
+.bfMenuDrop{position:fixed;inset:0;margin:auto;width:302px;max-width:calc(100vw - 24px);
+  height:fit-content;max-height:82vh;background:var(--panel);
+  border:3px solid #c5c5c5;border-radius:8px;box-shadow:none;
+  padding:34px 33px 16px;z-index:95;display:none;overflow-y:auto}
+.bfMenuDrop.open{display:block}
+/* в тёмной теме рамка карточки и крестик подстраиваются под панель */
+html[data-bf-mode="dark"] .bfMenuDrop{border-color:#333a46}
+html[data-bf-mode="dark"] .bfMenuCross{background:transparent;border-color:#555f6e;color:#ff6b6b}
+html[data-bf-mode="dark"] .bfMenuCross:hover{background:#f73333;border-color:#f73333;color:#fff}
+
+/* красный крестик в углу — как cross оригинала */
+.bfMenuCross{position:absolute;top:6px;right:6px;width:auto;border:1px solid #bbb;border-radius:31px;
+  font-size:14px;padding:4px 8px;color:#f73333;background:#fff;cursor:pointer;
+  font-family:inherit;line-height:1.2}
+.bfMenuCross:hover{background:#f73333;border-color:#f73333;color:#fff}
+
+/* кнопки внутри окна — стиль header-more-link-button оригинала:
+   голубая рамка 1px, скругление 3px, текст 16px по центру,
+   при наведении — заливка голубым с белым текстом */
+.bfMenuDrop .bfNavItem{width:100%;border:1px solid var(--bf-accent);border-radius:3px;
+  text-align:center;font-size:16px;font-weight:400;padding:11px 0;margin:10px 0 0;
+  box-shadow:0px 6px 1px -5px #ccc;background:var(--panel);color:#000;
+  justify-content:center}
+.bfMenuDrop .bfNavItem:hover{background:var(--bf-accent);border-color:var(--bf-accent);color:#fff}
+.bfMenuDrop .bfNavItem.on{font-weight:700}
+.bfMenuDrop .bfNavItem.on .bfNavDot{background:#fff;color:#000}
+
+/* Discord и документы — те же голубые кнопки в конце списка */
+.bfMenuDrop .bfSocial{display:flex;flex-direction:column;margin:4px 0 0}
+.bfMenuDrop .bfDocs{display:flex;flex-direction:column;margin:4px 0 0}
+
 /* Переключатель языка: два одинаковых чипа EN/RU с надписями. Активный —
    чёрная плашка с белой надписью. */
-.bfLangRow{display:flex;gap:6px;margin-top:5px;padding:8px 14px 6px;
-  border-top:1px solid var(--sb-line)}
+.bfLangRow{display:flex;gap:6px;margin-top:12px;padding:4px 0 2px;
+  border-top:1px solid var(--hair)}
 .bfFlag{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;
-  padding:7px 8px;border-radius:0;
-  border:2px solid var(--sb-line);background:transparent;color:var(--sb-ink);cursor:pointer;
-  font-family:ui-sans-serif,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px}
-.bfFlag:hover{background:var(--sb-hover);color:var(--ink)}
-.bfFlag.on{background:#000;border-color:#000;color:#fff}
-html[data-bf-mode="dark"] .bfFlag.on{background:#e7eaf0;border-color:#e7eaf0;color:#000000}
+  padding:7px 8px;border-radius:3px;
+  border:1px solid var(--bf-accent);background:transparent;color:var(--ink);cursor:pointer;
+  font-family:inherit;font-size:11px;font-weight:800;letter-spacing:1px;
+  box-shadow:0px 6px 1px -5px #ccc}
+.bfFlag:hover{background:var(--bf-accent);border-color:var(--bf-accent);color:#fff}
+.bfFlag.on{background:var(--bf-accent);border-color:var(--bf-accent);color:#fff}
+html[data-bf-mode="dark"] .bfFlag.on{background:var(--bf-accent);border-color:var(--bf-accent);color:#fff}
 
 /* ---------- телефон: шапка ---------- */
 @media (max-width:860px){
-  .bfHead{padding-left:10px;padding-right:10px;gap:5px}
-  .bfBrand b{font-size:16px;letter-spacing:.8px}
-  .bfBrandMark{width:22px;height:22px}
+  .bfHead{padding-right:8px;gap:2px}
+  /* название рядом с кулаком на телефоне прячем, как brand-logo оригинала
+     (у него порой 800px) — остаётся только кулак 50x50 */
+  .bfBrandName{display:none}
   /* текстовые пункты шапки на телефоне убираем — все разделы и так
      лежат в «Menu», а полоса остаётся узкой и ровной */
   .bfNav{display:none !important}
-  .bfProfileRow{max-width:150px;padding:4px 6px;gap:6px}
+  .bfProfileRow{max-width:150px;padding:2px;gap:6px}
   .bfProfileName{font-size:12.5px}
-  #bfMenuBtn{padding:9px 10px;font-size:14px}
+  #bfMenuBtn{padding:14px 10px;font-size:14px}
   .bfDrop{left:auto;right:8px;min-width:0}
   .bfMenuDrop{width:min(320px,calc(100vw - 16px))}
 }

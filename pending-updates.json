@@ -1,529 +1,533 @@
 {
-  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
-  "updates": [
-    {
-      "title": "Home menu like the classic one",
-      "text": "The home page now opens like the old-school menu: a rust-brown panel with a hand-drawn sticker logo, your name and a red Leave sticker on the right, and three big cards exactly like the classic shots - Two Player Adventure, Hide and Seek and Sandbox - with JOIN ON DISCORD and Support on patreon pills under them. The other modes sit in a More modes row right below."
-    },
-    {
-      "title": "Leave sticker",
-      "text": "Signed in? The top-right sticker with the i icon now says Leave and signs you out in one click. Guests still see Sign in / Sign up in the same spot."
-    },
-    {
-      "title": "Sandbox straight from the menu",
-      "text": "The new Sandbox card on the home page drops you straight into your yard - signs, benches, trees and road signs - without digging through Arcade."
-    },
-    {
-      "title": "Weapons in the shop",
-      "text": "Four new gear items straight from the player photos: P90 Violet Circuit, Arctic Sniper, Bubble P90 and Sweetheart Sniper, 200 coins each. Buy one and your bro carries it on the back - the violet one even has circuit lines, the sweet one has little hearts."
-    },
-    {
-      "title": "Shop is back",
-      "text": "Fixed the shop showing an empty page: the Gear section (jetpack, guitar, speaker and the new weapons) had no header, and the whole shop stopped drawing. Everything renders again."
-    },
-    {
-      "title": "Popups like the photos",
-      "text": "Log in, sign up and settings windows now look like the reference shots: a white dialog with a blue frame, blue-bordered buttons and a red round X to close."
-    },
-    {
-      "title": "KEYS button in the game",
-      "text": "A KEYS button next to PADS in the game HUD opens the controls legend from the photos: three groups of green buttons split by red lines - медленный slow, быстрый speed and повороты turns - with Russian and English labels."
-    },
-    {
-      "title": "Clock in the HUD",
-      "text": "The game HUD now shows a little clock with the local time and a sun during the day, a moon at night - like the 13:49 clock in the reference shot."
-    },
-    {
-      "title": "Team page",
-      "text": "New Team page in the menu (and in the footer strip on the home page): Moderators and Map Crew lists with the crew names, each name opening the player profile. Want in? Write us on Discord."
-    },
-    {
-      "title": "Hide and Seek meme",
-      "text": "The Hide and Seek page got the famous joke as a tip card: Gotta catch every one - black i, must escape from the blue ones - blue i. Now you know which one you are."
-    },
-    {
-      "title": "Flat covers on mode pages",
-      "text": "The mode pages (Hide and Seek, Race, Murder Mystery, Team Battle, War, Party, Adventure) now show the same crisp hand-drawn flat covers as the home page cards instead of the blurry old renders."
-    },
-    {
-      "title": "Home page like the reference",
-      "text": "The home page now opens like the photo: a white bar with the AIBROFIST name and the Sign in / Sign up button, mode cards with new hand-drawn flat covers, little bros standing right on the Boosty, Patreon and Discord buttons under Support Us! / Join Us! tags, and a white bar with every section above the footer."
-    },
-    {
-      "title": "New mode covers",
-      "text": "Every mode card got a crisp flat cover drawn by hand: the Hide and Seek tree with a bro peeking, a Race bro sprinting to the checkered flag, the Murder scene on a dark pink map, red VS blue for Team Battle, rockets and a burst for War, confetti for Party and the classic fist bump for Adventure."
-    },
-    {
-      "title": "Home page footer",
-      "text": "The home page now ends like the reference: a row with every section (Map editor, Skin editor, Maps browser, Skins browser, Supporters, Shop, Avatar, Tutorial, Logs) and a footer with Support (Discord), Terms, Privacy policy and the copyright line."
-    },
-    {
-      "title": "Private lobby panel",
-      "text": "In private rooms (by code or invite link) a Private lobby panel now sits at the right: every player with their avatar and a READY mark, an N/M ready counter at the bottom and the current map line. Press READY to flip your own state for the whole room. The sandbox supports it too."
-    },
-    {
-      "title": "Everything on the site grows",
-      "text": "The home page section grid now also has Skin Editor, Skins Browser, Supporters and Logs tiles, plus a black Support us! strip with Boosty, Patreon and a Join us on Discord button."
-    },
-    {
-      "title": "Supporters page with ULTRA BRO",
-      "text": "New Supporters page in the menu: the ULTRA BRO card with its perks list and a JOIN button (demo activation for now). Joining gives you a red ULTRA BRO badge on your profile and puts your name in the supporters list."
-    },
-    {
-      "title": "Speed pads guide",
-      "text": "New PADS button in the game HUD opens a small guide: yellow arrows mean Increase speed, cyan arrows mean Reduce speed. It also pops up once automatically the first time a map with boost strips loads."
-    },
-    {
-      "title": "VOTE THIS MAP in game",
-      "text": "A white VOTE THIS MAP button now sits under the HUD while you play someone else's map. One click sends a like to the map, the button flips to VOTED and your name counts in the map rating."
-    },
-    {
-      "title": "Daily map: three mystery boxes",
-      "text": "The Daily Reward page has a new Daily map panel: three boxes with a question mark, the same trio for every player today. Click Take your pick! or open any box, and the chosen map reveals its name with a Play now button."
-    },
-    {
-      "title": "Promocodes page",
-      "text": "New Promocodes page in the menu: type a code, press Activate and get coins. Starter codes AIBRO, BROFIST and PARK2026 are live right now, and codes made by the owner work the same way."
-    },
-    {
-      "title": "Settings page",
-      "text": "A real Settings page with the AIBROFIST header: change your password (signs out other devices), change your name for 1500 coins, see your linked Discord account, plus the site section strip and footer with Terms, Privacy and support links."
-    },
-    {
-      "title": "Maps Browser bans for map spamming",
-      "text": "Publishing more than six maps in an hour now deletes the spam batch and bans the author from Maps Browser for 21 days. Banned players see a clear dialog with the days left and an Okay, I know I am an idiot button, and publishing is blocked while the ban lasts."
-    },
-    {
-      "title": "Adventure difficulty: Easy, Normal, Hard",
-      "text": "The Adventure page has a difficulty picker like the two-player classic: Easy +1 coin, Normal +3, Hard +5. The choice scales enemy health and damage for the whole room, and winners get exactly the coins of the chosen difficulty."
-    },
-    {
-      "title": "Guitar and amp in the shop",
-      "text": "Two new cosmetics in the Avatar shop: a blue electric guitar with a lightning bolt for 75 coins and a pulsing amp speaker that is completely FREE."
-    },
-    {
-      "title": "Friend request toasts",
-      "text": "When someone sends you a friend request, a small white card pops up on every page with a red Now label and the name of the sender. Clicking it opens Messages."
-    },
-    {
-      "title": "Park map",
-      "text": "New built-in map Park: a lawn with a two-tier orange fountain, wooden benches, trees and a gray road with lane markings. A calm social spot for Hide and Seek rounds with friends."
-    },
-    {
-      "title": "Hide and Seek round results",
-      "text": "Classic rounds now end with a results card: a black Hide and Seek banner, the Hiders column in orange with survivors count and the Seeker column in blue with the catch count, two little figures below. It hides itself when the next round starts."
-    },
-    {
-      "title": "Add friends right from the player list",
-      "text": "Press Tab in a room and every player now has an Add friend button next to Mute and Hide. If you already sent a request it turns into Cancel request, if someone invited you it turns into Accept request, and friends show Remove friend. The result appears right in the popup."
-    },
-    {
-      "title": "Report about user dialog",
-      "text": "The Report button on profiles now opens a proper dialog: pick one of 8 reasons from the dropdown (cheating, bad content, stealing, profanity, spam, personal info, fake admin, other) and press the red Send report button, or close it with Cancel request. The same 8 reasons are in the in-game player list."
-    },
-    {
-      "title": "Friends pages on the profile",
-      "text": "A profile with many friends shows them in pages of 10 with a Friends (N) counter and 1/11 style page switcher instead of one endless list."
-    },
-    {
-      "title": "New and Effects buttons in the editor",
-      "text": "The editor toolbar has a New button that clears the canvas after a confirmation (your mode stays), and an Effects panel with checkboxes: Platform, Gate, Rotator, Cover, Gravitation, Invisible, Triger and Backround. Uncheck a type and those objects disappear from the canvas and cannot be clicked until you check it back - handy for editing packed maps."
-    },
-    {
-      "title": "Pixel fist logo",
-      "text": "The site brand, favicon and all app icons now use a pixel-art fist mark in a strict black frame with a green accent - the hand-drawn BROFIST.io logo style."
-    },
-    {
-      "title": "Strict black and white redesign",
-      "text": "The whole site now shares one strict look: pure black and white with sharp corners, 2px black borders and hard offset shadows - the main menu, all mode pages, the sidebar, dialogs, popups and the game interface itself. Mode covers are back in full color: no more gray filters on mode pictures, the coin and every illustration show their real colors. Buttons, chips, tabs and inputs are square with black outlines, section titles are uppercase labels, and the mode pages show a live Online counter right next to the Play button."
-    },
-    {
-      "title": "Join your friend from their profile",
-      "text": "Open a friend profile and if they are playing in a public room right now, a Join button appears next to Message and Gift - one click takes you straight into their room, same as the Join button in the room list. The button stays hidden while the player is offline or in a private or duel room."
-    },
-    {
-      "title": "Towerfall map and locked objects",
-      "text": "A new hide and seek map joins the pool: Towerfall, a 2D take on the Minecraft Murder Mystery classic - five towers with bridges and wooden crates to hide behind, and a swimming pool in the middle. In the editor every object now has a Lock in place checkbox: locked shapes show a small red padlock, cannot be dragged, nudged with arrows or deleted by accident, and batch delete skips them until you untick."
-    },
-    {
-      "title": "Water you can swim in",
-      "text": "Water is back as a real object: place it anywhere in the editor and it renders as translucent blue with a running wave. Inside water you float - gravity is soft, movement is smooth and holding jump swims upward. While your head is under the surface an air bar drains above your head (it turns red when low); run out and you drown, pop up and it refills. Legacy maps with the old liquid object load it as working water, in both the game and the editor test-play."
-    },
-    {
-      "title": "Layers and leave protection",
-      "text": "Every object in the editor now has a Layer (z-index) field: bigger numbers draw on top of neighbors, negatives hide underneath - perfect for decorations behind platforms or thin details above walls, and the game draws the map exactly as you stacked it. Closing the game tab in the middle of a round now asks Leave this page? first, so an accidental swipe no longer drops you out of a live match."
-    },
-    {
-      "title": "Rotated accelerators: conveyors, fans and trampolines",
-      "text": "Any solid shape in the editor can now push you. The new Accelerator field sets the push force toward the shape's rotation (negative value pushes backwards): lay a flat strip as a conveyor belt that speeds up runners and slows those running against it, leave it see-through as a fan zone that shoves everyone flying inside, or turn it 90 degrees to get a trampoline that launches you upward the moment you stand on it. White chevrons on the shape always show where it pushes, and the physics is identical in the game and in the editor test-play."
-    },
-    {
-      "title": "Change font, language flags and speedrun routes",
-      "text": "The sign-in window got the old Change font dropdown back: Arial Black, Arial, Calibri and Candara, and the choice applies to the whole site instantly (also in Settings). Two little flags EN/RU now sit in the sidebar and on every mode page, and for guests the choice finally survives a page reload. The Adventure page shows its classic line 'Can you please help me, I stuck here?' with Avatar and Training buttons next to Play. The finish panel of a race lists all three routes like the speedrun legend: Fastest, Optimal and Alternative way, plus which techniques you used - G1 corner jump and E1 edge jump (the tags above your head use the same names)."
-    },
-    {
-      "title": "Maps manager: folders, tournaments and moderation",
-      "text": "Maps Browser gained a My maps view with folder tabs, an Unsorted tab and a green + Add folder link. Every own map now has a green Edit button, a folder selector and a trophy button to nominate it for the tournament. Approved entries show a Tournament badge on the new Tournament maps tab, where the owner reviews nominations with a green check or red cross. The owner can also hide rule-breaking maps from the catalog with Exclude and bring them back with Restore, without deleting anything. Map cards got a subtle hover lift, and all new texts work in both English and Russian."
-    },
-    {
-      "title": "New modes, minimap and December spirit",
-      "text": "Hide and Seek learned three new modes: Tag (whoever is touched starts chasing, least time with the tag wins), Last Bro Standing (caught means out, last one standing wins) and Battle Royale (a shrinking purple circle kicks you out). The game now has a corner minimap, a map loading screen and quick emote buttons by the chat, and you can change your cosmetics right in the game from the player list. The editor gained size potions, gravity portals, sound triggers, multiline text, number keys for tools, a ghost preview of the instrument and an apply-look-to-all button. Profiles got comments and map votes now show who liked. Idle players are politely removed from rounds, rude nicknames are starred out, December turns the site into a winter theme with falling snow, and a small music button plays menu music."
-    },
-    {
-      "title": "Every idea from your messages is now in the game",
-      "text": "Spectator mode: the Watch button in any room list lets you watch without playing, with a free camera, follow-a-player and a spectators-only chat. Ghost mode in the editor test flies through everything with no deaths. Solo play gets a Maps button that switches maps on the fly. A daily Challenge of the day on the Daily Reward page pays a special coin reward. The editor has a day/night cycle atmosphere and note blocks that play a melody when touched. Two owned cosmetics of one slot can be fused into one (shop, Merge tab). Team Battle now rotates Bedwars: protect your bed, break theirs, last team standing wins. Voice chat is in the game: click Voice or hold V to talk."
-    },
-    {
-      "title": "Test site sandbox",
-      "text": "The test site now works fully without a server and has a sandbox panel for coins, scores, bots and owner tools."
-    },
-    {
-      "title": "Bots in every test mode",
-      "text": "On the test site, bots now race against you in Race and fight alongside you in Adventure, and owner log images work there too."
-    },
-    {
-      "title": "Smarter test bots and cannon fix",
-      "text": "The cannon is now only in War maps, not in Hide and Seek. On the test site, bots run and jump like players, the sandbox menu is easier to use, you can create and switch between any number of accounts, and the owner's Admin Abuse and Edit buttons are back."
-    },
-    {
-      "title": "TestPanel",
-      "text": "The test site's sandbox menu is now called TestPanel."
-    },
-    {
-      "title": "Test site fixes",
-      "text": "On the test site, Log out works and the sign-in window lets you pick or create a test account, Story Mode links, skins and Home links work inside the site's folder, and broken avatar images are gone."
-    },
-    {
-      "title": "No more climbing walls from the side",
-      "text": "You can no longer hang on a block's edge and climb it from the side: blocks are only reached by jumping on top. Bots that seek turn blue and caught bots turn orange, hiding bots spread out across the map, the leaderboard's Today and This Week numbers are correct, and only the owner sees the Admin Abuse button."
-    },
-    {
-      "title": "Aiming in War and smarter bots",
-      "text": "In War you now aim slings, bombs and fireballs with the mouse, with a crosshair and a dotted flight path; on phones weapons aim at the nearest enemy by themselves. On the test site, bots now really play: in War they pick up tokens, buy weapons and medkits, keep their distance, aim at you, man the cannons and avoid poison, and with bots you also get Team, Control Points and Bro RED rounds. In Capture the Flag bots steal and defend flags, in Domination they take points, and the Hide and Seek seeker searches hiding spots instead of seeing through walls."
-    },
-    {
-      "title": "Phone aiming and a new Pirate Bay",
-      "text": "On phones you can now aim in War: hold your finger on the map to see the flight path, and let go to throw or fire a cannon there. The War panel on phones moved to the top so it no longer covers your fighter. The Pirate Bay map was redrawn: real ship hulls, cannons standing on the decks, water that looks like water and a palm island in the middle."
-    },
-    {
-      "title": "Private rooms, map search and player list",
-      "text": "You can now create a private room on any mode page and invite friends with a six-character code or a link; private rooms are not shown in the room list. Maps Browser can search maps by name and jump to any page, the first or the last. Press Tab in a game to see who is in the room: Mute hides a player's chat and Hide removes them from your screen, only for you."
-    },
-    {
-      "title": "Stars, spikes, springs and emotions",
-      "text": "Map editor: new Star object, and a race map with stars only finishes once every star is collected; blocks can now look like spikes or a spring that throws you higher than a jump; a plus and minus button adds or removes copies of a block in a row. New race map Find all the stars. Buttons and levers turn blue when switched on and a used checkpoint flag turns grey. In a game you can sit down or lie down to sleep from the emotions button, and everyone sees it. Settings now let you pick how chat lines look above heads: outlined text, a box or a round bubble."
-    },
-    {
-      "title": "New blocks: ice, keys, crumbling floors and more",
-      "text": "The map editor has new blocks and options: slippery ice, floors that crumble under your feet, platforms you can jump up through (hold Down to drop), blinking blocks, keys that open locked doors, buttons that stay pressed for a few seconds, and zones with low gravity or wind. Race maps can turn on double jump and fall damage. In Race, press R to go back to your checkpoint and hold Down to fall faster."
-    },
-    {
-      "title": "Round banners, map skip and new settings",
-      "text": "Rounds now start with a big 3, 2, 1 countdown and a Start!, Hide! or Seek! sign across the screen. In Race you can vote to skip the map: once more than half the room agrees, a new map starts. Race also shows how far along the map you are in percent. The player list has a Hide all button. Settings have a new Game section: a low-end PC mode without particles and screen shake, a colorblind mode that stripes poison blocks, and your own keys for left, right, jump and down."
-    },
-    {
-      "title": "New shapes and editor tools",
-      "text": "The triangle in the map editor can now be a right triangle, rhombus, trapezoid, parallelogram, semicircle, pentagon, hexagon or star, and can be mirrored. Shapes can be see-through, have an outline of any thickness and color, or be invisible in the game while still blocking the way. Number fields accept simple math like 100+50. New editor buttons: jump to the start point, show what the player sees, and pick your own editor background color. The editor now warns you before you close a tab with unsaved changes."
-    },
-    {
-      "title": "Levels, badges, records and the map of the day",
-      "text": "Profiles now show your level with an XP bar (XP comes from your Race and Hide and Seek scores), a star for every 50 maps finished, and badges like Veteran, Map creator, Racer, Hunter and Survivor. You can gift coins to other players from their profile, and redeem promo codes in Settings. Every map shows how many times it was played and its record; race maps keep a top 10 of best times, and you get a message when you make it in. Maps Browser can sort by most played and hot this week, and has a Map of the day: finish it for bonus coins and keep a daily streak."
-    },
-    {
-      "title": "Weather, night and effect triggers",
-      "text": "Maps can now have an atmosphere: rain, snow, night (only the area around you is lit) or fog. The editor has a new Effect trigger zone: walking into it shakes the screen, flashes it white or shows a message. Any block or text can be a parallax background that slowly follows the camera. Landing from a big jump kicks up a little dust."
-    },
-    {
-      "title": "Accessories shop",
-      "text": "The Avatar page has a new Accessories shop: hats (party hat, cap, beanie, top hat, crown), capes and wings, sparkle, fire and rainbow trails, a pet slime, cat or dog that follows you, confetti or ghost death effects and a rainbow glow. Buy with coins, wear or take off any time; everyone in the game sees what you wear."
-    },
-    {
-      "title": "Follow authors, report maps and more",
-      "text": "You can follow a player from their profile: their new maps show up in your notifications, just like your friends' maps. Maps Browser has a Report link to tell the owner about a broken or bad map. The friend requests tab has an Accept all button, friends are marked in the in-game player list, and the home page shows the hottest maps of the week."
-    },
-    {
-      "title": "Smarter map logic",
-      "text": "New editor logic for map makers: blocks that appear when a button or lever is turned on, effect triggers that toggle targets like a lever or open a random one, rotating and pulsing blocks that only move while their button is held, buttons that need several players standing on them, and blocks that chase the player within a set radius. Race maps can turn on sprint: hold Shift to run faster."
-    },
-    {
-      "title": "Hide and Seek: role wish, give up, free camera",
-      "text": "In Hide and Seek there is a new menu button at the top. Choose whether you'd rather hide or seek next round, and the roulette will lean your way. Hiders can give up and leave the round. Once you're caught, you can turn on a free camera and look around the map with the arrow keys."
-    },
-    {
-      "title": "Ghost runs and editor helpers",
-      "text": "In Race, a see-through ghost now runs your best path on maps you've already finished, so you can race yourself (you can turn it off in Settings). In the editor you can cut a block in half, put your own picture under the map to trace over, and let other players copy your map: such maps get a Copy to editor link in Maps Browser."
-    },
-    {
-      "title": "New modes: duel, auto-run and Hot Trap",
-      "text": "Race has a new 1v1 duel button: you are matched with one opponent, every round is won by whoever finishes first, and the duel score keeps adding up while you both stay. Race maps can turn on auto-run: your character runs by itself and you only jump (hold Left to slow down). Hide and Seek has a new Hot Trap round: a shorter round where the seeker must catch at least a third of the hiders, or the seeker burns and the hiders win."
-    },
-    {
-      "title": "Soccer in Team Battle",
-      "text": "Team Battle has a new Soccer round for two teams: touch the ball to kick it, and score in the other team's goal (their base, now drawn as a net). The first team to 3 goals wins, and the score is shown at the top. The Hide and Seek menu with Give up no longer shows up in team modes."
-    },
-    {
-      "title": "Ziplines and map search in your profile",
-      "text": "The map editor has a new Zipline: jump up to the rope to grab it and slide down, picking up speed, and jump again to let go. Your profile's Maps tab now has a search box to find your own maps by name."
-    },
-    {
-      "title": "Grappling hook",
-      "text": "Race maps can turn on a grappling hook: press E to hook onto a block ahead and above you and swing on the rope across gaps. Jump or press E again to let go."
-    },
-    {
-      "title": "Draw your own shapes",
-      "text": "The map editor has a new Polygon tool: click to place corners, then press Enter, double-click or click the first corner to finish. You can stand on these shapes in the game like on any block. On small screens the editor's top bar no longer hides under the mode tabs."
-    },
-    {
-      "title": "Textures and a brush in the editor",
-      "text": "Blocks, circles and triangles can now use a texture instead of a plain color: brick, wood, grass, stone, metal or sand. A new Brush tool paints the map with small blocks on a grid, using the last color and texture you picked."
-    },
-    {
-      "title": "Crouching",
-      "text": "Hold Down while standing to crouch: you get shorter, move at half speed and can squeeze under low blocks. You stand up again when you let go and there is room above your head."
-    },
-    {
-      "title": "Rescue helicopter in zombie rounds",
-      "text": "Zombie maps can now have a rescue helicopter. In a zombie round, a hider who reaches it is rescued and flies away: the zombies can no longer catch them, and they count as survivors at the end of the round."
-    },
-    {
-      "title": "More map tools: crush, checkpoint lives, morphing",
-      "text": "Moving blocks can now crush you. Checkpoints can have a number of lives: lose them all and you start over. New effect triggers recolor blocks or toggle targets whenever the player dies, and blocks can smoothly grow or shrink with a lever. New sand floor slows you down, blocks can have rounded corners, there are quarter-circle and cloud shapes, and levers move smoothly. Race maps can set a 1 or 3 minute time, choose their own background color, use night by the real clock, and show an arrow pointing to the finish when it is off screen."
-    },
-    {
-      "title": "Profiles, hall of fame and a lobby chat",
-      "text": "Profiles now have reputation, a short status and a link. The leaderboard has a Hall of Fame. The home page has a shared chat for signed-in players. The shop sells gold and glowing nicknames. The players list shows recent chat, and settings list the players you muted or hid."
-    },
-    {
-      "title": "Map categories, promotion and a weekly map pack",
-      "text": "Authors can set a category for their maps and filter the Maps Browser by it. A new Shuffle sort shows maps in random order. Authors can promote a map for 50 coins to show it first among the newest maps for a day. Map authors get a coin for each new like. Every week there is a pack of 5 race maps with a coin reward for finishing all of them."
-    },
-    {
-      "title": "Ninja rounds, team choice and bear traps",
-      "text": "Hide and Seek has a new Ninja round where you only see players close to you. In Team Battle you can switch to a team with fewer players before the round starts. Hiders can buy a bear trap in the shop that stops a seeker for 3 seconds. In Race, the next map gets easier or harder depending on how many players finished the last one. Wind zones in the editor can switch direction on a timer."
-    },
-    {
-      "title": "Room settings for private rooms",
-      "text": "The host of a private Hide and Seek room can now change the game: time to hide, hunt time, number of seekers, player slots, the mode and the map. Changes apply from the next round. If the host leaves, another player becomes the host."
-    },
-    {
-      "title": "Upside-down gravity",
-      "text": "Gravity zones in the editor can now go below zero. Inside such a zone gravity pulls up: you walk on the ceiling upside down and jump downwards. Leave the zone and you fall back to the floor."
-    },
-    {
-      "title": "Editor hotkeys, layers and a winter theme",
-      "text": "The map editor has new hotkeys: V select, B brush, P polygon, arrow keys move the selected object, [ and ] change its order. Press L to work only on gameplay objects or only on decorations. A Random outfit button puts on a random mix of your accessories. On phones you can move the jump button to the left and make the buttons smaller or bigger in Settings. From December 15 to January 10 snow falls on the site; the snowflake button turns it off."
-    },
-    {
-      "title": "Trials mode",
-      "text": "New Trials button in Race. Each round one player is the trickster: they do not run, but look around the map, flip levers and drop spikes for a few seconds. Everyone else has 3 lives and must reach the finish first. If nobody makes it, the trickster wins. The trickster role passes to the next player every round."
-    },
-    {
-      "title": "Co-op map editor",
-      "text": "The map editor has a new Co-op button. It starts a shared session and copies a link; friends who open it see the same map and every change anyone makes, along with each other's cursors. Up to 6 people can build together."
-    },
-    {
-      "title": "Medic rounds in Hide and Seek",
-      "text": "Hide and Seek has a new Medic round. One of the hiders is the medic and can touch a caught player once per round to bring them back into the game. Hosts of private rooms can pick this mode too."
-    },
-    {
-      "title": "Player collisions",
-      "text": "Race maps have a new option in the editor: Player collisions. On such maps you can stand on top of other players to reach higher places. You still pass through them from the side and from below, so nobody gets stuck."
-    },
-    {
-      "title": "Cleaner look across the site",
-      "text": "Maps Browser filters line up in one row and the map cards are more compact. The room buttons on mode pages no longer spill onto extra lines. The Hall of Fame, the lobby chat, profile reputation, the Servers page, Messages and the accessories shop on phones look tidier. The race score box in the game is cleaner."
-    },
-    {
-      "title": "Stability improvements",
-      "text": "Fixed internal release checks so the automated test suite runs green again. Nothing changed for players."
-    },
-    {
-      "title": "Nature decorations in the map editor",
-      "text": "Maps can now include nature decorations: grass, bush, rock, fern, vine and thorns. They do not block movement, can be stretched to any size and can be sent behind the action — grass becomes a lawn border, vines become hanging garlands."
-    },
-    {
-      "title": "Big nature decorations and clan badges",
-      "text": "Three new large nature decorations in the editor: hill, grass ring and grass arch - they stretch to any size and never block movement. Profiles now show a purple clan badge with the clan tag next to other badges."
-    },
-    {
-      "title": "Crusher, rope bridge and cut anywhere",
-      "text": "The map editor has a crusher: a heavy stone slab that hangs in the air, shakes and falls on whoever walks under it — on its own or via a linked lever — then climbs back up. Rope bridges hold you and sag under your weight. The cut tool now cuts a block anywhere you drag the line, not only in half."
-    },
-    {
-      "title": "Map previews in Maps Browser",
-      "text": "Every map card in Maps Browser now shows a small drawing of the map itself: you can see the platforms, shapes, spawn and finish before you press Play. Maps with their own background color use it in the preview."
-    },
-    {
-      "title": "Autosaved drafts and a shop cart",
-      "text": "The map editor now autosaves your map while you build: if the tab closes by accident or the browser crashes, the editor offers to restore the draft with one click when you come back. The accessories shop has a cart: mark items with the plus button and buy them all at once."
-    },
-    {
-      "title": "Arcade with eight mini-games",
-      "text": "New Arcade page: Tetris, Match 3, Fist Frenzy, Bomberman, Maze, Dropper, Floor is Lava and a Tournament against bots. Set records and earn coins from your scores - each game pays out up to its own daily limit."
-    },
-    {
-      "title": "Achievements, reports, custom themes and cleaner chat",
-      "text": "Profiles now show achievements - 12 milestones with one-time coin rewards. You can report a player from their profile or from the player list (Tab), and the owner sees reports in the owner panel. Settings gain a swearing censor, a precise 120 tick option and your own theme colors for the light theme. The cosmetics shop has All / Owned / Affordable filters."
-    },
-    {
-      "title": "A fresh look for the whole site",
-      "text": "The site has a new coat of paint: a bright punch-orange accent everywhere, a dark sidebar with icons for every section, a redesigned home page with a hero banner, live player count, colored mode cards and tiles linking to every section of the site. Servers joined the main menu."
-    },
-    {
-      "title": "Vote-kick, emoji smiles and smaller polish",
-      "text": "Players can now vote to remove a rule-breaker from the room: the Vote out button is in the player list (Tab), a majority of the room decides, and the vote shows a live counter. Classic text smiles like :) :D <3 turn into emoji in chat bubbles. Leaderboard names now open player profiles. You can paste a HEX or rgb() color straight into any color picker in the map editor and on the avatar page."
-    },
-    {
-      "title": "Live player badges on the home page",
-      "text": "Mode cards on the home page now show how many players are in each mode right now, so you can see where the action is before joining."
-    },
-    {
-      "title": "Winterfest Egg Hunt",
-      "text": "Winter is here and the maps are hiding festive eggs: touch one and it pays coins, five a day. The home page shows the event banner, and the eggs move to new spots every day. Valentine and Easter will get their own hunts later."
-    },
-    {
-      "title": "Jetpack you can actually fly",
-      "text": "The Accessories shop has a jetpack now (and a golden one with double fuel). Wear it in any mode and hold Up in the air to fly until the tank runs dry; land and it refills."
-    },
-    {
-      "title": "Gauntlet: a new Arcade game",
-      "text": "Arcade has nine games now. The Gauntlet runs three challenge rounds against four bros, the weakest of each round drops out, and the top three of the final take the podium for gold, silver and bronze coins."
-    },
-    {
-      "title": "Players of the week on the home page",
-      "text": "The home page now shows the top ten players by coins earned this week, next to the hot maps of the week."
-    },
-    {
-      "title": "A short tutorial for new players",
-      "text": "First visit to the home page walks you through controls, modes, the map editor and daily coins in four steps. Open it again anytime with #tutorial."
-    },
-    {
-      "title": "Chunkier buttons and panels",
-      "text": "Buttons, panels, cards, chips and tabs across the site got a bolder game-like look: thicker borders, hard bottom edges and a real press-in effect."
-    },
-    {
-      "title": "No more emoji in the game",
-      "text": "All emoji are gone from the interface and chat: quick emotions near the chat button are now clean line icons that send classic text smiles like :) , vote stars and tournament buttons use SVG icons, and spoken smiles stay exactly as typed."
-    },
-    {
-      "title": "Every icon is now a clean SVG",
-      "text": "Removed the last emoji glyphs hidden in buttons and labels: menu, room settings, trophy tabs, daily map sun, plays counters, stars, thumbs, snow toggle and more are now crisp line icons that look the same on every device."
-    },
-    {
-      "title": "Training page with progressive maps",
-      "text": "New Training section in the menu: 12 built-in race maps from easy C to hard B+ (gaps, climbs, spikes and moving platforms), with tier filters, paging and your best time saved for every map. Clean page links now also work on static hosting without any backend."
-    },
-    {
-      "title": "Ghost mode in Adventure",
-      "text": "Stuck in a co-op adventure? Hold Ctrl for 3 seconds to become a ghost for 10 seconds: enemies cannot touch you while you slip out and rejoin your partner. Works online and offline."
-    },
-    {
-      "title": "Speedrun: corner and edge jumps",
-      "text": "Race jumps got two new tricks: jump pressed against a wall corner (corner jump) or right at a platform edge (edge jump) for a small boost, with a tag over your head when it happens. After every finish a compact analysis shows your run, your fastest way and the next optimal target."
-    },
-    {
-      "title": "Time in game, map records and editor arrows",
-      "text": "Profiles now show how long you have been in the game (hours and minutes), right under the join date. A new Records tab on every profile lists each map where you hold one of the 10 best times, sorted fastest first - clicking a record opens that map in the Maps Browser. After a race finish the speedrun panel also shows the map's current record holder and your personal best on it. In the editor every number field got small up/down arrows: click for step 1, hold Shift for 10, Alt for 0.1 - and holding the arrow repeats the step, so dialing exact coordinates is fast. Also replaced the last emoji buttons (profile reputation) with clean line icons."
-    },
-    {
-      "title": "Twin mini-games and clickable player names",
-      "text": "New mini-game type from your messages: maps with two characters. A second violet twin mirrors your moves around the map center and jumps with you - the finish only counts when BOTH characters are in the finish zone, and if the twin touches spikes or falls off, the run restarts. Three Twin maps (C+, B, B+) joined the Training page, and the editor got a Two characters switch in race rules so you can build your own twin puzzles. On the Servers page player names are now clickable - open a profile right from the room list. Also fixed a broken script that left profile tabs (friends, maps, records) dead, and made the online counter work again on the home page."
-    },
-    {
-      "title": "Textures in the editor, tower collisions and the NaN fix",
-      "text": "The map editor can merge shapes into one texture: select a few objects with Shift+click or a Ctrl-drawn box and press Merge into texture (or Ctrl+G) - they move, copy and delete as a single object, and Unmerge splits them back. The object counter and the publish limits count the shapes inside textures, so the 2000-object limit stays honest. Hosts of private Hide and Seek rooms get a Player collisions switch in room settings: turn it on to stand on other players' heads and build towers, same as on race maps with the collide option. Also fixed the broken NaN name that could appear over a player's head: the server now rejects names like NaN or undefined and the game draws Bro instead."
-    },
-    {
-      "title": "Log in with a name and password",
-      "text": "The sign-in window has a second way in besides Discord: Name & Password. Enter a username and a password to log in or to create an account, with a small eye button next to the password line that shows or hides what you typed. The site now says Log in instead of Sign in, and on the test site this login works without any server."
-    },
-    {
-      "title": "Skins Browser page is back",
-      "text": "The Skins Browser item in the menu no longer leads to an error page. The page is back with an honest notice: skin uploading is temporarily disabled while moderation improves, your saved skins are kept, and the OK button takes you to the Avatar page with the built-in looks you can wear right now."
-    },
-    {
-      "title": "Strict black and white look",
-      "text": "The whole site now uses the same strict black and white style as the map editor: black accents instead of the orange and seasonal color washes, a light sidebar, flat buttons and panels, a gray daily wheel and monochrome coins in the interface. Crooked spots are fixed - page titles no longer touch the sidebar collapse button. Old unused styles and the leftover top menu markup are removed, so pages are lighter."
-    },
-    {
-      "title": "Straight UI everywhere, labels on buttons",
-      "text": "The home menu mode tiles now stand in an even grid - no more half-cut cards at the screen edge - and every tile leads to its mode page. Map Editor buttons got text labels under the icons: Save, Undo, Grid, Sky, Play and the rest are readable at a glance, with the toolbar moving into its own full-width row. The colored flags on language switchers became plain EN/RU chips, status dots on Servers and Stats went monochrome, and the Arcade page loads its nine mini-games again - its script was blocked by the server by mistake."
-    },
-    {
-      "title": "New looks in the shop",
-      "text": "The accessories shop got 33 new items: knight, witch, soldier, astronaut, pharaoh, viking and wizard headwear, dino, shark, wolf and cat hoods, a ghost sheet, pirate bandana, captain hat, clown wig, owl skull, sunglasses, deer antlers, rabbit ears, three winter hat+scarf sets, moth and eagle wings, a fishbowl helmet and a skeleton suit. Shop cards now show the item large on a dark backdrop with the price tag right on the preview, like a real store shelf. Item names in the in-game cosmetics dialog are readable now."
-    },
-    {
-      "title": "Sandbox mini-game in Arcade",
-      "text": "Arcade has a tenth game: Sandbox. A small yard with a WELCOME sign, a bench, a tree and a road sign, with four passers-by walking around. Move with A/D, jump with W, press Space to switch between sign, bench, tree, road sign and eraser, then click the ground to place. Click a sign to change what it says. Your yard is saved in the browser, so it is still there next time."
-    },
-    {
-      "title": "Daily features work in the sandbox",
-      "text": "The Map of the day line on Maps Browser now shows the real map name and author instead of an empty line. Finishing that map in a race marks it done, keeps your day streak and pays bonus coins. The Map pack of the week row is back too."
-    },
-    {
-      "title": "Quests page works offline",
-      "text": "The Quests page shows the four daily quests with progress bars and Claim buttons instead of a server-unavailable note. Finishing races and rating maps moves the matching quests."
-    },
-    {
-      "title": "Daily page extras",
-      "text": "The Daily page now shows the three mystery map boxes and the Challenge of the day card with its reward, progress and claim button."
-    },
-    {
-      "title": "Winterfest banner and eggs",
-      "text": "The home page shows the Winterfest Egg Hunt banner while the event runs, with your eggs found today and the days left. Eggs found on maps pay 2 coins each, up to 5 a day."
-    },
-    {
-      "title": "Shop, colors and themes in the sandbox",
-      "text": "The accessory shop, the chat color unlock (now showing its 500 coin price), the dark theme unlock and arcade coin rewards all work without the server: coins are spent and credited on the spot."
-    },
-    {
-      "title": "Hall of Fame on the leaderboard",
-      "text": "The leaderboard page now shows the Hall of Fame columns with local top authors, racers, hunters and levels instead of an empty block."
-    },
-    {
-      "title": "CLOTH - wear fabric on your body",
-      "text": "The Avatar page has a big CLOTH card like the old screenshots: your character preview on the left and fabric cards on the right - lavender, teal, red, berry, purple fur and the blue AIBROFIST tee with a yellow star. Each card has a yellow info button and a count. Wearing cloth dyes your body in the game - everyone sees it; take it off to return to the black silhouette."
-    },
-    {
-      "title": "Ladder and pumpkin patch in the editor",
-      "text": "Two new objects: the wooden Ladder - jump into it and hold up or down to climb, gravity waits while you climb; and the pumpkin patch - walk near it and the black bold [f] harvest hint appears, press F to collect the pumpkins for a coin, they regrow in half a minute. Both work in every mode and in offline play."
-    },
-    {
-      "title": "Four maps from the classic shots",
-      "text": "Farm House - the brown house with the roof and chimney, a ladder to the roof edge, two pumpkin patches and a pond. Candy Land - bright pink sky, black bars and layered orange platforms. Maze - green corridors with a pit, and the ladder out of the pit is already built. Sea - cyan sky, teal water to swim in, two brown boats and a dock with a ladder."
-    },
-    {
-      "title": "Night digging in the Sandbox",
-      "text": "The free-build yard has a Shovel and a Night tool. Dig holes in the ground and switch the yard to night - stars, moon and the classic argument: the passer-by says it's already night, and you answer Go away, I'm digging! Holes and the night are saved with your yard."
-    },
-    {
-      "title": "Modes row aligned",
-      "text": "The More modes row now keeps all five cards - Race, Murder Mystery, Team Battle, War and Party - in one even line instead of leaving Party alone on a second row."
-    },
-    {
-      "title": "Fly on a balloon",
-      "text": "The Map Editor has a new Balloon tool: a striped hot-air balloon that rises into the sky on its own and comes back down. Stand on it and it carries you - hide in the air in Hide and Seek, ride it over gaps in a race. Its route and speed can be changed in the inspector like any moving platform, and the little basket hangs under the envelope for decoration."
-    },
-    {
-      "title": "Map cover",
-      "text": "Every map now opens with a cover card: the AIBROFIST tag, the map name and the author fade in over half a second, stay for four seconds and fade away - just like the cover animation from the player video. It never blocks clicks, it only tells you where you landed."
-    },
-    {
-      "title": "One name everywhere",
-      "text": "The site now spells its name the same way everywhere - AIBROFIST: in the browser tab, in share links and share cards, on profile pages, in the game and in the offline mode."
-    },
-    {
-      "title": "Smaller fixes",
-      "text": "- The leaderboard and logs pages no longer request a stylesheet that does not exist."
-    },
-    {
-      "title": "Classic top bar and clean home page",
-      "text": "The site header is now a slim top bar like the classic game: logo on the left, Editor, Browser, Avatar and Shop as plain text links, coins, your avatar and a Menu button on the right. The old side panel is gone. The home page is a clean white sheet with just the mode cards - Two Player Adventure, Hide and Seek, Sandbox, Race and the rest. All other sections moved into the Menu dropdown, and the new orange i button holds news, support and legal links."
-    },
-    {
-      "title": "Original art and game icon are back",
-      "text": "Mode cards on the home page and on the mode pages show the rich original artwork again instead of the flat redrawn scenes. The game icon - favicon and all app icons - is back to the round-headed bro figure, and the logo mark in the header now uses the same figure."
-    }
-  ]
+ "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
+ "updates": [
+  {
+   "title": "Home menu like the classic one",
+   "text": "The home page now opens like the old-school menu: a rust-brown panel with a hand-drawn sticker logo, your name and a red Leave sticker on the right, and three big cards exactly like the classic shots - Two Player Adventure, Hide and Seek and Sandbox - with JOIN ON DISCORD and Support on patreon pills under them. The other modes sit in a More modes row right below."
+  },
+  {
+   "title": "Leave sticker",
+   "text": "Signed in? The top-right sticker with the i icon now says Leave and signs you out in one click. Guests still see Sign in / Sign up in the same spot."
+  },
+  {
+   "title": "Sandbox straight from the menu",
+   "text": "The new Sandbox card on the home page drops you straight into your yard - signs, benches, trees and road signs - without digging through Arcade."
+  },
+  {
+   "title": "Weapons in the shop",
+   "text": "Four new gear items straight from the player photos: P90 Violet Circuit, Arctic Sniper, Bubble P90 and Sweetheart Sniper, 200 coins each. Buy one and your bro carries it on the back - the violet one even has circuit lines, the sweet one has little hearts."
+  },
+  {
+   "title": "Shop is back",
+   "text": "Fixed the shop showing an empty page: the Gear section (jetpack, guitar, speaker and the new weapons) had no header, and the whole shop stopped drawing. Everything renders again."
+  },
+  {
+   "title": "Popups like the photos",
+   "text": "Log in, sign up and settings windows now look like the reference shots: a white dialog with a blue frame, blue-bordered buttons and a red round X to close."
+  },
+  {
+   "title": "KEYS button in the game",
+   "text": "A KEYS button next to PADS in the game HUD opens the controls legend from the photos: three groups of green buttons split by red lines - медленный slow, быстрый speed and повороты turns - with Russian and English labels."
+  },
+  {
+   "title": "Clock in the HUD",
+   "text": "The game HUD now shows a little clock with the local time and a sun during the day, a moon at night - like the 13:49 clock in the reference shot."
+  },
+  {
+   "title": "Team page",
+   "text": "New Team page in the menu (and in the footer strip on the home page): Moderators and Map Crew lists with the crew names, each name opening the player profile. Want in? Write us on Discord."
+  },
+  {
+   "title": "Hide and Seek meme",
+   "text": "The Hide and Seek page got the famous joke as a tip card: Gotta catch every one - black i, must escape from the blue ones - blue i. Now you know which one you are."
+  },
+  {
+   "title": "Flat covers on mode pages",
+   "text": "The mode pages (Hide and Seek, Race, Murder Mystery, Team Battle, War, Party, Adventure) now show the same crisp hand-drawn flat covers as the home page cards instead of the blurry old renders."
+  },
+  {
+   "title": "Home page like the reference",
+   "text": "The home page now opens like the photo: a white bar with the AIBROFIST name and the Sign in / Sign up button, mode cards with new hand-drawn flat covers, little bros standing right on the Boosty, Patreon and Discord buttons under Support Us! / Join Us! tags, and a white bar with every section above the footer."
+  },
+  {
+   "title": "New mode covers",
+   "text": "Every mode card got a crisp flat cover drawn by hand: the Hide and Seek tree with a bro peeking, a Race bro sprinting to the checkered flag, the Murder scene on a dark pink map, red VS blue for Team Battle, rockets and a burst for War, confetti for Party and the classic fist bump for Adventure."
+  },
+  {
+   "title": "Home page footer",
+   "text": "The home page now ends like the reference: a row with every section (Map editor, Skin editor, Maps browser, Skins browser, Supporters, Shop, Avatar, Tutorial, Logs) and a footer with Support (Discord), Terms, Privacy policy and the copyright line."
+  },
+  {
+   "title": "Private lobby panel",
+   "text": "In private rooms (by code or invite link) a Private lobby panel now sits at the right: every player with their avatar and a READY mark, an N/M ready counter at the bottom and the current map line. Press READY to flip your own state for the whole room. The sandbox supports it too."
+  },
+  {
+   "title": "Everything on the site grows",
+   "text": "The home page section grid now also has Skin Editor, Skins Browser, Supporters and Logs tiles, plus a black Support us! strip with Boosty, Patreon and a Join us on Discord button."
+  },
+  {
+   "title": "Supporters page with ULTRA BRO",
+   "text": "New Supporters page in the menu: the ULTRA BRO card with its perks list and a JOIN button (demo activation for now). Joining gives you a red ULTRA BRO badge on your profile and puts your name in the supporters list."
+  },
+  {
+   "title": "Speed pads guide",
+   "text": "New PADS button in the game HUD opens a small guide: yellow arrows mean Increase speed, cyan arrows mean Reduce speed. It also pops up once automatically the first time a map with boost strips loads."
+  },
+  {
+   "title": "VOTE THIS MAP in game",
+   "text": "A white VOTE THIS MAP button now sits under the HUD while you play someone else's map. One click sends a like to the map, the button flips to VOTED and your name counts in the map rating."
+  },
+  {
+   "title": "Daily map: three mystery boxes",
+   "text": "The Daily Reward page has a new Daily map panel: three boxes with a question mark, the same trio for every player today. Click Take your pick! or open any box, and the chosen map reveals its name with a Play now button."
+  },
+  {
+   "title": "Promocodes page",
+   "text": "New Promocodes page in the menu: type a code, press Activate and get coins. Starter codes AIBRO, BROFIST and PARK2026 are live right now, and codes made by the owner work the same way."
+  },
+  {
+   "title": "Settings page",
+   "text": "A real Settings page with the AIBROFIST header: change your password (signs out other devices), change your name for 1500 coins, see your linked Discord account, plus the site section strip and footer with Terms, Privacy and support links."
+  },
+  {
+   "title": "Maps Browser bans for map spamming",
+   "text": "Publishing more than six maps in an hour now deletes the spam batch and bans the author from Maps Browser for 21 days. Banned players see a clear dialog with the days left and an Okay, I know I am an idiot button, and publishing is blocked while the ban lasts."
+  },
+  {
+   "title": "Adventure difficulty: Easy, Normal, Hard",
+   "text": "The Adventure page has a difficulty picker like the two-player classic: Easy +1 coin, Normal +3, Hard +5. The choice scales enemy health and damage for the whole room, and winners get exactly the coins of the chosen difficulty."
+  },
+  {
+   "title": "Guitar and amp in the shop",
+   "text": "Two new cosmetics in the Avatar shop: a blue electric guitar with a lightning bolt for 75 coins and a pulsing amp speaker that is completely FREE."
+  },
+  {
+   "title": "Friend request toasts",
+   "text": "When someone sends you a friend request, a small white card pops up on every page with a red Now label and the name of the sender. Clicking it opens Messages."
+  },
+  {
+   "title": "Park map",
+   "text": "New built-in map Park: a lawn with a two-tier orange fountain, wooden benches, trees and a gray road with lane markings. A calm social spot for Hide and Seek rounds with friends."
+  },
+  {
+   "title": "Hide and Seek round results",
+   "text": "Classic rounds now end with a results card: a black Hide and Seek banner, the Hiders column in orange with survivors count and the Seeker column in blue with the catch count, two little figures below. It hides itself when the next round starts."
+  },
+  {
+   "title": "Add friends right from the player list",
+   "text": "Press Tab in a room and every player now has an Add friend button next to Mute and Hide. If you already sent a request it turns into Cancel request, if someone invited you it turns into Accept request, and friends show Remove friend. The result appears right in the popup."
+  },
+  {
+   "title": "Report about user dialog",
+   "text": "The Report button on profiles now opens a proper dialog: pick one of 8 reasons from the dropdown (cheating, bad content, stealing, profanity, spam, personal info, fake admin, other) and press the red Send report button, or close it with Cancel request. The same 8 reasons are in the in-game player list."
+  },
+  {
+   "title": "Friends pages on the profile",
+   "text": "A profile with many friends shows them in pages of 10 with a Friends (N) counter and 1/11 style page switcher instead of one endless list."
+  },
+  {
+   "title": "New and Effects buttons in the editor",
+   "text": "The editor toolbar has a New button that clears the canvas after a confirmation (your mode stays), and an Effects panel with checkboxes: Platform, Gate, Rotator, Cover, Gravitation, Invisible, Triger and Backround. Uncheck a type and those objects disappear from the canvas and cannot be clicked until you check it back - handy for editing packed maps."
+  },
+  {
+   "title": "Pixel fist logo",
+   "text": "The site brand, favicon and all app icons now use a pixel-art fist mark in a strict black frame with a green accent - the hand-drawn BROFIST.io logo style."
+  },
+  {
+   "title": "Strict black and white redesign",
+   "text": "The whole site now shares one strict look: pure black and white with sharp corners, 2px black borders and hard offset shadows - the main menu, all mode pages, the sidebar, dialogs, popups and the game interface itself. Mode covers are back in full color: no more gray filters on mode pictures, the coin and every illustration show their real colors. Buttons, chips, tabs and inputs are square with black outlines, section titles are uppercase labels, and the mode pages show a live Online counter right next to the Play button."
+  },
+  {
+   "title": "Join your friend from their profile",
+   "text": "Open a friend profile and if they are playing in a public room right now, a Join button appears next to Message and Gift - one click takes you straight into their room, same as the Join button in the room list. The button stays hidden while the player is offline or in a private or duel room."
+  },
+  {
+   "title": "Towerfall map and locked objects",
+   "text": "A new hide and seek map joins the pool: Towerfall, a 2D take on the Minecraft Murder Mystery classic - five towers with bridges and wooden crates to hide behind, and a swimming pool in the middle. In the editor every object now has a Lock in place checkbox: locked shapes show a small red padlock, cannot be dragged, nudged with arrows or deleted by accident, and batch delete skips them until you untick."
+  },
+  {
+   "title": "Water you can swim in",
+   "text": "Water is back as a real object: place it anywhere in the editor and it renders as translucent blue with a running wave. Inside water you float - gravity is soft, movement is smooth and holding jump swims upward. While your head is under the surface an air bar drains above your head (it turns red when low); run out and you drown, pop up and it refills. Legacy maps with the old liquid object load it as working water, in both the game and the editor test-play."
+  },
+  {
+   "title": "Layers and leave protection",
+   "text": "Every object in the editor now has a Layer (z-index) field: bigger numbers draw on top of neighbors, negatives hide underneath - perfect for decorations behind platforms or thin details above walls, and the game draws the map exactly as you stacked it. Closing the game tab in the middle of a round now asks Leave this page? first, so an accidental swipe no longer drops you out of a live match."
+  },
+  {
+   "title": "Rotated accelerators: conveyors, fans and trampolines",
+   "text": "Any solid shape in the editor can now push you. The new Accelerator field sets the push force toward the shape's rotation (negative value pushes backwards): lay a flat strip as a conveyor belt that speeds up runners and slows those running against it, leave it see-through as a fan zone that shoves everyone flying inside, or turn it 90 degrees to get a trampoline that launches you upward the moment you stand on it. White chevrons on the shape always show where it pushes, and the physics is identical in the game and in the editor test-play."
+  },
+  {
+   "title": "Change font, language flags and speedrun routes",
+   "text": "The sign-in window got the old Change font dropdown back: Arial Black, Arial, Calibri and Candara, and the choice applies to the whole site instantly (also in Settings). Two little flags EN/RU now sit in the sidebar and on every mode page, and for guests the choice finally survives a page reload. The Adventure page shows its classic line 'Can you please help me, I stuck here?' with Avatar and Training buttons next to Play. The finish panel of a race lists all three routes like the speedrun legend: Fastest, Optimal and Alternative way, plus which techniques you used - G1 corner jump and E1 edge jump (the tags above your head use the same names)."
+  },
+  {
+   "title": "Maps manager: folders, tournaments and moderation",
+   "text": "Maps Browser gained a My maps view with folder tabs, an Unsorted tab and a green + Add folder link. Every own map now has a green Edit button, a folder selector and a trophy button to nominate it for the tournament. Approved entries show a Tournament badge on the new Tournament maps tab, where the owner reviews nominations with a green check or red cross. The owner can also hide rule-breaking maps from the catalog with Exclude and bring them back with Restore, without deleting anything. Map cards got a subtle hover lift, and all new texts work in both English and Russian."
+  },
+  {
+   "title": "New modes, minimap and December spirit",
+   "text": "Hide and Seek learned three new modes: Tag (whoever is touched starts chasing, least time with the tag wins), Last Bro Standing (caught means out, last one standing wins) and Battle Royale (a shrinking purple circle kicks you out). The game now has a corner minimap, a map loading screen and quick emote buttons by the chat, and you can change your cosmetics right in the game from the player list. The editor gained size potions, gravity portals, sound triggers, multiline text, number keys for tools, a ghost preview of the instrument and an apply-look-to-all button. Profiles got comments and map votes now show who liked. Idle players are politely removed from rounds, rude nicknames are starred out, December turns the site into a winter theme with falling snow, and a small music button plays menu music."
+  },
+  {
+   "title": "Every idea from your messages is now in the game",
+   "text": "Spectator mode: the Watch button in any room list lets you watch without playing, with a free camera, follow-a-player and a spectators-only chat. Ghost mode in the editor test flies through everything with no deaths. Solo play gets a Maps button that switches maps on the fly. A daily Challenge of the day on the Daily Reward page pays a special coin reward. The editor has a day/night cycle atmosphere and note blocks that play a melody when touched. Two owned cosmetics of one slot can be fused into one (shop, Merge tab). Team Battle now rotates Bedwars: protect your bed, break theirs, last team standing wins. Voice chat is in the game: click Voice or hold V to talk."
+  },
+  {
+   "title": "Test site sandbox",
+   "text": "The test site now works fully without a server and has a sandbox panel for coins, scores, bots and owner tools."
+  },
+  {
+   "title": "Bots in every test mode",
+   "text": "On the test site, bots now race against you in Race and fight alongside you in Adventure, and owner log images work there too."
+  },
+  {
+   "title": "Smarter test bots and cannon fix",
+   "text": "The cannon is now only in War maps, not in Hide and Seek. On the test site, bots run and jump like players, the sandbox menu is easier to use, you can create and switch between any number of accounts, and the owner's Admin Abuse and Edit buttons are back."
+  },
+  {
+   "title": "TestPanel",
+   "text": "The test site's sandbox menu is now called TestPanel."
+  },
+  {
+   "title": "Test site fixes",
+   "text": "On the test site, Log out works and the sign-in window lets you pick or create a test account, Story Mode links, skins and Home links work inside the site's folder, and broken avatar images are gone."
+  },
+  {
+   "title": "No more climbing walls from the side",
+   "text": "You can no longer hang on a block's edge and climb it from the side: blocks are only reached by jumping on top. Bots that seek turn blue and caught bots turn orange, hiding bots spread out across the map, the leaderboard's Today and This Week numbers are correct, and only the owner sees the Admin Abuse button."
+  },
+  {
+   "title": "Aiming in War and smarter bots",
+   "text": "In War you now aim slings, bombs and fireballs with the mouse, with a crosshair and a dotted flight path; on phones weapons aim at the nearest enemy by themselves. On the test site, bots now really play: in War they pick up tokens, buy weapons and medkits, keep their distance, aim at you, man the cannons and avoid poison, and with bots you also get Team, Control Points and Bro RED rounds. In Capture the Flag bots steal and defend flags, in Domination they take points, and the Hide and Seek seeker searches hiding spots instead of seeing through walls."
+  },
+  {
+   "title": "Phone aiming and a new Pirate Bay",
+   "text": "On phones you can now aim in War: hold your finger on the map to see the flight path, and let go to throw or fire a cannon there. The War panel on phones moved to the top so it no longer covers your fighter. The Pirate Bay map was redrawn: real ship hulls, cannons standing on the decks, water that looks like water and a palm island in the middle."
+  },
+  {
+   "title": "Private rooms, map search and player list",
+   "text": "You can now create a private room on any mode page and invite friends with a six-character code or a link; private rooms are not shown in the room list. Maps Browser can search maps by name and jump to any page, the first or the last. Press Tab in a game to see who is in the room: Mute hides a player's chat and Hide removes them from your screen, only for you."
+  },
+  {
+   "title": "Stars, spikes, springs and emotions",
+   "text": "Map editor: new Star object, and a race map with stars only finishes once every star is collected; blocks can now look like spikes or a spring that throws you higher than a jump; a plus and minus button adds or removes copies of a block in a row. New race map Find all the stars. Buttons and levers turn blue when switched on and a used checkpoint flag turns grey. In a game you can sit down or lie down to sleep from the emotions button, and everyone sees it. Settings now let you pick how chat lines look above heads: outlined text, a box or a round bubble."
+  },
+  {
+   "title": "New blocks: ice, keys, crumbling floors and more",
+   "text": "The map editor has new blocks and options: slippery ice, floors that crumble under your feet, platforms you can jump up through (hold Down to drop), blinking blocks, keys that open locked doors, buttons that stay pressed for a few seconds, and zones with low gravity or wind. Race maps can turn on double jump and fall damage. In Race, press R to go back to your checkpoint and hold Down to fall faster."
+  },
+  {
+   "title": "Round banners, map skip and new settings",
+   "text": "Rounds now start with a big 3, 2, 1 countdown and a Start!, Hide! or Seek! sign across the screen. In Race you can vote to skip the map: once more than half the room agrees, a new map starts. Race also shows how far along the map you are in percent. The player list has a Hide all button. Settings have a new Game section: a low-end PC mode without particles and screen shake, a colorblind mode that stripes poison blocks, and your own keys for left, right, jump and down."
+  },
+  {
+   "title": "New shapes and editor tools",
+   "text": "The triangle in the map editor can now be a right triangle, rhombus, trapezoid, parallelogram, semicircle, pentagon, hexagon or star, and can be mirrored. Shapes can be see-through, have an outline of any thickness and color, or be invisible in the game while still blocking the way. Number fields accept simple math like 100+50. New editor buttons: jump to the start point, show what the player sees, and pick your own editor background color. The editor now warns you before you close a tab with unsaved changes."
+  },
+  {
+   "title": "Levels, badges, records and the map of the day",
+   "text": "Profiles now show your level with an XP bar (XP comes from your Race and Hide and Seek scores), a star for every 50 maps finished, and badges like Veteran, Map creator, Racer, Hunter and Survivor. You can gift coins to other players from their profile, and redeem promo codes in Settings. Every map shows how many times it was played and its record; race maps keep a top 10 of best times, and you get a message when you make it in. Maps Browser can sort by most played and hot this week, and has a Map of the day: finish it for bonus coins and keep a daily streak."
+  },
+  {
+   "title": "Weather, night and effect triggers",
+   "text": "Maps can now have an atmosphere: rain, snow, night (only the area around you is lit) or fog. The editor has a new Effect trigger zone: walking into it shakes the screen, flashes it white or shows a message. Any block or text can be a parallax background that slowly follows the camera. Landing from a big jump kicks up a little dust."
+  },
+  {
+   "title": "Accessories shop",
+   "text": "The Avatar page has a new Accessories shop: hats (party hat, cap, beanie, top hat, crown), capes and wings, sparkle, fire and rainbow trails, a pet slime, cat or dog that follows you, confetti or ghost death effects and a rainbow glow. Buy with coins, wear or take off any time; everyone in the game sees what you wear."
+  },
+  {
+   "title": "Follow authors, report maps and more",
+   "text": "You can follow a player from their profile: their new maps show up in your notifications, just like your friends' maps. Maps Browser has a Report link to tell the owner about a broken or bad map. The friend requests tab has an Accept all button, friends are marked in the in-game player list, and the home page shows the hottest maps of the week."
+  },
+  {
+   "title": "Smarter map logic",
+   "text": "New editor logic for map makers: blocks that appear when a button or lever is turned on, effect triggers that toggle targets like a lever or open a random one, rotating and pulsing blocks that only move while their button is held, buttons that need several players standing on them, and blocks that chase the player within a set radius. Race maps can turn on sprint: hold Shift to run faster."
+  },
+  {
+   "title": "Hide and Seek: role wish, give up, free camera",
+   "text": "In Hide and Seek there is a new menu button at the top. Choose whether you'd rather hide or seek next round, and the roulette will lean your way. Hiders can give up and leave the round. Once you're caught, you can turn on a free camera and look around the map with the arrow keys."
+  },
+  {
+   "title": "Ghost runs and editor helpers",
+   "text": "In Race, a see-through ghost now runs your best path on maps you've already finished, so you can race yourself (you can turn it off in Settings). In the editor you can cut a block in half, put your own picture under the map to trace over, and let other players copy your map: such maps get a Copy to editor link in Maps Browser."
+  },
+  {
+   "title": "New modes: duel, auto-run and Hot Trap",
+   "text": "Race has a new 1v1 duel button: you are matched with one opponent, every round is won by whoever finishes first, and the duel score keeps adding up while you both stay. Race maps can turn on auto-run: your character runs by itself and you only jump (hold Left to slow down). Hide and Seek has a new Hot Trap round: a shorter round where the seeker must catch at least a third of the hiders, or the seeker burns and the hiders win."
+  },
+  {
+   "title": "Soccer in Team Battle",
+   "text": "Team Battle has a new Soccer round for two teams: touch the ball to kick it, and score in the other team's goal (their base, now drawn as a net). The first team to 3 goals wins, and the score is shown at the top. The Hide and Seek menu with Give up no longer shows up in team modes."
+  },
+  {
+   "title": "Ziplines and map search in your profile",
+   "text": "The map editor has a new Zipline: jump up to the rope to grab it and slide down, picking up speed, and jump again to let go. Your profile's Maps tab now has a search box to find your own maps by name."
+  },
+  {
+   "title": "Grappling hook",
+   "text": "Race maps can turn on a grappling hook: press E to hook onto a block ahead and above you and swing on the rope across gaps. Jump or press E again to let go."
+  },
+  {
+   "title": "Draw your own shapes",
+   "text": "The map editor has a new Polygon tool: click to place corners, then press Enter, double-click or click the first corner to finish. You can stand on these shapes in the game like on any block. On small screens the editor's top bar no longer hides under the mode tabs."
+  },
+  {
+   "title": "Textures and a brush in the editor",
+   "text": "Blocks, circles and triangles can now use a texture instead of a plain color: brick, wood, grass, stone, metal or sand. A new Brush tool paints the map with small blocks on a grid, using the last color and texture you picked."
+  },
+  {
+   "title": "Crouching",
+   "text": "Hold Down while standing to crouch: you get shorter, move at half speed and can squeeze under low blocks. You stand up again when you let go and there is room above your head."
+  },
+  {
+   "title": "Rescue helicopter in zombie rounds",
+   "text": "Zombie maps can now have a rescue helicopter. In a zombie round, a hider who reaches it is rescued and flies away: the zombies can no longer catch them, and they count as survivors at the end of the round."
+  },
+  {
+   "title": "More map tools: crush, checkpoint lives, morphing",
+   "text": "Moving blocks can now crush you. Checkpoints can have a number of lives: lose them all and you start over. New effect triggers recolor blocks or toggle targets whenever the player dies, and blocks can smoothly grow or shrink with a lever. New sand floor slows you down, blocks can have rounded corners, there are quarter-circle and cloud shapes, and levers move smoothly. Race maps can set a 1 or 3 minute time, choose their own background color, use night by the real clock, and show an arrow pointing to the finish when it is off screen."
+  },
+  {
+   "title": "Profiles, hall of fame and a lobby chat",
+   "text": "Profiles now have reputation, a short status and a link. The leaderboard has a Hall of Fame. The home page has a shared chat for signed-in players. The shop sells gold and glowing nicknames. The players list shows recent chat, and settings list the players you muted or hid."
+  },
+  {
+   "title": "Map categories, promotion and a weekly map pack",
+   "text": "Authors can set a category for their maps and filter the Maps Browser by it. A new Shuffle sort shows maps in random order. Authors can promote a map for 50 coins to show it first among the newest maps for a day. Map authors get a coin for each new like. Every week there is a pack of 5 race maps with a coin reward for finishing all of them."
+  },
+  {
+   "title": "Ninja rounds, team choice and bear traps",
+   "text": "Hide and Seek has a new Ninja round where you only see players close to you. In Team Battle you can switch to a team with fewer players before the round starts. Hiders can buy a bear trap in the shop that stops a seeker for 3 seconds. In Race, the next map gets easier or harder depending on how many players finished the last one. Wind zones in the editor can switch direction on a timer."
+  },
+  {
+   "title": "Room settings for private rooms",
+   "text": "The host of a private Hide and Seek room can now change the game: time to hide, hunt time, number of seekers, player slots, the mode and the map. Changes apply from the next round. If the host leaves, another player becomes the host."
+  },
+  {
+   "title": "Upside-down gravity",
+   "text": "Gravity zones in the editor can now go below zero. Inside such a zone gravity pulls up: you walk on the ceiling upside down and jump downwards. Leave the zone and you fall back to the floor."
+  },
+  {
+   "title": "Editor hotkeys, layers and a winter theme",
+   "text": "The map editor has new hotkeys: V select, B brush, P polygon, arrow keys move the selected object, [ and ] change its order. Press L to work only on gameplay objects or only on decorations. A Random outfit button puts on a random mix of your accessories. On phones you can move the jump button to the left and make the buttons smaller or bigger in Settings. From December 15 to January 10 snow falls on the site; the snowflake button turns it off."
+  },
+  {
+   "title": "Trials mode",
+   "text": "New Trials button in Race. Each round one player is the trickster: they do not run, but look around the map, flip levers and drop spikes for a few seconds. Everyone else has 3 lives and must reach the finish first. If nobody makes it, the trickster wins. The trickster role passes to the next player every round."
+  },
+  {
+   "title": "Co-op map editor",
+   "text": "The map editor has a new Co-op button. It starts a shared session and copies a link; friends who open it see the same map and every change anyone makes, along with each other's cursors. Up to 6 people can build together."
+  },
+  {
+   "title": "Medic rounds in Hide and Seek",
+   "text": "Hide and Seek has a new Medic round. One of the hiders is the medic and can touch a caught player once per round to bring them back into the game. Hosts of private rooms can pick this mode too."
+  },
+  {
+   "title": "Player collisions",
+   "text": "Race maps have a new option in the editor: Player collisions. On such maps you can stand on top of other players to reach higher places. You still pass through them from the side and from below, so nobody gets stuck."
+  },
+  {
+   "title": "Cleaner look across the site",
+   "text": "Maps Browser filters line up in one row and the map cards are more compact. The room buttons on mode pages no longer spill onto extra lines. The Hall of Fame, the lobby chat, profile reputation, the Servers page, Messages and the accessories shop on phones look tidier. The race score box in the game is cleaner."
+  },
+  {
+   "title": "Stability improvements",
+   "text": "Fixed internal release checks so the automated test suite runs green again. Nothing changed for players."
+  },
+  {
+   "title": "Nature decorations in the map editor",
+   "text": "Maps can now include nature decorations: grass, bush, rock, fern, vine and thorns. They do not block movement, can be stretched to any size and can be sent behind the action — grass becomes a lawn border, vines become hanging garlands."
+  },
+  {
+   "title": "Big nature decorations and clan badges",
+   "text": "Three new large nature decorations in the editor: hill, grass ring and grass arch - they stretch to any size and never block movement. Profiles now show a purple clan badge with the clan tag next to other badges."
+  },
+  {
+   "title": "Crusher, rope bridge and cut anywhere",
+   "text": "The map editor has a crusher: a heavy stone slab that hangs in the air, shakes and falls on whoever walks under it — on its own or via a linked lever — then climbs back up. Rope bridges hold you and sag under your weight. The cut tool now cuts a block anywhere you drag the line, not only in half."
+  },
+  {
+   "title": "Map previews in Maps Browser",
+   "text": "Every map card in Maps Browser now shows a small drawing of the map itself: you can see the platforms, shapes, spawn and finish before you press Play. Maps with their own background color use it in the preview."
+  },
+  {
+   "title": "Autosaved drafts and a shop cart",
+   "text": "The map editor now autosaves your map while you build: if the tab closes by accident or the browser crashes, the editor offers to restore the draft with one click when you come back. The accessories shop has a cart: mark items with the plus button and buy them all at once."
+  },
+  {
+   "title": "Arcade with eight mini-games",
+   "text": "New Arcade page: Tetris, Match 3, Fist Frenzy, Bomberman, Maze, Dropper, Floor is Lava and a Tournament against bots. Set records and earn coins from your scores - each game pays out up to its own daily limit."
+  },
+  {
+   "title": "Achievements, reports, custom themes and cleaner chat",
+   "text": "Profiles now show achievements - 12 milestones with one-time coin rewards. You can report a player from their profile or from the player list (Tab), and the owner sees reports in the owner panel. Settings gain a swearing censor, a precise 120 tick option and your own theme colors for the light theme. The cosmetics shop has All / Owned / Affordable filters."
+  },
+  {
+   "title": "A fresh look for the whole site",
+   "text": "The site has a new coat of paint: a bright punch-orange accent everywhere, a dark sidebar with icons for every section, a redesigned home page with a hero banner, live player count, colored mode cards and tiles linking to every section of the site. Servers joined the main menu."
+  },
+  {
+   "title": "Vote-kick, emoji smiles and smaller polish",
+   "text": "Players can now vote to remove a rule-breaker from the room: the Vote out button is in the player list (Tab), a majority of the room decides, and the vote shows a live counter. Classic text smiles like :) :D <3 turn into emoji in chat bubbles. Leaderboard names now open player profiles. You can paste a HEX or rgb() color straight into any color picker in the map editor and on the avatar page."
+  },
+  {
+   "title": "Live player badges on the home page",
+   "text": "Mode cards on the home page now show how many players are in each mode right now, so you can see where the action is before joining."
+  },
+  {
+   "title": "Winterfest Egg Hunt",
+   "text": "Winter is here and the maps are hiding festive eggs: touch one and it pays coins, five a day. The home page shows the event banner, and the eggs move to new spots every day. Valentine and Easter will get their own hunts later."
+  },
+  {
+   "title": "Jetpack you can actually fly",
+   "text": "The Accessories shop has a jetpack now (and a golden one with double fuel). Wear it in any mode and hold Up in the air to fly until the tank runs dry; land and it refills."
+  },
+  {
+   "title": "Gauntlet: a new Arcade game",
+   "text": "Arcade has nine games now. The Gauntlet runs three challenge rounds against four bros, the weakest of each round drops out, and the top three of the final take the podium for gold, silver and bronze coins."
+  },
+  {
+   "title": "Players of the week on the home page",
+   "text": "The home page now shows the top ten players by coins earned this week, next to the hot maps of the week."
+  },
+  {
+   "title": "A short tutorial for new players",
+   "text": "First visit to the home page walks you through controls, modes, the map editor and daily coins in four steps. Open it again anytime with #tutorial."
+  },
+  {
+   "title": "Chunkier buttons and panels",
+   "text": "Buttons, panels, cards, chips and tabs across the site got a bolder game-like look: thicker borders, hard bottom edges and a real press-in effect."
+  },
+  {
+   "title": "No more emoji in the game",
+   "text": "All emoji are gone from the interface and chat: quick emotions near the chat button are now clean line icons that send classic text smiles like :) , vote stars and tournament buttons use SVG icons, and spoken smiles stay exactly as typed."
+  },
+  {
+   "title": "Every icon is now a clean SVG",
+   "text": "Removed the last emoji glyphs hidden in buttons and labels: menu, room settings, trophy tabs, daily map sun, plays counters, stars, thumbs, snow toggle and more are now crisp line icons that look the same on every device."
+  },
+  {
+   "title": "Training page with progressive maps",
+   "text": "New Training section in the menu: 12 built-in race maps from easy C to hard B+ (gaps, climbs, spikes and moving platforms), with tier filters, paging and your best time saved for every map. Clean page links now also work on static hosting without any backend."
+  },
+  {
+   "title": "Ghost mode in Adventure",
+   "text": "Stuck in a co-op adventure? Hold Ctrl for 3 seconds to become a ghost for 10 seconds: enemies cannot touch you while you slip out and rejoin your partner. Works online and offline."
+  },
+  {
+   "title": "Speedrun: corner and edge jumps",
+   "text": "Race jumps got two new tricks: jump pressed against a wall corner (corner jump) or right at a platform edge (edge jump) for a small boost, with a tag over your head when it happens. After every finish a compact analysis shows your run, your fastest way and the next optimal target."
+  },
+  {
+   "title": "Time in game, map records and editor arrows",
+   "text": "Profiles now show how long you have been in the game (hours and minutes), right under the join date. A new Records tab on every profile lists each map where you hold one of the 10 best times, sorted fastest first - clicking a record opens that map in the Maps Browser. After a race finish the speedrun panel also shows the map's current record holder and your personal best on it. In the editor every number field got small up/down arrows: click for step 1, hold Shift for 10, Alt for 0.1 - and holding the arrow repeats the step, so dialing exact coordinates is fast. Also replaced the last emoji buttons (profile reputation) with clean line icons."
+  },
+  {
+   "title": "Twin mini-games and clickable player names",
+   "text": "New mini-game type from your messages: maps with two characters. A second violet twin mirrors your moves around the map center and jumps with you - the finish only counts when BOTH characters are in the finish zone, and if the twin touches spikes or falls off, the run restarts. Three Twin maps (C+, B, B+) joined the Training page, and the editor got a Two characters switch in race rules so you can build your own twin puzzles. On the Servers page player names are now clickable - open a profile right from the room list. Also fixed a broken script that left profile tabs (friends, maps, records) dead, and made the online counter work again on the home page."
+  },
+  {
+   "title": "Textures in the editor, tower collisions and the NaN fix",
+   "text": "The map editor can merge shapes into one texture: select a few objects with Shift+click or a Ctrl-drawn box and press Merge into texture (or Ctrl+G) - they move, copy and delete as a single object, and Unmerge splits them back. The object counter and the publish limits count the shapes inside textures, so the 2000-object limit stays honest. Hosts of private Hide and Seek rooms get a Player collisions switch in room settings: turn it on to stand on other players' heads and build towers, same as on race maps with the collide option. Also fixed the broken NaN name that could appear over a player's head: the server now rejects names like NaN or undefined and the game draws Bro instead."
+  },
+  {
+   "title": "Log in with a name and password",
+   "text": "The sign-in window has a second way in besides Discord: Name & Password. Enter a username and a password to log in or to create an account, with a small eye button next to the password line that shows or hides what you typed. The site now says Log in instead of Sign in, and on the test site this login works without any server."
+  },
+  {
+   "title": "Skins Browser page is back",
+   "text": "The Skins Browser item in the menu no longer leads to an error page. The page is back with an honest notice: skin uploading is temporarily disabled while moderation improves, your saved skins are kept, and the OK button takes you to the Avatar page with the built-in looks you can wear right now."
+  },
+  {
+   "title": "Strict black and white look",
+   "text": "The whole site now uses the same strict black and white style as the map editor: black accents instead of the orange and seasonal color washes, a light sidebar, flat buttons and panels, a gray daily wheel and monochrome coins in the interface. Crooked spots are fixed - page titles no longer touch the sidebar collapse button. Old unused styles and the leftover top menu markup are removed, so pages are lighter."
+  },
+  {
+   "title": "Straight UI everywhere, labels on buttons",
+   "text": "The home menu mode tiles now stand in an even grid - no more half-cut cards at the screen edge - and every tile leads to its mode page. Map Editor buttons got text labels under the icons: Save, Undo, Grid, Sky, Play and the rest are readable at a glance, with the toolbar moving into its own full-width row. The colored flags on language switchers became plain EN/RU chips, status dots on Servers and Stats went monochrome, and the Arcade page loads its nine mini-games again - its script was blocked by the server by mistake."
+  },
+  {
+   "title": "New looks in the shop",
+   "text": "The accessories shop got 33 new items: knight, witch, soldier, astronaut, pharaoh, viking and wizard headwear, dino, shark, wolf and cat hoods, a ghost sheet, pirate bandana, captain hat, clown wig, owl skull, sunglasses, deer antlers, rabbit ears, three winter hat+scarf sets, moth and eagle wings, a fishbowl helmet and a skeleton suit. Shop cards now show the item large on a dark backdrop with the price tag right on the preview, like a real store shelf. Item names in the in-game cosmetics dialog are readable now."
+  },
+  {
+   "title": "Sandbox mini-game in Arcade",
+   "text": "Arcade has a tenth game: Sandbox. A small yard with a WELCOME sign, a bench, a tree and a road sign, with four passers-by walking around. Move with A/D, jump with W, press Space to switch between sign, bench, tree, road sign and eraser, then click the ground to place. Click a sign to change what it says. Your yard is saved in the browser, so it is still there next time."
+  },
+  {
+   "title": "Daily features work in the sandbox",
+   "text": "The Map of the day line on Maps Browser now shows the real map name and author instead of an empty line. Finishing that map in a race marks it done, keeps your day streak and pays bonus coins. The Map pack of the week row is back too."
+  },
+  {
+   "title": "Quests page works offline",
+   "text": "The Quests page shows the four daily quests with progress bars and Claim buttons instead of a server-unavailable note. Finishing races and rating maps moves the matching quests."
+  },
+  {
+   "title": "Daily page extras",
+   "text": "The Daily page now shows the three mystery map boxes and the Challenge of the day card with its reward, progress and claim button."
+  },
+  {
+   "title": "Winterfest banner and eggs",
+   "text": "The home page shows the Winterfest Egg Hunt banner while the event runs, with your eggs found today and the days left. Eggs found on maps pay 2 coins each, up to 5 a day."
+  },
+  {
+   "title": "Shop, colors and themes in the sandbox",
+   "text": "The accessory shop, the chat color unlock (now showing its 500 coin price), the dark theme unlock and arcade coin rewards all work without the server: coins are spent and credited on the spot."
+  },
+  {
+   "title": "Hall of Fame on the leaderboard",
+   "text": "The leaderboard page now shows the Hall of Fame columns with local top authors, racers, hunters and levels instead of an empty block."
+  },
+  {
+   "title": "CLOTH - wear fabric on your body",
+   "text": "The Avatar page has a big CLOTH card like the old screenshots: your character preview on the left and fabric cards on the right - lavender, teal, red, berry, purple fur and the blue AIBROFIST tee with a yellow star. Each card has a yellow info button and a count. Wearing cloth dyes your body in the game - everyone sees it; take it off to return to the black silhouette."
+  },
+  {
+   "title": "Ladder and pumpkin patch in the editor",
+   "text": "Two new objects: the wooden Ladder - jump into it and hold up or down to climb, gravity waits while you climb; and the pumpkin patch - walk near it and the black bold [f] harvest hint appears, press F to collect the pumpkins for a coin, they regrow in half a minute. Both work in every mode and in offline play."
+  },
+  {
+   "title": "Four maps from the classic shots",
+   "text": "Farm House - the brown house with the roof and chimney, a ladder to the roof edge, two pumpkin patches and a pond. Candy Land - bright pink sky, black bars and layered orange platforms. Maze - green corridors with a pit, and the ladder out of the pit is already built. Sea - cyan sky, teal water to swim in, two brown boats and a dock with a ladder."
+  },
+  {
+   "title": "Night digging in the Sandbox",
+   "text": "The free-build yard has a Shovel and a Night tool. Dig holes in the ground and switch the yard to night - stars, moon and the classic argument: the passer-by says it's already night, and you answer Go away, I'm digging! Holes and the night are saved with your yard."
+  },
+  {
+   "title": "Modes row aligned",
+   "text": "The More modes row now keeps all five cards - Race, Murder Mystery, Team Battle, War and Party - in one even line instead of leaving Party alone on a second row."
+  },
+  {
+   "title": "Fly on a balloon",
+   "text": "The Map Editor has a new Balloon tool: a striped hot-air balloon that rises into the sky on its own and comes back down. Stand on it and it carries you - hide in the air in Hide and Seek, ride it over gaps in a race. Its route and speed can be changed in the inspector like any moving platform, and the little basket hangs under the envelope for decoration."
+  },
+  {
+   "title": "Map cover",
+   "text": "Every map now opens with a cover card: the AIBROFIST tag, the map name and the author fade in over half a second, stay for four seconds and fade away - just like the cover animation from the player video. It never blocks clicks, it only tells you where you landed."
+  },
+  {
+   "title": "One name everywhere",
+   "text": "The site now spells its name the same way everywhere - AIBROFIST: in the browser tab, in share links and share cards, on profile pages, in the game and in the offline mode."
+  },
+  {
+   "title": "Smaller fixes",
+   "text": "- The leaderboard and logs pages no longer request a stylesheet that does not exist."
+  },
+  {
+   "title": "Classic top bar and clean home page",
+   "text": "The site header is now a slim top bar like the classic game: logo on the left, Editor, Browser, Avatar and Shop as plain text links, coins, your avatar and a Menu button on the right. The old side panel is gone. The home page is a clean white sheet with just the mode cards - Two Player Adventure, Hide and Seek, Sandbox, Race and the rest. All other sections moved into the Menu dropdown, and the new orange i button holds news, support and legal links."
+  },
+  {
+   "title": "Original art and game icon are back",
+   "text": "Mode cards on the home page and on the mode pages show the rich original artwork again instead of the flat redrawn scenes. The game icon - favicon and all app icons - is back to the round-headed bro figure, and the logo mark in the header now uses the same figure."
+  },
+  {
+   "title": "The home page now matches the original one to one",
+   "text": "We took the real files of the classic site as the reference and rebuilt our shell around them: the gray top bar with the original fist logo, plain text links and a round avatar, and a clean white home page with the original mode thumbnails. The Menu button now opens the same centered window as on the classic site - dark backdrop, white card, red cross and simple blue-outlined buttons with every section inside, no icons. The orange i button is gone (news and legal links live in the Menu window), the beginner tutorial no longer pops up by itself, and the first card is named Two Player Adventure like in the original."
+  }
+ ]
 }
