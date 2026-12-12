@@ -1,4 +1,4 @@
-/* AIBrofist local runtime, часть 3: настоящие серверные модули — в браузере.
+/* AIBROFIST local runtime, часть 3: настоящие серверные модули — в браузере.
    В песочнице (offline.js, GitHub Pages) сервера нет, и раньше всё, что отвечает сервер, было
    переписано вручную и не целиком: смена ника, цвета, темы, друзья, папки карт, логи и т.д.
    просто не работали. Здесь те же файлы, что на сервере (accounts.js, maps.js, extras.js…),
@@ -193,7 +193,7 @@
   function env() {
     var sb = sandbox();
     // права владельца — у того аккаунта песочницы, за который сейчас играешь
-    return { OWNER_NAME: 'System', OWNER_ALIASES: 'System,AIBrofist' + (sb.owner ? ',' + (lsGet('meName') || ME) : ''), NODE_ENV: 'sandbox', PASSWORD_AUTH: '1' };
+    return { OWNER_NAME: 'System', OWNER_ALIASES: 'System,AIBROFIST' + (sb.owner ? ',' + (lsGet('meName') || ME) : ''), NODE_ENV: 'sandbox', PASSWORD_AUTH: '1' };
   }
   var proc = { env: env(), cwd: function () { return ROOT; }, on: function () {}, nextTick: function (f) { Promise.resolve().then(f); }, platform: 'browser', memoryUsage: function () { return { rss: 0, heapUsed: 0 }; }, uptime: function () { return 1; } };
   var STUB = {

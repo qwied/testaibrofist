@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var me = { owner: false, name: '', ownerName: 'AIBrofist' };
+  var me = { owner: false, name: '', ownerName: 'AIBROFIST' };
   var inGame = {};          // "автор::карта" -> [режимы]
   // режимов, кроме этих двух, в игре нет
   var MODES = ['hideAndSeek', 'race', 'murder', 'team', 'war', 'party', 'adventure'];

@@ -112,7 +112,7 @@ function make(file) {
     const accUser = name => acc.getDb().users[acc.key(name)] || null;
     const points = name => { const u = accUser(name); return u ? (u.score || 0) + (u.hsScore || 0) : 0; };
     const clanPoints = c => c.members.reduce((s, n) => s + points(n), 0);
-    // чужим ником владельца («System», «AIBrofist team») клан не назвать
+    // чужим ником владельца («System», «AIBROFIST team») клан не назвать
     const reserved = s => (acc.OWNER_ALIASES || []).some(a => a && squash(s).indexOf(squash(a)) === 0);
     const err = message => ({ status: 'error', message });
 

@@ -42,12 +42,14 @@ for (const page of pages) {
   // кнопки панелей создаются из списков вида ["bSave", SVG.save, "..."],
   // поэтому имя, встречающееся отдельным литералом, считаем созданным
   for (const m of all.matchAll(/\[\s*["']([\w-]+)["']\s*,/g)) created.add(m[1]);
-  // и из вызовов-фабрик вида sBtn("bPlay", ...)
+  // и из вызовов-фабрик вида sBtn("bPlay", SVG.x) и sBtn("bGhostPrev", '<path ...>')
   for (const m of all.matchAll(/\(\s*["']([\w-]+)["']\s*,\s*SVG\./g)) created.add(m[1]);
+  for (const m of all.matchAll(/\bsBtn\(\s*["']([\w-]+)["']/g)) created.add(m[1]);
 
   const scripts = [['(inline)', all]];
   for (const src of externalJs(html)) {
-    const f = path.join(DIR, src.replace(/^\//, ''));
+    // у скриптов на страницах есть версия (?v=N) — файлу на диске она не нужна
+    const f = path.join(DIR, src.replace(/^\//, '').split('?')[0]);
     if (fs.existsSync(f) && !src.includes('ejs')) {
       scripts.push([src, fs.readFileSync(f, 'utf8')]);
     }
@@ -80,14 +82,14 @@ for (const page of pages) {
   for (const src of externalJs(html)) {
     if (/^https?:/.test(src)) continue;
     if (src.startsWith('/socket.io/')) continue;   // отдаёт сам socket.io
-    const f = path.join(DIR, src.replace(/^\//, ''));
+    const f = path.join(DIR, src.replace(/^\//, '').split('?')[0]);
     if (!fs.existsSync(f)) {
       console.log(`  ✗ ${page}: подключён отсутствующий файл ${src}`);
       problems++;
     }
   }
-  for (const m of html.matchAll(/<link[^>]*href="([^"]+\.css)"/g)) {
-    const f = path.join(DIR, m[1].replace(/^\//, ''));
+  for (const m of html.matchAll(/<link[^>]*href="([^"]+\.css(?:\?[^"]*)?)"/g)) {
+    const f = path.join(DIR, m[1].replace(/^\//, '').split('?')[0]);
     if (!/^https?:/.test(m[1]) && !fs.existsSync(f)) {
       console.log(`  ✗ ${page}: подключён отсутствующий стиль ${m[1]}`);
       problems++;

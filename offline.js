@@ -1,4 +1,4 @@
-/* AIBrofist local runtime: browser-only replacements for the server API. */
+/* AIBROFIST local runtime: browser-only replacements for the server API. */
 (function () {
   'use strict';
   if (window.BFOffline) return;

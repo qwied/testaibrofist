@@ -48,7 +48,7 @@ function client(S) {
     ok(ex.rep === 1 && ex.status === 'Speedrunner' && /youtube/.test(ex.link) && ex.myVote === 1, 'профиль отдаёт репутацию, статус и ссылку', JSON.stringify(ex));
     console.log('Превью ссылки:');
     const html = await c.req('/users?name=Alice22');
-    ok(/<title>Alice22 — AIBrofist<\/title>/.test(html) && /og:title/.test(html), 'у ссылки на профиль заголовок с ником');
+    ok(/<title>Alice22 — AIBROFIST<\/title>/.test(html) && /og:title/.test(html), 'у ссылки на профиль заголовок с ником');
     const evil = await c.req('/users?name=' + encodeURIComponent('<script>x</script>'));
     ok(!/<script>x<\/script>/.test(evil), 'ник в заголовке экранируется');
     console.log('Общий чат:');

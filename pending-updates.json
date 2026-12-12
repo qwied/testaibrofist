@@ -508,6 +508,14 @@
     {
       "title": "Map cover",
       "text": "Every map now opens with a cover card: the AIBROFIST tag, the map name and the author fade in over half a second, stay for four seconds and fade away - just like the cover animation from the player video. It never blocks clicks, it only tells you where you landed."
+    },
+    {
+      "title": "One name everywhere",
+      "text": "The site now spells its name the same way everywhere - AIBROFIST: in the browser tab, in share links and share cards, on profile pages, in the game and in the offline mode."
+    },
+    {
+      "title": "Smaller fixes",
+      "text": "- The leaderboard and logs pages no longer request a stylesheet that does not exist."
     }
   ]
 }
