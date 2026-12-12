@@ -532,6 +532,10 @@
   {
    "title": "Detailed mode art on the home page",
    "text": "The home page cards got their detailed pictures back - Two Player Adventure, Hide and Seek, Race, Murder Mystery, Team Battle, War and Party now show the full artwork scenes, only Sandbox keeps its current picture."
+  },
+  {
+   "title": "Maps browser like the original",
+   "text": "The Maps browser now looks like the classic site: light page with the blue accent, column headers with round page buttons in one header row, thin card rows and a blue PLAY button on every map."
   }
  ]
 }
