@@ -94,23 +94,12 @@
     { txt: 'Discord',  href: 'https://discord.gg/mTnybcXZsM',    icon: ICONS.discord }
   ];
 
-  /* Бренд-марка (фото-идея IMG_3224): пиксельный кулак в строгой рамке
-     с зелёным акцентом — фирменная метка бренда AIBROFIST. */
+  /* Бренд-марка = та же фигурка-бро, что и favicon (круглая голова +
+     скруглённый корпус на белой плашке) — значок игры как на оригинале. */
   var MARK = '<svg class="bfBrandMark" viewBox="0 0 24 24" aria-hidden="true">'
-    + '<rect width="24" height="24" fill="#ffffff"/>'
-    + '<rect x="1" y="1" width="22" height="22" fill="none" stroke="#000000" stroke-width="2"/>'
-    + '<rect x="6" y="4" width="12" height="12" fill="#000000"/>'
-    + '<rect x="4" y="7" width="3" height="5" fill="#000000"/>'
-    + '<rect x="6" y="4" width="1" height="1" fill="#ffffff"/>'
-    + '<rect x="17" y="4" width="1" height="1" fill="#ffffff"/>'
-    + '<rect x="6" y="15" width="1" height="1" fill="#ffffff"/>'
-    + '<rect x="17" y="15" width="1" height="1" fill="#ffffff"/>'
-    + '<rect x="10" y="6" width="1" height="1" fill="#ffffff"/>'
-    + '<rect x="13" y="6" width="1" height="1" fill="#ffffff"/>'
-    + '<rect x="16" y="6" width="1" height="1" fill="#ffffff"/>'
-    + '<rect x="9" y="16" width="6" height="2" fill="#000000"/>'
-    + '<rect x="14" y="18" width="2" height="2" fill="#22c55e"/>'
-    + '<rect x="13" y="20" width="1" height="1" fill="#22c55e"/>'
+    + '<rect width="24" height="24" rx="5" fill="#ffffff"/>'
+    + '<circle cx="12" cy="8.2" r="4.4" fill="#111827"/>'
+    + '<rect x="7.6" y="13.6" width="8.8" height="7.4" rx="2.4" fill="#111827"/>'
     + '</svg>';
   var me = null;
 
