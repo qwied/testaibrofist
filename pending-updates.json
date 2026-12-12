@@ -2,6 +2,10 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Map previews removed",
+   "text": "The little map drawings in Maps Browser are gone - the list is now a clean table with names, ratings, authors and buttons, exactly like the classic map list. It also loads noticeably faster since every card no longer carried map geometry."
+  },
+  {
    "title": "Home menu like the classic one",
    "text": "The home page now opens like the old-school menu: a rust-brown panel with a hand-drawn sticker logo, your name and a red Leave sticker on the right, and three big cards exactly like the classic shots - Two Player Adventure, Hide and Seek and Sandbox - with JOIN ON DISCORD and Support on patreon pills under them. The other modes sit in a More modes row right below."
   },

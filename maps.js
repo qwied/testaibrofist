@@ -179,45 +179,10 @@ function retally(m) {
   return t;
 }
 
-/* ---------- компактное превью карты для карточки в Maps Browser ----------
-   Из mapData достаём только геометрию и цвет: короткие ключи
-   (t=type, f=fill, k=texture, s=shape, r=rotation, o=opacity, a=radius, l=look),
-   чтобы страница списка могла нарисовать миниатюру на canvas без полной mapData.
-   Объектов берём не больше PREVIEW_OBJ_LIMIT — превью всё равно рисунок. */
-const PREVIEW_OBJ_LIMIT = 400;
-function previewOf(m) {
-  let d = null;
-  try { d = JSON.parse(m.mapData); } catch (e) { return null; }
-  let raw = d && Array.isArray(d.objects) ? d.objects : [];
-  /* «Текстуры» редактора (stamp с children) разворачиваются в фигуры:
-     превью должно показывать карту так, как её увидят игроки (см.
-     flattenStamps в game.html и mergeSel в editor.html). */
-  const flat = [];
-  for (let i = 0; i < raw.length; i++) {
-    const o = raw[i];
-    if (o && o.type === 'stamp' && Array.isArray(o.children)) { for (const ch of o.children) if (ch) flat.push(ch); }
-    else flat.push(o);
-  }
-  raw = flat;
-  const objs = [];
-  for (let i = 0; i < raw.length && objs.length < PREVIEW_OBJ_LIMIT; i++) {
-    const o = raw[i];
-    if (!o || !o.type) continue;
-    const p = { t: String(o.type), x: Math.round(+o.x || 0), y: Math.round(+o.y || 0) };
-    if (o.w !== undefined) p.w = Math.round(+o.w || 0);
-    if (o.h !== undefined) p.h = Math.round(+o.h || 0);
-    if (o.fill) p.f = String(o.fill);
-    if (o.tex) p.k = String(o.tex);
-    if (o.shape) p.s = String(o.shape);
-    if (o.flip) p.m = 1;
-    if (+o.rotation) p.r = Math.round(+o.rotation);
-    if (o.opacity !== undefined && +o.opacity < 1) p.o = Math.round(+o.opacity * 100) / 100;
-    if (+o.radius > 0) p.a = Math.round(+o.radius);
-    if (o.look) p.l = String(o.look);
-    objs.push(p);
-  }
-  return { bg: d && /^#[0-9a-fA-F]{6}$/.test(d.bg || '') ? d.bg : '', objs: objs };
-}
+/* Превью карт убраны: раньше /getMapsForList считал для каждой карты
+   компактную геометрию (до 400 объектов, previewOf) — список карт заметно
+   тяжелел и медленнее отдавался. Теперь карточка в Maps Browser — только
+   текст и кнопки, как в оригинальном списке карт. */
 
 /* Сколько новых карт автор выложил за сутки.
    Считаем по счётчику в аккаунте, а не по списку карт: раньше можно
@@ -758,7 +723,6 @@ function register(app, getUser, acc, cleanText) {
         category: m.category || '',
         promoted: promoted(m),
         copyable: (function () { try { return !!JSON.parse(m.mapData).copyable; } catch (e) { return false; } })(),
-        preview: previewOf(m),
         record: Array.isArray(m.records) && m.records[0] ? { name: m.records[0].name, ms: m.records[0].ms } : null,
         /* состояние для управления картами: папка, скрытие, турнир (идеи с фото) */
         excluded: !!m.excluded,
