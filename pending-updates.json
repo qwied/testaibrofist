@@ -528,6 +528,10 @@
   {
    "title": "The home page now matches the original one to one",
    "text": "We took the real files of the classic site as the reference and rebuilt our shell around them: the gray top bar with the original fist logo, plain text links and a round avatar, and a clean white home page with the original mode thumbnails. The Menu button now opens the same centered window as on the classic site - dark backdrop, white card, red cross and simple blue-outlined buttons with every section inside, no icons. The orange i button is gone (news and legal links live in the Menu window), the beginner tutorial no longer pops up by itself, and the first card is named Two Player Adventure like in the original."
+  },
+  {
+   "title": "Detailed mode art on the home page",
+   "text": "The home page cards got their detailed pictures back - Two Player Adventure, Hide and Seek, Race, Murder Mystery, Team Battle, War and Party now show the full artwork scenes, only Sandbox keeps its current picture."
   }
  ]
 }
