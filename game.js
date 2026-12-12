@@ -452,7 +452,7 @@
     + 'max-height:calc(100vh - 40px);overflow:auto;background:#fff;border:1px solid #000000;border-radius:0;'
     + 'box-shadow:0 20px 50px -20px rgba(0,0,0,.6);font:14px sans-serif;color:#000000;padding:12px}'
     + '.shHead{display:flex;align-items:center;gap:10px;margin-bottom:8px}'
-    + '.shHead b{font-size:17px}.shHead span{color:#b45309;font-weight:700;margin-left:auto}'
+    + '.shHead b{font-size:17px}.shHead span{color:#595959;font-weight:700;margin-left:auto}'
     + '.shX{border:none;background:#f3f4f6;border-radius:0;width:32px;height:32px;font-size:20px;cursor:pointer;color:#000000}'
     + '.shRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f0f0f0}'
     + '.shTxt{flex:1;min-width:0}.shTxt b{display:block}.shTxt span{display:block;color:#595959;font-size:12.5px}'
@@ -1808,8 +1808,8 @@
             + (SPEC ? '<button data-specfollow="' + esc(id) + '" style="' + (specFollow === id ? on : btn) + '">' + esc(specFollow === id ? TR('specUnfollowBtn', 'Отпустить') : TR('specFollowBtn', 'Следить')) + '</button>' : '')
             ) + extra;
         }).join('')
-      + (plReportMsg ? '<div style="padding:6px 0;font-size:12.5px;color:' + (plReportMsg === TR('repSent', 'Жалоба отправлена') ? '#16a34a' : '#dc2626') + '">' + esc(plReportMsg) + '</div>' : '')
-      + (plFriendMsg ? '<div style="padding:6px 0;font-size:12.5px;color:' + (plFriendOk ? '#16a34a' : '#dc2626') + '">' + esc(plFriendMsg) + '</div>' : '')
+      + (plReportMsg ? '<div style="padding:6px 0;font-size:12.5px;color:' + (plReportMsg === TR('repSent', 'Жалоба отправлена') ? '#000000' : '#595959') + '">' + esc(plReportMsg) + '</div>' : '')
+      + (plFriendMsg ? '<div style="padding:6px 0;font-size:12.5px;color:' + (plFriendOk ? '#000000' : '#595959') + '">' + esc(plFriendMsg) + '</div>' : '')
       + (chatHist.length ? '<div style="margin-top:10px;font-weight:700">' + esc(TR('chatHistTitle', 'История чата')) + '</div>'
         + '<div style="max-height:160px;overflow:auto;font-size:12.5px;border-top:1px solid #f0f0f0;padding-top:4px">'
         + chatHist.slice().reverse().map(function (c) { return '<div><b>' + esc(c.n) + ':</b> ' + esc(c.t) + '</div>'; }).join('') + '</div>' : '')

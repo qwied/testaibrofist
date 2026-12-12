@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>AIBROFIST — Avatar</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="ui.css?v=251">
+<link rel="stylesheet" href="ui.css?v=252">
 <script src="offline.js?v=15"></script>
-<script src="offlineServer.js?v=17"></script>
+<script src="offlineServer.js?v=18"></script>
 <script src="theme.js?v=245"></script>
 <script src="device.js?v=241"></script>
 <script src="sound.js?v=240"></script>
@@ -68,7 +68,7 @@
 .avCosmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
 @media (max-width:640px){.avCosmGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .avCosmItem{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px;border:1px solid var(--line,#dcdcdc);border-radius:0;background:var(--card,#fff)}
-.avCosmItem.on{border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
+.avCosmItem.on{border-color:#000000;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
 .avPrevWrap{position:relative;width:100%;margin:0}
 .avPrevWrap canvas{width:100%;height:auto;aspect-ratio:132/110;display:block;border-radius:0;border:1px solid var(--line,#dcdcdc);background:#000000}
 html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
@@ -83,8 +83,8 @@ html[data-bf-mode="dark"] .avPrevWrap canvas{border-color:#ffffff}
 .avBuyRow{display:flex;gap:4px;margin-top:auto;width:100%}
 .avBuyRow .bfBtn{flex:1 1 0;min-width:0;padding:6px 6px;font-size:12.5px}
 .avCartBtn{flex:none;width:32px;padding:6px 0!important}
-.avCartBtn.in{border-color:#16a34a;background:#f0fdf4}
-.avCosmItem.inCart{border-style:dashed;border-color:#16a34a}
+.avCartBtn.in{border-color:#000000;background:#f2f2f2}
+.avCosmItem.inCart{border-style:dashed;border-color:#000000}
 .avCartBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;
   border:1px solid var(--line,#dcdcdc);border-radius:0;background:var(--soft,#f5f5f5);margin-bottom:10px;font-size:13.5px;font-weight:600}
 .avCartBar .bfBtn{padding:8px 14px;font-size:13px}
@@ -105,7 +105,7 @@ html[data-bf-mode="dark"] .avClothPreview canvas{border-color:#fff}
 .avClothGrid{flex:1 1 260px;min-width:240px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .avClothItem{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;
   padding:10px;border:2px solid var(--line);min-height:112px}
-.avClothItem.on{border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
+.avClothItem.on{border-color:#000000;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
 .avClothSwatch{height:44px;border:1px solid rgba(0,0,0,.35)}
 .avClothLbl{font-size:12.5px;font-weight:700;color:var(--ink,#111)}
 .avClothItem .bfBtn{width:100%;padding:6px 8px;font-size:12.5px}
@@ -189,8 +189,8 @@ html[data-bf-mode="dark"] .avClothPreview canvas{border-color:#fff}
 <script src="skinAvatar.js?v=240" defer></script>
 <script src="shell.js?v=253"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=248" defer></script>
-<script src="owner.js?v=247" defer></script>
+<script src="account.js?v=249" defer></script>
+<script src="owner.js?v=248" defer></script>
 <script>
 (function () {
   'use strict';

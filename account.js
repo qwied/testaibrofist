@@ -291,7 +291,7 @@
         BFTheme.setColors(picked).then(function (r) {
           var m = host.querySelector('#bfColorsMsg');
           if (m) {
-            m.style.color = r && r.status === 'success' ? '#16a34a' : '#dc2626';
+            m.style.color = r && r.status === 'success' ? '#000000' : '#595959';
             m.textContent = r && r.status === 'success' ? T('saved', 'Сохранено') : ((r && r.message) || T('errorTxt', 'Ошибка'));
           }
         });
@@ -585,7 +585,7 @@
     box.querySelector('#bfPromoGo').onclick = function () {
       var m = box.querySelector('#bfPromoMsg');
       post('/promo/redeem', { code: box.querySelector('#bfPromo').value }, function (r) {
-        m.style.color = r && r.status === 'success' ? '#16a34a' : '#dc2626';
+        m.style.color = r && r.status === 'success' ? '#000000' : '#595959';
         m.textContent = (r && r.message) || '';
       });
     };

@@ -97,7 +97,7 @@
     + '.ow-x{position:absolute;right:10px;top:10px;width:26px;height:26px;border:none;border-radius:50%;font-size:13px;'
     + 'color:var(--muted);background:rgba(148,163,184,.15);cursor:pointer;line-height:1;'
     + 'display:flex;align-items:center;justify-content:center}'
-    + '.ow-x:hover{background:#dc2626;color:#fff}'
+    + '.ow-x:hover{background:#000000;color:#fff}'
     /* Шапка с аватаркой-инициалом владельца — чисто косметика, но сразу
        видно, что это именно его персональная панель, а не общая настройка. */
     + '.ow-h2{display:flex;align-items:center;gap:10px;margin:2px 26px 14px 2px;padding-bottom:12px;border-bottom:1px solid var(--line)}'
@@ -144,19 +144,19 @@
     + '.ow-ladder-row .ow-i{margin:0;flex:1}'
     + '.ow-tag{display:inline-flex;align-items:center;gap:3px;border:1px solid;border-radius:0;padding:4px 10px;font-size:11.5px;'
     + 'font-weight:600;cursor:pointer;margin-left:5px;background:var(--panel);white-space:nowrap;transition:background .15s,color .15s}'
-    + '.ow-tag.add{border-color:#2e9b2e;color:#2e9b2e}.ow-tag.add:hover{background:#2e9b2e;color:#fff}'
-    + '.ow-tag.on{border-color:#2e9b2e;background:#2e9b2e;color:#fff}'
-    + '.ow-tag.vote{border-color:#d97706;color:#d97706}.ow-tag.vote:hover{background:#d97706;color:#fff}'
-    + '.ow-tag.rank{border-color:#7c3aed;color:#7c3aed}.ow-tag.rank:hover{background:#7c3aed;color:#fff}'
-    + '.ow-tag.del{border-color:#dc2626;color:#dc2626}.ow-tag.del:hover{background:#dc2626;color:#fff}'
-    + '.ow-tag.excl{border-color:#b45309;color:#b45309}.ow-tag.excl:hover{background:#b45309;color:#fff}'
-    + '.ow-tag.excl.off{border-color:#2e9b2e;color:#2e9b2e}.ow-tag.excl.off:hover{background:#2e9b2e;color:#fff}'
-    + '.ow-tag.tour{border-color:#8a5a00;color:#8a5a00}.ow-tag.tour:hover{background:#8a5a00;color:#fff}'
+    + '.ow-tag.add{border-color:#000000;color:#000000}.ow-tag.add:hover{background:#000000;color:#fff}'
+    + '.ow-tag.on{border-color:#000000;background:#000000;color:#fff}'
+    + '.ow-tag.vote{border-color:#000000;color:#000000}.ow-tag.vote:hover{background:#000000;color:#fff}'
+    + '.ow-tag.rank{border-color:#000000;color:#000000}.ow-tag.rank:hover{background:#000000;color:#fff}'
+    + '.ow-tag.del{border-color:#000000;color:#000000}.ow-tag.del:hover{background:#000000;color:#fff}'
+    + '.ow-tag.excl{border-color:#000000;color:#000000}.ow-tag.excl:hover{background:#000000;color:#fff}'
+    + '.ow-tag.excl.off{border-color:#000000;color:#000000}.ow-tag.excl.off:hover{background:#000000;color:#fff}'
+    + '.ow-tag.tour{border-color:#000000;color:#000000}.ow-tag.tour:hover{background:#000000;color:#fff}'
     + '.ow-modes{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;width:100%;align-items:center}'
     + '.ow-mode{border:1px solid #94a3b8;color:#475569;border-radius:0;padding:4px 9px;'
     + 'font-size:11px;font-weight:600;cursor:pointer;background:var(--panel);white-space:nowrap;transition:background .15s,color .15s}'
     + '.ow-mode:hover{border-color:#000000;color:#000000}'
-    + '.ow-mode.on{background:#2e9b2e;border-color:#2e9b2e;color:#fff}'
+    + '.ow-mode.on{background:#000000;border-color:#000000;color:#fff}'
     + '@media(max-width:640px){.ow-box{width:calc(100vw - 24px)}.ow-fab{right:12px;bottom:78px}}'
     /* Резерв места внизу страницы под обе фиксированные кнопки (эту и
        Admin Abuse) — см. комментарий у classList.add('ow-has-fab') в
@@ -395,9 +395,9 @@
         coins: box.querySelector('#owPCoins').value.trim(),
         uses: box.querySelector('#owPUses').value.trim() || '1'
       }).then(function (r) {
-        m.style.color = r.status === 'success' ? '#2e9b2e' : 'red';
+        m.style.color = r.status === 'success' ? '#000000' : '#595959';
         m.textContent = r.status === 'success' ? r.code + ': ' + r.coins + ' × ' + r.uses : (r.message || '');
-      }).catch(function () { m.style.color = 'red'; m.textContent = T('serverDown', 'Сервер недоступен'); });
+      }).catch(function () { m.style.color = '#595959'; m.textContent = T('serverDown', 'Сервер недоступен'); });
     };
     box.querySelector('#owCGo').onclick = function () {
       var m = box.querySelector('#owCMsg');
@@ -406,9 +406,9 @@
         coins: box.querySelector('#owCAmt').value.trim(),
         mode: box.querySelector('#owCMode').value
       }).then(function (r) {
-        m.style.color = r.status === 'success' ? '#2e9b2e' : 'red';
+        m.style.color = r.status === 'success' ? '#000000' : '#595959';
         m.textContent = r.message || '';
-      }).catch(function () { m.style.color = 'red'; m.textContent = T('serverDown', 'Сервер недоступен'); });
+      }).catch(function () { m.style.color = '#595959'; m.textContent = T('serverDown', 'Сервер недоступен'); });
     };
 
     box.querySelector('#owJGo').onclick = function () {
@@ -417,9 +417,9 @@
         name: box.querySelector('#owJName').value.trim(),
         date: box.querySelector('#owJDate').value
       }).then(function (r) {
-        m.style.color = r.status === 'success' ? '#2e9b2e' : 'red';
+        m.style.color = r.status === 'success' ? '#000000' : '#595959';
         m.textContent = r.message || '';
-      }).catch(function () { m.style.color = 'red'; m.textContent = T('serverDown', 'Сервер недоступен'); });
+      }).catch(function () { m.style.color = '#595959'; m.textContent = T('serverDown', 'Сервер недоступен'); });
     };
 
     box.querySelector('#owVGo').onclick = function () {
@@ -430,11 +430,11 @@
         likes: box.querySelector('#owVLikes').value.trim(),
         dislikes: box.querySelector('#owVDis').value.trim()
       }).then(function (r) {
-        m.style.color = r.status === 'success' ? '#2e9b2e' : 'red';
+        m.style.color = r.status === 'success' ? '#000000' : '#595959';
         m.textContent = r.status === 'success'
           ? 'Likes: ' + r.likes + '   Dislikes: ' + r.dislikes + '   Rating: ' + r.rating
           : (r.message || T('errorTxt', 'Ошибка'));
-      }).catch(function () { m.style.color = 'red'; m.textContent = T('serverDown', 'Сервер недоступен'); });
+      }).catch(function () { m.style.color = '#595959'; m.textContent = T('serverDown', 'Сервер недоступен'); });
     };
 
     box.querySelector('#owRGo').onclick = function () {
@@ -444,15 +444,15 @@
         mode: box.querySelector('#owRMode').value,
         rank: box.querySelector('#owRRank').value
       }).then(function (r) {
-        m.style.color = r.status === 'success' ? '#2e9b2e' : 'red';
+        m.style.color = r.status === 'success' ? '#000000' : '#595959';
         m.textContent = r.message || '';
-      }).catch(function () { m.style.color = 'red'; m.textContent = T('serverDown', 'Сервер недоступен'); });
+      }).catch(function () { m.style.color = '#595959'; m.textContent = T('serverDown', 'Сервер недоступен'); });
     };
 
     box.querySelector('#owTGo').onclick = function () {
       var m = box.querySelector('#owTMsg');
       var author = box.querySelector('#owTAuthor').value, mapName = box.querySelector('#owTMap').value;
-      if (!author || !mapName) { m.style.color = 'red'; m.textContent = T('mapRankPick', 'Откройте через карточку карты'); return; }
+      if (!author || !mapName) { m.style.color = '#595959'; m.textContent = T('mapRankPick', 'Откройте через карточку карты'); return; }
       var tiers = {};
       box.querySelectorAll('#owTLadders input[data-ladder]').forEach(function (inp) {
         var g = inp.dataset.ladder, r = inp.dataset.rank, v = inp.value.trim();
@@ -461,9 +461,9 @@
       });
       post('/owner/setMapRankTiers', { author: author, mapName: mapName, tiers: JSON.stringify(tiers) })
         .then(function (r) {
-          m.style.color = r.status === 'success' ? '#2e9b2e' : 'red';
+          m.style.color = r.status === 'success' ? '#000000' : '#595959';
           m.textContent = r.message || (r.status === 'success' ? T('saved', 'Сохранено') : '');
-        }).catch(function () { m.style.color = 'red'; m.textContent = T('serverDown', 'Сервер недоступен'); });
+        }).catch(function () { m.style.color = '#595959'; m.textContent = T('serverDown', 'Сервер недоступен'); });
     };
 
     /* ---------- резервная копия: скачать / восстановить ---------- */
@@ -481,10 +481,10 @@
         a.download = x.name || 'aibrofist-backup.json';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-        m.style.color = '#2e9b2e';
+        m.style.color = '#000000';
         m.textContent = 'Downloaded. Keep the file until you\'ve verified the new server.';
       }).catch(function () {
-        m.style.color = 'red'; m.textContent = 'Failed to download the backup';
+        m.style.color = '#595959'; m.textContent = 'Failed to download the backup';
       });
     };
 
@@ -504,16 +504,16 @@
       rd.onload = function () {
         m.textContent = 'Uploading and restoring — don\'t close this page…';
         post('/owner/restore', { data: rd.result }).then(function (r) {
-          m.style.color = r.status === 'success' ? '#2e9b2e' : 'red';
+          m.style.color = r.status === 'success' ? '#000000' : '#595959';
           m.textContent = r.message || (r.status === 'success' ? 'Done' : 'Error');
           if (r.status === 'success') setTimeout(function () { location.reload(); }, 1500);
         }).catch(function () {
-          m.style.color = 'red';
+          m.style.color = '#595959';
           m.textContent = 'Failed — the file may be larger than the server\'s limit';
         });
       };
       rd.onerror = function () {
-        m.style.color = 'red'; m.textContent = 'Failed to read the file';
+        m.style.color = '#595959'; m.textContent = 'Failed to read the file';
       };
       rd.readAsText(f);
     };
@@ -769,7 +769,7 @@
     if (document.getElementById('aaScript')) return;
     var sc = document.createElement('script');
     sc.id = 'aaScript';
-    sc.src = 'adminAbuse.js?v=239';
+    sc.src = 'adminAbuse.js?v=240';
     sc.defer = true;
     document.head.appendChild(sc);
   }

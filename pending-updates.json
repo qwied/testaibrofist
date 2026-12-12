@@ -536,6 +536,10 @@
   {
    "title": "Maps browser like the original",
    "text": "The Maps browser now looks like the classic site: light page with the blue accent, column headers with round page buttons in one header row, thin card rows and a blue PLAY button on every map."
+  },
+  {
+   "title": "Strict black-and-white site",
+   "text": "Almost the whole interface is black and white now: the maps browser, the menu window, vote buttons, owner tools, the Admin Abuse button and panels on every page use black, white and gray only. Map previews in the browser are drawn as clear black-and-white silhouettes with outlined blocks, so you can see where platforms, spawn, finish and coins are."
   }
  ]
 }

@@ -11,17 +11,17 @@
      фактором масштаба. Теперь полноразмерный масштаб 1:1, а колонки
      Play/Vote доступны свайпом вбок внутри каждой строки, как и раньше. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="ui.css?v=251">
+<link rel="stylesheet" href="ui.css?v=252">
 <script src="offline.js?v=15"></script>
-<script src="offlineServer.js?v=17"></script>
+<script src="offlineServer.js?v=18"></script>
 <script src="theme.js?v=245"></script>
 <script src="device.js?v=241"></script>
 <script src="sound.js?v=240"></script>
 <style>
-/* Maps Browser — один в один с оригиналом brofist.io/mapsBrowser:
-   белый лист, тонкие светлые рамки, голубой акцент #2196F3 на заголовках
-   колонок, пагинации, кнопке PLAY и рамке таблицы. Никаких чёрных плашек
-   и жёстких теней — правила взяты из сохранённых style.css оригинала. */
+/* Maps Browser — в строгом чёрно-белом стиле всего сайта: белый лист,
+   тонкие светлые рамки, чёрный акцент на заголовках колонок, пагинации,
+   кнопке PLAY и рамке таблицы. Никаких чёрных плашек, жёстких теней
+   и цветных украшений. */
 
 /* фильтры: ряд по центру, как .filter-table оригинала */
 .mbFilters{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 12px;align-items:center;justify-content:center}
@@ -66,21 +66,21 @@
 .mbFavOnly{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);
   white-space:nowrap;cursor:pointer;user-select:none}
 .mbFavOnly input{width:18px;height:18px;cursor:pointer;accent-color:var(--blue)}
-/* рейтинг: одно число, зелёное выше нуля, красное ниже, серый ноль */
+/* рейтинг: одно число — чёрное выше нуля, серое ниже, серый ноль */
 .mbRate{font-weight:700;font-size:15px;text-align:center}
-.mbRate.pos{color:var(--green)} .mbRate.neg{color:var(--red)} .mbRate.zero{color:var(--muted)}
+.mbRate.pos{color:var(--ink)} .mbRate.neg{color:var(--muted)} .mbRate.zero{color:var(--muted)}
 .mbAuthor{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mbAuthor a{color:var(--ink);text-decoration:none}
 .mbAuthor a:hover{color:var(--blue);text-decoration:underline}
 .mbDate{color:#5b5b5b;font-size:13px;white-space:nowrap}
-/* оценки карты: светлые кнопки, как .pagination-controls оригинала */
+/* оценки карты: светлые кнопки; свой голос — чёрная заливка, направление
+   показывает сама иконка (палец вверх/вниз) */
 .mbVote{display:flex;gap:6px}
 .mbVote button{flex:1;font-size:13px;padding:7px 0;border-radius:6px;border:1px solid #c5c5c5;
   background:var(--panel);color:var(--muted);cursor:pointer;min-height:36px}
-.mbVote button:hover{border-color:var(--blue);color:var(--blue)}
-.mbVote button.up.on{border-color:var(--green);color:var(--green);background:#f0fdf4}
-.mbVote button.down.on{border-color:var(--red);color:var(--red);background:#fef2f2}
-/* PLAY — правило .play-button оригинала: белая кнопка с голубой рамкой */
+.mbVote button:hover{border-color:var(--ink);color:var(--ink)}
+.mbVote button.up.on,.mbVote button.down.on{border-color:#000;color:#fff;background:#000}
+/* PLAY — белая кнопка с чёрной рамкой, при наведении заливается чёрным */
 .mbPlay{width:100%;padding:6px 0;border-radius:6px;border:1px solid var(--blue);
   background:var(--panel);color:var(--blue);cursor:pointer;font-weight:700;letter-spacing:.2px;font-size:14px}
 .mbPlay:hover{background:var(--blue);color:#fff}
@@ -106,8 +106,8 @@
 .mbCommentHead{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 .mbCommentAuthor{font-weight:700;color:var(--ink)}
 .mbCommentDate{color:var(--muted);font-size:11.5px}
-.mbCommentDel{margin-left:auto;border:none;background:none;color:var(--red);
-  cursor:pointer;font-size:11.5px;padding:0}
+.mbCommentDel{margin-left:auto;border:none;background:none;color:var(--ink);
+  cursor:pointer;font-size:11.5px;padding:0;font-weight:700;text-decoration:underline}
 .mbCommentText{white-space:pre-wrap;word-break:break-word;color:var(--ink)}
 .mbCommentForm{display:flex;gap:8px;margin-top:8px;align-items:flex-start}
 .mbCommentForm textarea{flex:1;resize:vertical;min-height:38px;max-height:120px;padding:8px 10px;
@@ -135,9 +135,9 @@
 .mbOverlay.open{display:block}
 .mbWindow{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;background:var(--panel);overflow:hidden}
 .mbFrame{width:100%;height:100%;border:0}
-.mbDel{border:1px solid var(--red);color:var(--red);background:var(--panel);border-radius:6px;
+.mbDel{border:1px solid var(--ink);color:var(--ink);background:var(--panel);border-radius:6px;
   padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
-.mbDel:hover{background:var(--red);color:#fff}
+.mbDel:hover{background:var(--ink);color:#fff}
 
 /* дневной вызов и набор карт: светлые плашки с серой рамкой */
 .mbDaily{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:11px 14px;border-radius:8px;
@@ -152,8 +152,8 @@
 .mbPackMap{border:1px solid #c5c5c5;background:var(--panel);border-radius:6px;padding:5px 10px;cursor:pointer;
   font:inherit;font-size:13px;color:var(--ink)}
 .mbPackMap:hover{border-color:var(--blue);color:var(--blue)}
-.mbPackMap.done{border-color:var(--green);color:var(--green)}
-.mbCatTag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:#eaf4fe;color:var(--blue);margin-left:6px;vertical-align:1px}
+.mbPackMap.done{border-color:var(--ink);color:var(--ink);font-weight:700}
+.mbCatTag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:#f2f2f2;color:var(--ink);margin-left:6px;vertical-align:1px}
 .mbPromo{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:var(--blue);color:#fff;margin-left:6px;vertical-align:1px;font-weight:700}
 .mbPromoBtn{border:1px solid #c5c5c5;color:var(--ink);background:var(--panel);border-radius:6px;padding:5px 10px;cursor:pointer;
   font:inherit;font-size:12.5px}
@@ -213,35 +213,35 @@
    карты правда есть, и гаснет сама, как только страница отметила их
    просмотренными (см. /maps/seen). */
 .mbNew{display:none;align-items:center;gap:9px;margin:-4px 0 14px;padding:10px 13px;
-  border:1px solid var(--green);border-radius:8px;background:#f0fdf4;font-size:13.5px;color:var(--ink)}
+  border:1px solid #c5c5c5;border-radius:8px;background:#f7f7f7;font-size:13.5px;color:var(--ink)}
 .mbNew.on{display:flex}
-.mbNew b{color:var(--green)}
+.mbNew b{color:var(--ink)}
 
 /* ---------- «Мои карты»: вкладки папок ----------
-   Все карты · мои папки · Unsorted · зелёная ссылка + Add folder.
-   Вкладки — светлые кнопки с серой рамкой, активная с голубой. */
+   Все карты · мои папки · Unsorted · ссылка + Add folder.
+   Вкладки — светлые кнопки с серой рамкой, активная с чёрной. */
 .mbTabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 12px}
 .mbTabX{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid #c5c5c5;
   border-radius:6px;background:var(--panel);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;
   transition:background .15s,color .15s,border-color .15s}
 .mbTabX:hover{color:var(--ink);border-color:#9e9e9e}
-.mbTabX.on{color:var(--blue);border-color:var(--blue);background:#eaf4fe}
+.mbTabX.on{color:var(--ink);border-color:var(--ink);background:#f2f2f2}
 .mbTabX .dot{width:9px;height:9px;border-radius:50%;background:var(--tabc,#000000);flex:0 0 auto}
-.mbAddFolder{color:var(--green);font-weight:700;font-size:13px;background:none;border:none;cursor:pointer;
+.mbAddFolder{color:var(--ink);font-weight:700;font-size:13px;background:none;border:none;cursor:pointer;
   padding:7px 4px;text-decoration:underline;text-underline-offset:3px}
-.mbAddFolder:hover{color:#1b7f4a}
+.mbAddFolder:hover{color:#000}
 
 /* бейджи состояния карты рядом с названием */
 .mbTag{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:1px 8px;border-radius:6px;
   font-size:11px;font-style:normal;font-weight:700;vertical-align:1px;white-space:nowrap}
 .mbTag.tour{color:var(--ink);background:#f2f2f2;border:1px solid #d9d9d9}
-.mbTag.pend{color:#556;background:#eef1f6;border:1px solid #d7dde5}
-.mbTag.hid{color:#a33;background:#fdecec;border:1px solid #efc2c2}
+.mbTag.pend{color:#595959;background:#f7f7f7;border:1px solid #d9d9d9}
+.mbTag.hid{color:#000;background:#f2f2f2;border:1px solid #d9d9d9}
 
-/* зелёный Edit и второстепенные кнопки управления своей картой */
-.mbEdit{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:6px;border:1px solid var(--green);
-  background:var(--panel);color:var(--green);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none}
-.mbEdit:hover{background:var(--green);color:#fff}
+/* чёрный Edit и второстепенные кнопки управления своей картой */
+.mbEdit{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:6px;border:1px solid var(--ink);
+  background:var(--panel);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none}
+.mbEdit:hover{background:var(--ink);color:#fff}
 .mbFolderSel{padding:6px 8px;border:1px solid #c5c5c5;border-radius:6px;font-size:12.5px;color:var(--ink);
   background:var(--panel);max-width:170px}
 .mbNominate{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:6px;border:1px solid #c5c5c5;
@@ -251,14 +251,14 @@
 /* голосование владельца по номинациям турнира (галочка/крестик на вкладке Tournament) */
 .mbRev{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
   font-size:15px;font-weight:800;cursor:pointer;user-select:none}
-.mbRev.yes{border:1px solid var(--green);color:var(--green);background:#f0fdf4}
-.mbRev.yes:hover{background:var(--green);color:#fff}
-.mbRev.no{border:1px solid var(--red);color:var(--red);background:#fef2f2}
-.mbRev.no:hover{background:var(--red);color:#fff}
+.mbRev.yes{border:1px solid var(--ink);color:var(--ink);background:var(--panel)}
+.mbRev.yes:hover{background:var(--ink);color:#fff}
+.mbRev.no{border:1px solid #9e9e9e;color:#595959;background:var(--panel)}
+.mbRev.no:hover{background:#595959;border-color:#595959;color:#fff}
 </style>
 <div class="bfWrap">
   <!-- Диалог бана Maps Browser (фото IMG_3216): белый прямоугольник по центру,
-       красный текст бана, ниже кнопка-признание. Пока бан не истёк, список карт
+       чёрный текст бана, ниже кнопка-признание. Пока бан не истёк, список карт
        под ним скрывается. -->
   <div id="mbBanBox" style="display:none">
     <div class="mbBanCard">
@@ -335,12 +335,11 @@
 </div>
 
 <style>
-/* Акцент этой страницы — голубой #2196F3 из brofist.io/mapsBrowser,
-   как в оригинале: заголовки колонок, рамка таблицы, PLAY, пагинация. */
-.bfWrap{--blue:#2196F3;--line:#d9d9d9}
+/* Акцент страницы — общий чёрный всего сайта (--blue из ui.css теперь
+   #000): заголовки колонок, рамка таблицы, PLAY, пагинация. */
 
 /* поля фильтров и кнопка Refresh — как .filter-select/.refresh-button оригинала:
-   узкие поля по центру и белая кнопка с голубой рамкой */
+   узкие поля по центру и белая кнопка с чёрной рамкой */
 .mbFilters .bfInput,.mbFilters .bfSelect{font-size:14px;padding:7px 10px;border:1px solid #bfbfbf;border-radius:3px;
   background:var(--panel);color:var(--ink)}
 .mbFilters .bfInput:focus,.mbFilters .bfSelect:focus{outline:none;border-color:var(--blue);box-shadow:none}
@@ -349,21 +348,21 @@
 #mbGo:hover{background:var(--blue);border-color:var(--blue);color:#fff}
 #mbGo:active{transform:translate(1px,1px)}
 
-/* пагинация: круглые белые кнопки с голубым текстом (.pagination-controls)
-   и голубой номер страницы (.pagination-container) */
+/* пагинация: круглые белые кнопки с чёрным текстом (.pagination-controls)
+   и чёрный номер страницы (.pagination-container) */
 .mbHead .bfPager button{width:30px;height:30px;border-radius:50%;border:1px solid #c5c5c5;background:var(--panel);
   color:var(--blue);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .mbHead .bfPager button:hover:not([disabled]){background:var(--panel);border-color:var(--blue);color:var(--blue)}
 .mbHead .bfPager button[disabled]{border-color:#e0e0e0;color:#c0c0c0;cursor:default;background:var(--panel)}
 .mbHead .bfPager span{font-weight:700;color:var(--blue);padding:0 2px}
 
-/* диалог бана: белый прямоугольник с серой рамкой #c5c5c5 и голубой
+/* диалог бана: белый прямоугольник с серой рамкой #c5c5c5 и чёрной
    кнопкой — как .buttonsContainer и .button оригинала */
 #mbBanBox{display:none;align-items:center;justify-content:center;padding:40px 14px;min-height:50vh}
 #mbBanBox.on{display:flex}
 .mbBanCard{max-width:420px;width:100%;background:var(--panel);border:3px solid #c5c5c5;border-radius:8px;
   padding:24px 22px 18px;text-align:center;color:#2d2d2d}
-.mbBanText{font-size:15px;font-weight:700;color:var(--red);line-height:1.6;margin-bottom:18px}
+.mbBanText{font-size:15px;font-weight:700;color:var(--ink);line-height:1.6;margin-bottom:18px}
 .mbBanBtn{width:100%;padding:11px 0;border:1px solid var(--blue);border-radius:3px;background:var(--panel);color:var(--ink);cursor:pointer;
   font-size:15px;font-weight:600;box-shadow:0px 6px 1px -5px #ccc}
 .mbBanBtn:hover{background:var(--blue);color:#fff}
@@ -384,8 +383,8 @@
 <script src="skinAvatar.js?v=240" defer></script>
 <script src="shell.js?v=253"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=248" defer></script>
-<script src="owner.js?v=247" defer></script>
+<script src="account.js?v=249" defer></script>
+<script src="owner.js?v=248" defer></script>
 <script>
 (function () {
   'use strict';
@@ -476,7 +475,7 @@
     + '<path d="M12 2.5l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7z"/></svg>';
   function msg(t, ok) {
     var m = $('mbMsg');
-    m.textContent = t; m.style.color = ok ? 'var(--green)' : 'var(--red)';
+    m.textContent = t; m.style.color = '#000'; m.style.fontWeight = ok ? '600' : '800';
     clearTimeout(msg._t); msg._t = setTimeout(function () { m.textContent = ''; }, 4000);
   }
   function post(url, data) {
@@ -615,10 +614,26 @@
   /* ---------- миниатюры карт на canvas ----------
      /getMapsForList (maps.js) и offline.js отдают preview: компактную геометрию
      карты (тип, координаты, размер, цвет, текстура, форма, поворот, прозрачность,
-     скругление, зеркало) — не больше 400 объектов. Рисуем силуэт карты на
-     canvas карточки: видно, куда прыгать и где финиш, ещё до игры. */
-  var PREV_TEX = { brick: '#a4553f', wood: '#8b5a2b', grass: '#4d7c0f', stone: '#595959', metal: '#94a3b8', sand: '#d9b166' };
-  function prevFill(o) { return (o.k && PREV_TEX[o.k]) || o.f || '#000000'; }
+     скругление, зеркало) — не больше 400 объектов. Рисуем понятный ч/б силуэт
+     карты: блоки — оттенки серого с контуром, спавн — чёрная плашка с белой
+     точкой, финиш — шахматка, монета — кружок с точкой. Авторские цвета
+     переводятся в яркость (0.299R+0.587G+0.114B), поэтому видна структура
+     карты, а сайт остаётся чёрно-белым. */
+  var PREV_TEX = { brick: '#3d3d3d', wood: '#4d4d4d', grass: '#5c5c5c', stone: '#737373', metal: '#8c8c8c', sand: '#a3a3a3' };
+  /* яркость цвета 0..255; не-цвета считаем чёрными */
+  function grayVal(hex) {
+    var s = String(hex == null ? '' : hex);
+    if (s.charAt(0) !== '#' || s.length < 7) return 0;
+    var n = parseInt(s.slice(1, 7), 16);
+    if (isNaN(n)) return 0;
+    return Math.round(0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255));
+  }
+  function grayCss(v) { return 'rgb(' + v + ',' + v + ',' + v + ')'; }
+  function prevFill(o, bgV, dark) {
+    var v = (o.k && PREV_TEX[o.k]) ? grayVal(PREV_TEX[o.k]) : grayVal(o.f);
+    if (Math.abs(v - bgV) < 52) v = dark ? Math.min(235, bgV + 150) : Math.max(20, bgV - 150);
+    return grayCss(v);
+  }
   function prevRrect(c, x, y, w, h, r) {
     r = Math.max(0, Math.min(r, w / 2, h / 2));
     c.beginPath();
@@ -667,9 +682,16 @@
     var s = Math.min((W - pad * 2) / (maxX - minX), (H - pad * 2) / (maxY - minY));
     var ox = (W - (maxX - minX) * s) / 2 - minX * s;
     var oy = (H - (maxY - minY) * s) / 2 - minY * s;
-    // фон: свой цвет карты (editor → mapData.bg), иначе светлый градиент как в игре
-    if (m.preview.bg) { c.fillStyle = m.preview.bg; }
-    else { var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fbfcfe'); g.addColorStop(1, '#f0f0f0'); c.fillStyle = g; }
+    // фон: свой цвет карты (editor → mapData.bg), иначе нейтральный серый градиент
+    var bgV, dark;
+    if (m.preview.bg) {
+      c.fillStyle = m.preview.bg;
+      bgV = grayVal(m.preview.bg);
+    } else {
+      var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fafafa'); g.addColorStop(1, '#ececec'); c.fillStyle = g;
+      bgV = 244;
+    }
+    dark = bgV < 110;   // тёмная карта: объекты рисуем светлым, чтобы силуэт читался
     c.fillRect(0, 0, W, H);
     for (i = 0; i < objs.length; i++) {
       o = objs[i];
@@ -680,13 +702,16 @@
       if (o.r) { c.translate(x + w / 2, y + h / 2); c.rotate(o.r * Math.PI / 180); c.translate(-(x + w / 2), -(y + h / 2)); }
       if (o.m) { c.translate(2 * x + w, 0); c.scale(-1, 1); }
       if (o.t === 'rect') {
-        c.fillStyle = prevFill(o);
+        c.fillStyle = prevFill(o, bgV, dark);
         if (o.a > 0) { prevRrect(c, x, y, w, h, o.a * s); c.fill(); } else c.fillRect(x, y, w, h);
+        if (w > 5 && h > 5) { c.strokeStyle = dark ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.strokeRect(x, y, w, h); }
       } else if (o.t === 'triangle' || o.t === 'circle') {
-        c.fillStyle = prevFill(o); prevShape(c, o, x, y, w, h); c.fill();
+        c.fillStyle = prevFill(o, bgV, dark); prevShape(c, o, x, y, w, h); c.fill();
+        if (w > 5 && h > 5) { c.strokeStyle = dark ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.stroke(); }
       } else if (o.t === 'spawn') {
-        c.fillStyle = '#16a34a'; prevRrect(c, x, y, w, h, 4); c.fill();
-        c.fillStyle = '#fff'; c.beginPath(); c.arc(x + w / 2, y + h * 0.4, Math.max(1.5, w * 0.16), 0, 6.2832); c.fill();
+        // старт — контрастная плашка с точкой-головой персонажа
+        c.fillStyle = dark ? '#ffffff' : '#000000'; prevRrect(c, x, y, w, h, 4); c.fill();
+        c.fillStyle = dark ? '#000000' : '#ffffff'; c.beginPath(); c.arc(x + w / 2, y + h * 0.4, Math.max(1.5, w * 0.16), 0, 6.2832); c.fill();
       } else if (o.t === 'finishline') {
         // финиш — шахматкой, как в гонках
         var cell = Math.max(3, Math.min(w, h) / 2), xx, yy;
@@ -695,17 +720,23 @@
           c.fillRect(x + xx * cell, y + yy * cell, Math.min(cell, w - xx * cell), Math.min(cell, h - yy * cell));
         }
       } else if (o.t === 'coin' || o.t === 'superCoin') {
-        c.fillStyle = '#e2a600'; c.beginPath(); c.arc(x + w / 2, y + h / 2, Math.max(2, Math.min(w, h) / 2), 0, 6.2832); c.fill();
+        // монета — кружок с точкой в центре
+        var cr = Math.max(2, Math.min(w, h) / 2);
+        c.fillStyle = dark ? '#f5f5f5' : '#000000'; c.beginPath(); c.arc(x + w / 2, y + h / 2, cr, 0, 6.2832); c.fill();
+        c.fillStyle = dark ? '#000000' : '#f5f5f5'; c.beginPath(); c.arc(x + w / 2, y + h / 2, Math.max(1, cr * 0.4), 0, 6.2832); c.fill();
       } else if (o.t === 'checkpoint') {
-        c.fillStyle = '#2563eb'; c.beginPath(); c.arc(x + w / 2, y + h / 2, Math.max(2, Math.min(w, h) / 2), 0, 6.2832); c.fill();
+        c.fillStyle = dark ? '#e0e0e0' : '#595959'; c.beginPath(); c.arc(x + w / 2, y + h / 2, Math.max(2, Math.min(w, h) / 2), 0, 6.2832); c.fill();
+        c.strokeStyle = dark ? '#000000' : '#ffffff'; c.lineWidth = 1.5; c.stroke();
       } else if (o.t === 'teleport') {
-        c.strokeStyle = '#8b5cf6'; c.lineWidth = Math.max(1.5, 2);
+        c.strokeStyle = dark ? '#f5f5f5' : '#000000'; c.lineWidth = Math.max(1.5, 2);
+        c.setLineDash([4, 3]);
         c.beginPath(); c.arc(x + w / 2, y + h / 2, Math.max(2, Math.min(w, h) / 2), 0, 6.2832); c.stroke();
+        c.setLineDash([]);
       } else if (o.t === 'text') {
-        c.fillStyle = 'rgba(30,37,48,.25)'; prevRrect(c, x, y, Math.max(w, 20), Math.max(h, 10), 3); c.fill();
+        c.fillStyle = dark ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.15)'; prevRrect(c, x, y, Math.max(w, 20), Math.max(h, 10), 3); c.fill();
       } else {
         // прочее (боты, зоны, триггеры, декорации) — нейтральная плашка/точка
-        c.fillStyle = 'rgba(30,37,48,.3)';
+        c.fillStyle = dark ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.3)';
         if (o.w !== undefined || o.h !== undefined) { prevRrect(c, x, y, w, h, 3); c.fill(); }
         else { c.beginPath(); c.arc(x + w / 2, y + h / 2, Math.max(1.5, Math.min(w, h) / 3), 0, 6.2832); c.fill(); }
       }
@@ -1147,7 +1178,7 @@
           var note = $('mbMsg');
           note.textContent = 'You are banned from Maps Browser for ' + b.days +
             ' days for ' + (b.reason || 'map spamming') + '.';
-          note.style.color = 'var(--red)';
+          note.style.color = '#000';
           note.style.fontWeight = '700';
         };
         return false;

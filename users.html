@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>AIBROFIST — Profile</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="ui.css?v=251">
+<link rel="stylesheet" href="ui.css?v=252">
 <script src="offline.js?v=15"></script>
-<script src="offlineServer.js?v=17"></script>
+<script src="offlineServer.js?v=18"></script>
 <script src="theme.js?v=245"></script>
 <script src="device.js?v=241"></script>
 <script src="sound.js?v=240"></script>
@@ -75,7 +75,7 @@
 .upAch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .upAch .ach{border:1px solid var(--line);border-radius:0;padding:5px 12px;font-size:12.5px;
   color:var(--muted);background:var(--panel);cursor:default}
-.upAch .ach.done{border-color:#d97706;color:#92400e;background:#fef3c7}
+.upAch .ach.done{border-color:#000000;color:#000000;background:#f2f2f2;font-weight:700}
 .upAch .ach b{margin-right:4px}
 .upAchHead{font-size:12px;color:var(--muted);margin-top:12px;letter-spacing:.4px;text-transform:uppercase}
 
@@ -149,8 +149,8 @@
 .upBadges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .upBadge{padding:3px 9px;border-radius:0;font-size:11.5px;font-weight:700;background:#f0f0f0;color:#000000;border:1px solid #d7dee7}
 .upBadge.b-creator{background:#000000;color:#fff;border-color:#000000}
-/* ULTRA BRO — статус supporters (фото-идея IMG_3193): красная плашка у имени */
-.upBadge.b-ultra{background:#dc2626;color:#ffffff;border-color:#000000}
+/* ULTRA BRO — статус supporters (фото-идея IMG_3193): чёрная плашка у имени */
+.upBadge.b-ultra{background:#000000;color:#ffffff;border-color:#000000}
 .upBadge.b-veteran{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
 .upBadge.b-builder,.upBadge.b-builder2{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
 .upBadge.b-racer{background:#f2f2f2;border-color:#d9d9d9;color:#000000}
@@ -206,8 +206,8 @@
 <script src="skinAvatar.js?v=240" defer></script>
 <script src="shell.js?v=253"></script>
 <script src="abuseShow.js?v=240" defer></script>
-<script src="account.js?v=248" defer></script>
-<script src="owner.js?v=247" defer></script>
+<script src="account.js?v=249" defer></script>
+<script src="owner.js?v=248" defer></script>
 <script>
 (function () {
   'use strict';
@@ -847,7 +847,7 @@
             + '</select>'
             + '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">'
             + '<button id="upReportCancel" style="padding:10px 14px;border:2px solid #000;background:#fff;color:#000;font-weight:700;cursor:pointer">' + esc(T('repCancelReq', 'Cancel request')) + '</button>'
-            + '<button id="upReportSend" style="padding:10px 14px;border:2px solid #dc2626;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">' + esc(T('repSend', 'Send report')) + '</button>'
+            + '<button id="upReportSend" style="padding:10px 14px;border:2px solid #000;background:#000;color:#fff;font-weight:800;cursor:pointer">' + esc(T('repSend', 'Send report')) + '</button>'
             + '</div></div>';
           document.body.appendChild(md);
           var close = function () { md.remove(); };

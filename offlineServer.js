@@ -386,13 +386,13 @@
       '#bfSandbox input[type=range]{flex:1}' +
       '#bfSandbox button.b{padding:7px 11px;border:1px solid #d1d5db;background:#f5f5f5;border-radius:0;cursor:pointer;font:600 12px system-ui,sans-serif;color:#000000;white-space:nowrap}' +
       '#bfSandbox button.b:hover{background:#eef2f7}#bfSandbox button.go{background:#000000;color:#fff;border-color:#000000}' +
-      '#bfSandbox button.bad{color:#b91c1c;border-color:#fecaca;background:#fff5f5}' +
+      '#bfSandbox button.bad{color:#000000;border-color:#000000;background:#ffffff}' +
       '#bfSandbox .sbChips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}' +
       '#bfSandbox .sbAcc{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f3f4f6}#bfSandbox .sbAcc:first-child{border-top:0}' +
       '#bfSandbox .sbAcc .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#bfSandbox .sbAcc .c{color:#595959;font-size:12px}' +
       '#bfSandbox .sbList{max-height:180px;overflow:auto}' +
       '#bfSandbox .sbHint{color:#595959;font-size:12px;margin-top:4px}' +
-      '#bfSandbox .sbMsg{min-height:16px;font-size:12px;color:#16a34a;padding:0 16px 12px}#bfSandbox .sbMsg.err{color:#b91c1c}' +
+      '#bfSandbox .sbMsg{min-height:16px;font-size:12px;color:#000000;padding:0 16px 12px}#bfSandbox .sbMsg.err{color:#000000;font-weight:700}' +
       '#bfSandbox .sbSwitch{display:flex;align-items:center;justify-content:space-between;gap:10px}';
     document.head.appendChild(css);
     var btn = document.createElement('button'); btn.id = 'bfSandboxBtn'; btn.textContent = 'TestPanel'; btn.title = 'Drag to move';
